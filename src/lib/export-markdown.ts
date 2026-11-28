@@ -9,8 +9,9 @@ import { epargneRetraiteDesFoyers, INTRODUCTION_DE_L_EPARGNE_RETRAITE } from "./
 import { TITRE_DE_LA_MISE_EN_COMMUN } from "@/backend/logic/epargne-retraite"
 import { LIMITES, TITRE_DES_LIMITES } from "./limites-du-modele"
 import { numeroterNotes } from "./notes"
-import { avecUnePerteConservee, ecartAvecLaSituationSaisie, raisonDeNonRetenue } from "./resume"
-import { netCompare } from "@/backend/logic/net-compare"
+import { raisonDeNonRetenue } from "./resume"
+import { lignesDuBilanMontrees } from "./lignes-du-bilan"
+import { libelleDuComparateur, lignesDuComparateurMontrees, type LigneDuComparateur } from "./lignes-du-comparateur"
 import { professionDeLaFiche, statutEtProfession } from "./professions"
 import { reglesDeLAnneeAffichee } from "./regles-affichees"
 import { enTexteBrut, eurosEnTexteBrut, pourcentDeNombre } from "@/backend/logic/format"
@@ -164,25 +165,11 @@ function sectionFlux(session: SimulationAnnuelle): string {
 // --- Résultats ---
 
 function sousSectionBilan(report: SimulationReport): string {
-  const { bilan } = report
-  const base = bilan.revenusAvantPrelevements
-  const taux = base > 0 ? pourcentage(bilan.totalPrelevements / base) : "—"
-  const lignes = [
-    ["Chiffre d'affaires", eurosEnTexteBrut(bilan.chiffreAffaires)],
-    ["Charges", eurosEnTexteBrut(bilan.charges)],
-    ["Salaires et autres revenus des personnes", eurosEnTexteBrut(bilan.revenusDirects + bilan.cotisationsSalariales)],
-    ["Revenus avant prélèvements", eurosEnTexteBrut(base)],
-    ["Cotisations sociales des activités", eurosEnTexteBrut(bilan.cotisationsSociales)],
-    ["Cotisations salariales", eurosEnTexteBrut(bilan.cotisationsSalariales)],
-    ["Impôt sur les sociétés", eurosEnTexteBrut(bilan.impotSocietes)],
-    ["Impôt sur le revenu", eurosEnTexteBrut(bilan.impotSurLeRevenu)],
-    ["Prélèvements sociaux sur dividendes", eurosEnTexteBrut(bilan.prelevementsSociaux)],
-    ["Total des prélèvements", eurosEnTexteBrut(bilan.totalPrelevements)],
-    ["Taux global de prélèvement", taux],
-    ["Conservé dans les sociétés", eurosEnTexteBrut(bilan.resultatConserve)],
-    ["Non rattaché à une personne", eurosEnTexteBrut(bilan.nonRattache)],
-    ["**Net dans la poche (tous les foyers)**", `**${eurosEnTexteBrut(report.totalNetApresImpots)}**`]
-  ]
+  // Les lignes de la table commune (`LIGNES_DU_BILAN`) que le rapport montre : toutes.
+  const lignes = lignesDuBilanMontrees("markdown", report).map(({ ligne, valeur }) => {
+    const texte = ligne.taux ? (valeur === null ? "—" : pourcentage(valeur)) : eurosEnTexteBrut(valeur ?? 0)
+    return ligne.fort ? [`**${ligne.libelle}**`, `**${texte}**`] : [ligne.libelle, texte]
+  })
   return `### Bilan\n\n${tableau(["Indicateur", "Montant"], lignes, [1])}`
 }
 
@@ -377,23 +364,19 @@ function tableauDeComparaison(resultat: ComparaisonResult, nomActivite: string):
     const mentions = [s.telleQueSaisie ? "actuel" : null, s.statut === resultat.meilleur ? "meilleur net" : null, s.horsPlafond ? "non retenue : plafond dépassé" : null, s.regimeMicroFerme ? "plus accessible" : null, s.horsPlafond || s.regimeMicroFerme ? null : raisonDeNonRetenue(s)].filter(Boolean)
     return mentions.length > 0 ? `${s.libelle} (${mentions.join(", ")})` : s.libelle
   }
-  const indicateurs: [string, (s: ScenarioStatut) => string][] = [
-    ["**Net dans la poche**", s => `**${eurosEnTexteBrut(s.netApresImpots)}**`],
-    ["Taux global de prélèvement", s => (s.revenusAvantPrelevements > 0 ? pourcentage(s.totalPrelevements / s.revenusAvantPrelevements) : "—")],
-    ["Frais de gestion par rapport au statut actuel", s => (s.ecartDeFrais.total === 0 ? "—" : signe(s.ecartDeFrais.total))],
-    ["Cotisations sociales", s => eurosEnTexteBrut(s.cotisationsSociales)],
-    ["Impôt sur les sociétés", s => eurosEnTexteBrut(s.impotSocietes)],
-    ["Impôt sur le revenu", s => eurosEnTexteBrut(s.impotSurLeRevenu)],
-    ["Prélèvements sociaux", s => eurosEnTexteBrut(s.prelevementsSociaux)],
-    [`Conservé dans « ${echapper(nomActivite)} »`, s => eurosEnTexteBrut(s.resultatConserveActivite)],
-    ...(avecUnePerteConservee(resultat) ? [["Net, perte restée dans l'activité déduite", (s: ScenarioStatut) => eurosEnTexteBrut(netCompare(s))] as [string, (s: ScenarioStatut) => string]] : []),
-    ["Protection sociale", s => `${s.protectionSociale.etoiles}/5, ${s.protectionSociale.trimestres} trim. de retraite`],
-    ["Écart avec votre situation telle que saisie", s => {
-      const ecart = ecartAvecLaSituationSaisie(resultat, s)
-      return ecart === null ? "—" : signe(ecart)
-    }]
-  ]
-  const lignes = indicateurs.map(([libelle, valeur]) => [libelle, ...scenarios.map(valeur)])
+  // Les lignes de la table commune (`LIGNES_DU_COMPARATEUR`) que le rapport montre.
+  const texte = (ligne: LigneDuComparateur, s: ScenarioStatut): string => {
+    if (ligne.nature === "protection") return `${s.protectionSociale.etoiles}/5, ${s.protectionSociale.trimestres} trim. de retraite`
+    const valeur = ligne.valeur(s, resultat)
+    if (valeur === null) return "—"
+    if (ligne.nature === "taux") return pourcentage(valeur)
+    if (ligne.nature === "ecart" || (ligne.nature === "frais" && valeur !== 0)) return signe(valeur)
+    return ligne.nature === "frais" ? "—" : eurosEnTexteBrut(valeur)
+  }
+  const lignes = lignesDuComparateurMontrees("markdown", resultat).map(ligne => {
+    const libelle = libelleDuComparateur(ligne, echapper(nomActivite))
+    return ligne.fort ? [`**${libelle}**`, ...scenarios.map(s => `**${texte(ligne, s)}**`)] : [libelle, ...scenarios.map(s => texte(ligne, s))]
+  })
   return tableau(["Indicateur", ...scenarios.map(entete)], lignes, colonnesNumeriques(1, scenarios.length))
 }
 

@@ -8,6 +8,14 @@ La section « Non publié » recueille les changements en attente de la prochain
 
 ### Modifié
 
+- **Exports CSV et Markdown : le bilan et le tableau du comparateur disent les mêmes choses que l'écran, sous les mêmes noms.**
+  - **Comparateur.** Les deux exports donnent maintenant la perte restée dans l'activité et le bénéfice qu'elle garde, colonne par colonne, quand une colonne en a : l'écran les écrit sous le net. Le rapport Markdown gagne les revenus avant prélèvements et le total des prélèvements, que le CSV donnait seul. Dans le CSV, l'écart de la situation telle que saisie avec elle-même devient une case vide (c'était 0).
+  - **Bilan du CSV.** Il prend les libellés du rapport Markdown et de l'écran : « Salaires et autres revenus des personnes », « Prélèvements sociaux sur dividendes », « Conservé dans les sociétés », « Non rattaché à une personne », « Net dans la poche (tous les foyers) ». La ligne des salaires y comprend désormais les cotisations salariales, comme dans le rapport, pour que chiffre d'affaires, charges et salaires fassent les revenus avant prélèvements. La ligne des cotisations salariales passe parmi les prélèvements, et le CSV gagne le taux global de prélèvement.
+  - **Comparateur du CSV.** Il écrit « Frais de gestion par rapport au statut actuel » et « Écart avec votre situation telle que saisie », comme le rapport ; ses taux sont arrondis à une décimale, comme à l'écran.
+  - **`npm run simuler`** prend les mêmes libellés pour son bilan.
+
+  Les calculs ne changent pas. Une seule table par tableau dit désormais ses lignes à toutes les sorties ; un montant ajouté au bilan ou au comparateur ne compile pas tant qu'aucune ligne ne le montre (audit de qualité, constat C2).
+
 - **Comparateur et calcul à l'envers plus rapides.** Au meilleur net, le comparateur relance l'année entière des centaines de fois. À chaque fois, il recherchait le brut d'un président ou d'un salarié, le revenu d'un gérant d'EURL et la masse salariale d'un salarié porté, souvent pour les mêmes montants : la société du conjoint, par exemple, ne change pas d'une colonne à l'autre. Ces recherches sont maintenant gardées en mémoire pendant la session, et aucun résultat ne change. Sur les situations types, le comparateur au meilleur net passe d'environ 40 ms à moins de 10 ms. « Quel chiffre d'affaires pour un net visé ? » passe de 0,4-0,7 s à 0,1-0,15 s, et de 2,5 s à 1 s sur une session de dix acteurs, ce qui raccourcit aussi le temps où l'affichage reste figé dans la démo web.
 
 ## [0.15.0] — 2026-11-28

@@ -365,7 +365,10 @@ Une ligne par année de la session, avec les mêmes acteurs et la grille de chaq
 | --- | ---: | ---: |
 | **Net dans la poche** | **20 000 €** | **22 501 €** |
 | Taux global de prélèvement | 25 % | 25 % |
+| Revenus avant prélèvements | 30 000 € | 30 000 € |
 | Frais de gestion par rapport au statut actuel | — | -2 050 € |`)
+    // Le total des prélèvements, que le CSV donnait seul jusqu'au 28 novembre 2026.
+    expect(rapport).toContain("| Prélèvements sociaux | 0 € | 0 € |\n| Total des prélèvements | 7 500 € | 7 500 € |\n| Conservé dans « Ma SASU » |")
     expect(rapport).toContain("| Protection sociale | 3/5, 4 trim. de retraite | 2/5, 4 trim. de retraite |\n| Écart avec votre situation telle que saisie | — | +2 501 € |\n\nNotes :\n\n1. Micro-entreprise : Plafond dépassé.")
     expect(rapport).toContain(`## Avertissements
 

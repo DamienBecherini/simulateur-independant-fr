@@ -44,17 +44,18 @@ describe("csvResultats", () => {
       "Année des règles fiscales;2026",
       "Chiffre d'affaires;36000,00",
       "Charges;100,50",
-      "Revenus directs des personnes;0,00",
-      "Cotisations salariales;0,00",
+      "Salaires et autres revenus des personnes;0,00",
       "Revenus avant prélèvements;35899,50",
       "Cotisations sociales des activités;8000,00",
+      "Cotisations salariales;0,00",
       "Impôt sur les sociétés;1000,00",
       "Impôt sur le revenu;1500,00",
-      "Prélèvements sociaux;0,00",
+      "Prélèvements sociaux sur dividendes;0,00",
       "Total des prélèvements;10500,00",
-      "Résultat conservé dans les sociétés;400,00",
-      "Revenus non rattachés à une personne;0,00",
-      "Net après impôts (tous les foyers);24999,50",
+      "Taux global de prélèvement (%);29,2",
+      "Conservé dans les sociétés;400,00",
+      "Non rattaché à une personne;0,00",
+      "Net dans la poche (tous les foyers);24999,50",
       "",
       "Activité;Statut;Chiffre d'affaires;Charges;Cotisations sociales;Impôt sur les sociétés;Revenu versé aux personnes;Résultat conservé;Bénéficiaires;Dispositifs de l'année",
       "Ma SASU;SASU;36000,00;100,50;8000,00;1000,00;26499,50;400,00;Alice;",
@@ -292,7 +293,7 @@ describe("csvComparaison", () => {
       "Net dans la poche;20000,00;22500,50",
       "Taux global de prélèvement (%);25;25",
       "Revenus avant prélèvements;30000,00;30000,00",
-      "Frais de gestion en plus (+) ou en moins (-) qu'au statut actuel;0,00;-2050,00",
+      "Frais de gestion par rapport au statut actuel;0,00;-2050,00",
       "Cotisations sociales;6000,00;6000,00",
       "Impôt sur les sociétés;0,00;0,00",
       "Impôt sur le revenu;1500,00;1500,00",
@@ -301,7 +302,7 @@ describe("csvComparaison", () => {
       "Conservé dans « Ma SASU »;400,00;0,00",
       "Protection sociale (étoiles sur 5);3;2",
       "Trimestres de retraite validés;4;4",
-      "Écart avec la situation telle que saisie;0,00;2500,50",
+      "Écart avec votre situation telle que saisie;;2500,50",
       "Net de votre situation telle que saisie;20000,00",
       "",
       "Réglage;Valeur",
@@ -363,8 +364,11 @@ describe("csvComparaison", () => {
     const micro = result.scenarios.find(s => s.statut === "micro")!.netApresImpots
     expect(csv.find(ligne => ligne.startsWith("Net, perte restée dans l'activité déduite;"))).toBe(`Net, perte restée dans l'activité déduite;${(reference - 5000).toFixed(2).replace(".", ",")};${micro.toFixed(2).replace(".", ",")}`)
     // L'écart de la micro se mesure à la situation saisie une fois sa perte déduite : 5 000 € de plus qu'entre les deux nets.
-    expect(csv.find(ligne => ligne.startsWith("Écart avec la situation telle que saisie;"))).toBe(`Écart avec la situation telle que saisie;0,00;${(micro - reference + 5000).toFixed(2).replace(".", ",")}`)
+    // La situation saisie n'a pas d'écart avec elle-même : la case est vide, comme le tiret du rapport Markdown.
+    expect(csv.find(ligne => ligne.startsWith("Écart avec votre situation telle que saisie;"))).toBe(`Écart avec votre situation telle que saisie;;${(micro - reference + 5000).toFixed(2).replace(".", ",")}`)
     expect(csv).toContain("Perte restée dans l'activité, déduite pour comparer;5000,00")
+    // La perte de chaque colonne, que l'écran écrit sous son net.
+    expect(csv).toContain("Perte restée dans l'activité;5000,00;0,00")
     // Sans perte, pas de ligne.
     expect(lignes(csvComparaison(comparaisonExemple(), optionsExemple(), "Ma SASU")).join("\n")).not.toContain("perte restée dans l'activité déduite")
   })
@@ -404,7 +408,7 @@ describe("csvComparaison", () => {
     result.warnings = []
     const csv = lignes(csvComparaison(result, { ...optionsExemple(), fraisFonctionnement: undefined, repartition: { mode: "grille", partDistribuee: 1 } }, "Ma SASU"))
     expect(csv).toContain("Taux global de prélèvement (%);;")
-    expect(csv).toContain("Écart avec la situation telle que saisie;;")
+    expect(csv).toContain("Écart avec votre situation telle que saisie;;")
     expect(csv).toContain("Bénéfice de la société (SASU, EURL);Dividendes saisis dans la grille")
     expect(csv[csv.length - 2]).toBe("Part des prestations en BNC en micro (%);50")
     expect(csv[csv.length - 1]).toMatch(/^Portage salarial : conditions de la société de portage;frais de gestion de 7 %/)

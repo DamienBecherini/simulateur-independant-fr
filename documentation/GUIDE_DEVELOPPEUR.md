@@ -74,7 +74,7 @@ La CI (`.github/workflows/ci.yml`) lance lint, `code-mort`, `typecheck`, `transp
 | `src/backend/logic/outils/` | Les outils pour les clients d'IA (ADR 010) : catalogue, lecture, propositions. Purs eux aussi. |
 | `src/backend/mcp/` | Le serveur MCP local (ADR 011), processus à part lancé par le client d'IA. |
 | `src/backend/*.ts` | Le process principal d'Electron (rôle de chaque fichier au § 2.4 ; il importe le moteur et `src/lib`, jamais `src/ui` ni `src/web`) : `main.ts` (point d'entrée, assemblage), `fenetres.ts` (écran de démarrage, fenêtre principale, protections), `canaux-*.ts` (canaux IPC par domaine), `preload.cts` (pont `window.api`), `util.ts` (canaux typés, vérification de l'émetteur), `securite-des-fenetres.ts` (options de sécurité des fenêtres, navigation et adresses externes permises ; les paramètres des canaux se vérifient dans `logic/entrees-ipc.ts`), `donnees-de-l-application.ts` (lecture et écriture des trois fichiers de données), `fichiers-surs.ts` (écriture atomique, copies), `boite-aux-propositions.ts`. |
-| `src/lib/` | Logique pure hors moteur, partagée par l'interface et par le process principal (`configuration-mcp.ts`, `adresses-des-retours.ts`, `horodatage.ts`), testée : exports CSV et Markdown, situations types, scénarios de test, professions affichées, avis des utilisateurs, sauvegardes nommées (`session-service.ts`), barres de la grille (`grille-mensuelle.ts`), raccourcis d'annulation (`raccourcis-clavier.ts`)… Les composants affichent ; une décision ou un calcul va ici, avec son test. |
+| `src/lib/` | Logique pure hors moteur, partagée par l'interface et par le process principal (`configuration-mcp.ts`, `adresses-des-retours.ts`, `horodatage.ts`), testée : exports CSV et Markdown (lignes du bilan et du comparateur : `lignes-du-bilan.ts`, `lignes-du-comparateur.ts`, § 3.18), situations types, scénarios de test, professions affichées, avis des utilisateurs, sauvegardes nommées (`session-service.ts`), barres de la grille (`grille-mensuelle.ts`), raccourcis d'annulation (`raccourcis-clavier.ts`)… Les composants affichent ; une décision ou un calcul va ici, avec son test. |
 | `src/ui/` | Application React : `App.tsx`, `components/`, `hooks/` (`useSessionManager` : état, annuler et rétablir, sauvegarde différée). |
 | `src/components/ui/` | Composants shadcn/ui, copiés tels quels (exclus de SonarQube), plus `couches.ts`, contournement maison d'un défaut de Radix pour Échap. |
 | `src/web/` | La démo web : `api-navigateur.ts` remplace le process principal (même `window.api`), `stockage-navigateur.ts` le disque ; `main.tsx` est sa racine de composition (plateforme de la démo : `plateforme-web.ts`) ; `pwa/` la rend installable (ADR 012). |
@@ -568,6 +568,17 @@ Le comparateur au meilleur net et le calcul à l'envers relancent l'année enti�
 3. **Une nouvelle mémoire a son test « avec et sans ».** Dans `memoire.test.ts`, des appels qui ne diffèrent chacun que d'un élément de la clé, comparés à `sansMemoire` (`memesResultatsAvecEtSansMemoire`) ; `src/lib/memoire-des-calculs.test.ts` compare les sessions types entières, calculées sans mémoire puis deux fois avec.
 
 **Vérification :** `npx vitest run src/backend/logic/memoire.test.ts src/lib/memoire-des-calculs.test.ts src/lib/caracterisation.test.ts`. Pour mesurer un gain, compter les bulletins calculés (`bulletinDePaie`) plutôt que les millisecondes, qui dépendent de la charge du poste.
+
+### 3.18 Ajouter une ligne au bilan ou au tableau du comparateur
+
+Le bilan d'une année et le tableau du comparateur ont chacun leur table de lignes, dans `src/lib` : `LIGNES_DU_BILAN` (`lignes-du-bilan.ts`) et `LIGNES_DU_COMPARATEUR` (`lignes-du-comparateur.ts`). Le CSV, le rapport Markdown, `npm run simuler` (bilan) et l'écran (comparateur) les lisent dans l'ordre. L'écran du bilan, qui a sa mise en page, y prend ses libellés (`libelleDuBilan`). Comme pour le foyer (§ 3.16), une ligne ne se redit nulle part ailleurs.
+
+1. Ajouter le champ à `SimulationBilan` ou à `ScenarioStatut` (`src/types.ts`) et le calculer.
+2. **Le compilateur réclame une ligne qui le montre** : `LIGNES_DU_BILAN` ou `LIGNES_DU_COMPARATEUR` ne compile plus, et l'erreur nomme le champ (`champsSansLigne`). Ajouter la ligne à sa place, avec son libellé, les champs qu'elle montre, sa valeur et ses sorties. Pour le comparateur, il faut aussi sa nature (`euros`, `taux`, `frais`, `ecart`, `protection`), qui dit comment chaque sortie l'écrit, et, si elle ne vaut que pour certaines comparaisons, sa condition (`si`). Un champ du comparateur qu'aucune ligne ne doit montrer va dans `ChampEcarte`, avec sa raison.
+3. **Une ligne de l'écran figure dans les deux exports** : le test `src/lib/lignes-du-bilan-et-du-comparateur.test.ts` le vérifie. Il vérifie aussi que chaque champ change le tableau des deux exports.
+4. Les égalités exactes de `export-csv.test.ts` et `export-markdown.test.ts` sont à mettre à jour : les libellés du CSV sont publics, et un changement se signale dans le CHANGELOG. Puis figer de nouveau le test de caractérisation si un montant change (§ 3.15).
+
+**Vérification :** `npx vitest run src/lib/lignes-du-bilan-et-du-comparateur.test.ts src/lib/export-csv.test.ts src/lib/export-markdown.test.ts src/lib/simuler-en-ligne-de-commande.test.ts src/ui/components/ComparatorPanel.test.tsx`.
 
 ---
 

@@ -7,12 +7,13 @@ import { documentCsv, montant, type CelluleCsv } from "./csv"
 import { dispositifsDesAnnees, exonerationsDeZone, fluxParActeur, fraisProfessionnelsDesPersonnes, issueDuVersementLiberatoire, libelleDeduction, libelleRetenue, libelleVoiture, MOIS, lignesDesCotisations, natureActeur, nomDeLActeur, nomDuFoyer, origineDuRfr, reservesDeLAnnee, reservesDesAnnees, rfrDesAnnees } from "./export-commun"
 import { conditionsDuPortageEnPhrase, libellesRepartition, posteFraisLabels, quatreTrimestresExiges, statutsFrais } from "./comparateur-options"
 import { numeroterNotes } from "./notes"
-import { avecUnePerteConservee, netDeLaSituationSaisie, raisonDeNonRetenue, referenceDesEcarts } from "./resume"
-import { netCompare } from "@/backend/logic/net-compare"
+import { netDeLaSituationSaisie, raisonDeNonRetenue } from "./resume"
 import { statutEtProfession } from "./professions"
 import { origineDuPlafondEnClair } from "@/backend/logic/epargne-retraite"
 import { enTexteBrut } from "@/backend/logic/format"
 import { CHAMPS_DU_FOYER, champsDuFoyerMontres, nombreDuFoyer, type ChampDuFoyer } from "@/backend/logic/champs-du-foyer"
+import { lignesDuBilanMontrees } from "./lignes-du-bilan"
+import { libelleDuComparateur, lignesDuComparateurMontrees } from "./lignes-du-comparateur"
 
 type Ligne = CelluleCsv[]
 
@@ -29,24 +30,13 @@ export function csvGrilleMensuelle(session: SimulationAnnuelle): string {
 
 // --- Résultats de la simulation ---
 
+/** Un taux en pourcentage à une décimale, comme à l'écran (25 pour 25 %) ; une cellule vide sans revenus. */
+const tauxEnPourcentage = (taux: number | null): number | null => (taux === null ? null : Math.round(taux * 1000) / 10)
+
+/** Le bilan, avec les lignes de la table commune (`LIGNES_DU_BILAN`) que le CSV montre : toutes. */
 function lignesDuBilan(report: SimulationReport): Ligne[] {
-  const { bilan } = report
-  const indicateurs: [string, number][] = [
-    ["Chiffre d'affaires", bilan.chiffreAffaires],
-    ["Charges", bilan.charges],
-    ["Revenus directs des personnes", bilan.revenusDirects],
-    ["Cotisations salariales", bilan.cotisationsSalariales],
-    ["Revenus avant prélèvements", bilan.revenusAvantPrelevements],
-    ["Cotisations sociales des activités", bilan.cotisationsSociales],
-    ["Impôt sur les sociétés", bilan.impotSocietes],
-    ["Impôt sur le revenu", bilan.impotSurLeRevenu],
-    ["Prélèvements sociaux", bilan.prelevementsSociaux],
-    ["Total des prélèvements", bilan.totalPrelevements],
-    ["Résultat conservé dans les sociétés", bilan.resultatConserve],
-    ["Revenus non rattachés à une personne", bilan.nonRattache],
-    ["Net après impôts (tous les foyers)", report.totalNetApresImpots]
-  ]
-  return [["Bilan", "Montant"], ["Année simulée", report.annee], ["Année des règles fiscales", report.anneeDesRegles], ...indicateurs.map(([libelle, valeur]): Ligne => [libelle, montant(valeur)])]
+  const lignes = lignesDuBilanMontrees("csv", report).map(({ ligne, valeur }): Ligne => (ligne.taux ? [`${ligne.libelle} (%)`, tauxEnPourcentage(valeur)] : [ligne.libelle, montant(valeur ?? 0)]))
+  return [["Bilan", "Montant"], ["Année simulée", report.annee], ["Année des règles fiscales", report.anneeDesRegles], ...lignes]
 }
 
 function lignesDesActivites(session: SimulationAnnuelle, report: SimulationReport): Ligne[] {
@@ -211,13 +201,7 @@ export function csvSyntheseDesAnnees(session: SimulationAnnuelle, simulation: Si
 
 // --- Comparateur de statuts ---
 
-/** Taux global de prélèvement en pourcentage, ou rien si la simulation ne produit aucun revenu. */
-function tauxDePrelevement(s: ScenarioStatut): number | null {
-  return s.revenusAvantPrelevements > 0 ? (s.totalPrelevements / s.revenusAvantPrelevements) * 100 : null
-}
-
 function lignesDesIndicateurs(result: ComparaisonResult, nomActivite: string): Ligne[] {
-  const reference = referenceDesEcarts(result)
   const indicateurs: [string, (s: ScenarioStatut) => CelluleCsv][] = [
     ["Statut actuel", s => ouiNon(s.actuel)],
     ["Situation telle que saisie", s => ouiNon(s.telleQueSaisie)],
@@ -234,24 +218,19 @@ function lignesDesIndicateurs(result: ComparaisonResult, nomActivite: string): L
     ...(result.scenarios.some(s => s.nonRetenue === "societeExerciceLiberal") ? [["Non retenue : société d'exercice libéral", s => ouiNon(s.nonRetenue === "societeExerciceLiberal")] as [string, (s: ScenarioStatut) => CelluleCsv]] : []),
     // Une rémunération choisie au-delà de ce que la société peut verser : celle que la colonne retient.
     ...(result.scenarios.some(s => s.remunerationPlafonnee) ? [["Rémunération limitée à", s => (s.remunerationPlafonnee ? montant(s.remunerationPlafonnee.retenue) : null)] as [string, (s: ScenarioStatut) => CelluleCsv]] : []),
-    ["Net dans la poche", s => montant(s.netApresImpots)],
-    ["Taux global de prélèvement (%)", tauxDePrelevement],
-    ["Revenus avant prélèvements", s => montant(s.revenusAvantPrelevements)],
-    ["Frais de gestion en plus (+) ou en moins (-) qu'au statut actuel", s => montant(s.ecartDeFrais.total)],
-    ["Cotisations sociales", s => montant(s.cotisationsSociales)],
-    ["Impôt sur les sociétés", s => montant(s.impotSocietes)],
-    ["Impôt sur le revenu", s => montant(s.impotSurLeRevenu)],
-    ["Prélèvements sociaux", s => montant(s.prelevementsSociaux)],
-    ["Total des prélèvements", s => montant(s.totalPrelevements)],
-    [`Conservé dans « ${nomActivite} »`, s => montant(s.resultatConserveActivite)],
-    // Une société déficitaire : sa perte, que le net du foyer ne montre pas, est déduite pour comparer les colonnes.
-    ...(avecUnePerteConservee(result) ? [["Net, perte restée dans l'activité déduite", s => montant(netCompare(s))] as [string, (s: ScenarioStatut) => CelluleCsv]] : []),
-    ["Protection sociale (étoiles sur 5)", s => s.protectionSociale.etoiles],
-    ["Trimestres de retraite validés", s => s.protectionSociale.trimestres],
-    ["Écart avec la situation telle que saisie", s => (reference === null ? null : montant(netCompare(s) - reference))]
+    // Les lignes de la table commune (`LIGNES_DU_COMPARATEUR`) que le CSV montre ; la protection sociale en deux lignes.
+    ...lignesDuComparateurMontrees("csv", result).flatMap((ligne): [string, (s: ScenarioStatut) => CelluleCsv][] => {
+      const libelle = libelleDuComparateur(ligne, nomActivite)
+      if (ligne.nature === "protection") return [[`${libelle} (étoiles sur 5)`, s => s.protectionSociale.etoiles], ["Trimestres de retraite validés", s => s.protectionSociale.trimestres]]
+      if (ligne.nature === "taux") return [[`${libelle} (%)`, s => tauxEnPourcentage(ligne.valeur(s, result))]]
+      return [[libelle, s => celluleDeMontant(ligne.valeur(s, result))]]
+    })
   ]
   return [["Indicateur", ...result.scenarios.map(s => s.libelle)], ...indicateurs.map(([libelle, valeur]): Ligne => [libelle, ...result.scenarios.map(valeur)])]
 }
+
+/** Un montant, ou une cellule vide quand il n'a pas de sens (l'écart de la situation saisie avec elle-même). */
+const celluleDeMontant = (valeur: number | null): CelluleCsv => (valeur === null ? null : montant(valeur))
 
 const libellesFrais: Record<(typeof statutsFrais)[number], string> = { SASU: "SASU", EURL: "EURL", EI: "EI au réel", micro: "Micro-entreprise" }
 

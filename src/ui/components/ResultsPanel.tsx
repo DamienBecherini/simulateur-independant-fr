@@ -2,6 +2,7 @@
 
 import type { ActivityResult, FoyerFiscalResult, FraisProfessionnelsResult, PersonResult, SalarieDeLActivite, SimulationReport, VersementLiberatoireInfo } from "@/types"
 import { ANCRES } from "@/lib/ancres"
+import { libelleDuBilan } from "@/lib/lignes-du-bilan"
 import { libelleDeduction } from "@/lib/export-commun"
 import { detailDesCotisations, precisionDeLImpotSurLesSocietes, precisionDesCotisations } from "@/lib/detail-des-cotisations"
 import { LIMITES, TITRE_DES_LIMITES } from "@/lib/limites-du-modele"
@@ -38,12 +39,12 @@ function shareOfRevenue(activity: ActivityResult): string | null {
   return `${share.toLocaleString("fr-FR", { style: "percent", maximumFractionDigits: 0 })} du CA`
 }
 
-/** Les destinations de l'argent, dans l'ordre de la barre de répartition. */
+/** Les destinations de l'argent, dans l'ordre de la barre de répartition ; libellés courts pour le net et les prélèvements. */
 const bilanShares = [
   { key: "net", label: "Net dans la poche", color: "bg-emerald-500" },
-  { key: "conserve", label: "Conservé dans les sociétés", color: "bg-sky-500" },
+  { key: "conserve", label: libelleDuBilan("resultatConserve"), color: "bg-sky-500" },
   { key: "prelevements", label: "Prélèvements", color: "bg-rose-500" },
-  { key: "nonRattache", label: "Non rattaché à une personne", color: "bg-slate-400" }
+  { key: "nonRattache", label: libelleDuBilan("nonRattache"), color: "bg-slate-400" }
 ] as const
 
 /**
@@ -86,12 +87,13 @@ function BilanCard({ report }: { report: SimulationReport }) {
         {/* Deux listes de définitions côte à côte : un <dl> n'accepte qu'un niveau de <div> autour de ses paires. */}
         <div className="mt-3 grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
           <dl className="space-y-1">
-            <Row label="Revenus avant prélèvements" value={euros(base)} hint={origin} />
-            <Row label="Cotisations sociales des activités" value={`− ${euros(bilan.cotisationsSociales)}`} />
-            {bilan.cotisationsSalariales > 0 ? <Row label="Cotisations salariales" value={`− ${euros(bilan.cotisationsSalariales)}`} /> : null}
-            {bilan.impotSocietes > 0 ? <Row label="Impôt sur les sociétés" value={`− ${euros(bilan.impotSocietes)}`} /> : null}
-            <Row label="Impôt sur le revenu" value={`− ${euros(bilan.impotSurLeRevenu)}`} />
-            {bilan.prelevementsSociaux > 0 ? <Row label="Prélèvements sociaux sur dividendes" value={`− ${euros(bilan.prelevementsSociaux)}`} /> : null}
+            {/* Les libellés de la table commune aux exports (`LIGNES_DU_BILAN`). */}
+            <Row label={libelleDuBilan("revenusAvantPrelevements")} value={euros(base)} hint={origin} />
+            <Row label={libelleDuBilan("cotisationsSociales")} value={`− ${euros(bilan.cotisationsSociales)}`} />
+            {bilan.cotisationsSalariales > 0 ? <Row label={libelleDuBilan("cotisationsSalariales")} value={`− ${euros(bilan.cotisationsSalariales)}`} /> : null}
+            {bilan.impotSocietes > 0 ? <Row label={libelleDuBilan("impotSocietes")} value={`− ${euros(bilan.impotSocietes)}`} /> : null}
+            <Row label={libelleDuBilan("impotSurLeRevenu")} value={`− ${euros(bilan.impotSurLeRevenu)}`} />
+            {bilan.prelevementsSociaux > 0 ? <Row label={libelleDuBilan("prelevementsSociaux")} value={`− ${euros(bilan.prelevementsSociaux)}`} /> : null}
           </dl>
           <dl className="space-y-1">
             {bilanShares.map(share =>

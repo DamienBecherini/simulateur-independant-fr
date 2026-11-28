@@ -10,6 +10,7 @@ import { simulerLesAnnees } from "@/backend/logic/simulation-pluriannuelle"
 import { eurosEnTexteBrut } from "@/backend/logic/format"
 import type { ActivityResult, Entity, FoyerFiscalResult, ResultatAnnee, SanitizationReport, SessionState, SimulationReport } from "@/types"
 import { CHAMPS_DU_FOYER, champsDuFoyerMontres, nombreDuFoyer } from "@/backend/logic/champs-du-foyer"
+import { lignesDuBilanMontrees } from "./lignes-du-bilan"
 
 export const AIDE = `Usage : npm run simuler -- <fichier.json> [--annee AAAA] [--acteur NOM] [--json]
 
@@ -110,17 +111,9 @@ function lignesDuFoyer(foyer: FoyerFiscalResult, report: SimulationReport): stri
   return [`  ${noms.join(", ")} (${parts})`, ...lignes, ...avertissements(foyer.warnings, "    ")]
 }
 
+/** Le bilan, avec les lignes de la table commune (`LIGNES_DU_BILAN`) que la ligne de commande montre. */
 function lignesDuBilan(report: SimulationReport): string[] {
-  const { bilan } = report
-  return [
-    "Bilan de l'année",
-    ligne("Chiffre d'affaires", bilan.chiffreAffaires),
-    ligne("Revenus avant prélèvements", bilan.revenusAvantPrelevements),
-    ligne("Total des prélèvements", bilan.totalPrelevements),
-    ligne("Résultat conservé", bilan.resultatConserve),
-    ligne("Net après impôts (foyers)", report.totalNetApresImpots),
-    ...(bilan.nonRattache !== 0 ? [ligne("Non rattaché à une personne", bilan.nonRattache)] : [])
-  ]
+  return ["Bilan de l'année", ...lignesDuBilanMontrees("ligneDeCommande", report).map(({ ligne: { libelle }, valeur }) => ligne(libelle, valeur ?? 0))]
 }
 
 /** Ce que l'on garde d'une année quand un acteur est choisi : ses activités et les foyers concernés. */

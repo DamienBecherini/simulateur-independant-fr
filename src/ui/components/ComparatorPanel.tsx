@@ -27,12 +27,12 @@ import { useAffichageResume } from "../hooks/useAffichage"
 import { useCalculDiffere } from "../hooks/useCalculDiffere"
 import { useSectionOuverte } from "../hooks/useSectionOuverte"
 import { ANCRES, lienVers } from "@/lib/ancres"
-import { avecUnePerteConservee, avertissementsSansLeVerdict, ecartAvecLaSituationSaisie, estNonRetenue, libelleDuCoutDesTrimestres, netDeLaSituationSaisie, raisonDeNonRetenue, type ResumeDeLaComparaison } from "@/lib/resume"
+import { libelleDuComparateur, lignesDuComparateurMontrees, type LigneDuComparateur } from "@/lib/lignes-du-comparateur"
+import { avertissementsSansLeVerdict, ecartAvecLaSituationSaisie, estNonRetenue, libelleDuCoutDesTrimestres, netDeLaSituationSaisie, raisonDeNonRetenue, type ResumeDeLaComparaison } from "@/lib/resume"
 import { estSocieteIS, STATUTS_SOCIETE, type ComparaisonCouple, type ComparaisonOptions, type ComparaisonResult, type Comparateur, type Company, type MicroEntreprise, type OptimisationRemuneration, type ReglagesComparateur, type ScenarioStatut, type SessionState, type SimulationAnnuelle, type StatutCompare, type StatutSociete } from "@/types"
 import { COLONNE_FIXE } from "../colonne-fixe"
 import { ligneAlternee } from "../lignes-alternees"
 import { ecartSigne, euros } from "@/backend/logic/format"
-import { netCompare } from "@/backend/logic/net-compare"
 
 /** Colonne non retenue : grisée et hachurée (`colonne-non-retenue`, App.css), la cellule de l'écart dit pourquoi. */
 const GRISE = "colonne-non-retenue bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-400"
@@ -92,40 +92,38 @@ function deltaClass(delta: number): string | undefined {
   return undefined
 }
 
-function rate(scenario: ScenarioStatut): string {
-  if (scenario.revenusAvantPrelevements <= 0) return "—"
-  return (scenario.totalPrelevements / scenario.revenusAvantPrelevements).toLocaleString("fr-FR", { style: "percent", maximumFractionDigits: 1 })
-}
-
-/** Écart de frais de gestion d'une colonne avec le statut actuel : « +2 050 € », « −850 € », « — » s'il n'y en a pas. */
-const ecartDeFrais = (s: ScenarioStatut) => (Math.round(s.ecartDeFrais.total) === 0 ? "—" : ecartSigne(s.ecartDeFrais.total))
-
 /**
  * Lignes du tableau : libellé et valeur d'une colonne, et ce que la cellule précise dessous (sous le net : la perte
- * restée dans la société ou le bénéfice qu'elle garde, l'écart de frais de gestion). Les deux dernières portent sur l'activité comparée ; la toute
- * dernière, le net une fois la perte déduite, n'existe que si une perte est déduite quelque part.
+ * restée dans la société ou le bénéfice qu'elle garde, l'écart de frais de gestion). Les deux dernières portent sur
+ * l'activité comparée ; la toute dernière, le net une fois la perte déduite, n'existe que si une perte est déduite
+ * quelque part. L'écart de frais s'écrit « +2 050 € », « −850 € », ou « — » s'il n'y en a pas.
  */
-const rows = (activityName: string, actuel: StatutCompare | undefined, avecPerte: boolean): { label: string; value: (s: ScenarioStatut) => string; detail?: (s: ScenarioStatut) => ReactNode; strong?: boolean }[] => [
-  {
-    label: "Net dans la poche",
-    value: s => euros(s.netApresImpots),
-    detail: s => (
-      <>
-        <EcartDeFraisDeLaColonne scenario={s} actuel={actuel} />
-        <ResteDansLActivite scenario={s} />
-      </>
-    ),
-    strong: true
-  },
-  { label: "Taux global de prélèvement", value: rate },
-  { label: "Frais de gestion par rapport au statut actuel", value: ecartDeFrais },
-  { label: "Cotisations sociales", value: s => euros(s.cotisationsSociales) },
-  { label: "Impôt sur les sociétés", value: s => euros(s.impotSocietes) },
-  { label: "Impôt sur le revenu", value: s => euros(s.impotSurLeRevenu) },
-  { label: "Prélèvements sociaux", value: s => euros(s.prelevementsSociaux) },
-  { label: `Conservé dans « ${activityName} »`, value: s => euros(s.resultatConserveActivite) },
-  ...(avecPerte ? [{ label: "Net, perte restée dans l'activité déduite", value: (s: ScenarioStatut) => euros(netCompare(s)) }] : [])
-]
+const rows = (result: ComparaisonResult, activityName: string): { label: string; value: (s: ScenarioStatut) => string; detail?: (s: ScenarioStatut) => ReactNode; strong?: boolean }[] => {
+  const actuel = result.situationSaisie?.statut
+  // Les lignes de la table commune aux exports (`LIGNES_DU_COMPARATEUR`) que l'écran montre.
+  const valeur = (ligne: LigneDuComparateur, s: ScenarioStatut): string => {
+    const montant = ligne.valeur(s, result)
+    if (montant === null) return "—"
+    if (ligne.nature === "taux") return montant.toLocaleString("fr-FR", { style: "percent", maximumFractionDigits: 1 })
+    if (ligne.nature === "frais") return Math.round(montant) === 0 ? "—" : ecartSigne(montant)
+    return euros(montant)
+  }
+  return lignesDuComparateurMontrees("ecran", result).map(ligne => ({
+    label: libelleDuComparateur(ligne, activityName),
+    value: s => valeur(ligne, s),
+    ...(ligne.id === "net"
+      ? {
+          detail: (s: ScenarioStatut) => (
+            <>
+              <EcartDeFraisDeLaColonne scenario={s} actuel={actuel} />
+              <ResteDansLActivite scenario={s} />
+            </>
+          )
+        }
+      : {}),
+    ...(ligne.fort ? { strong: true } : {})
+  }))
+}
 
 /** Étoiles pleines et vides, sur 5. */
 function stars(count: number): string {
@@ -323,7 +321,7 @@ function ComparisonTable({ result, activityName, renvois, reduit = false, detail
       ))}
     </tr>
   )
-  const lignes = rows(activityName, result.situationSaisie?.statut, avecUnePerteConservee(result))
+  const lignes = rows(result, activityName)
   const protection = (rang: number, bas: BasDuCadre) => (
     <tr className={cn("border-t border-slate-200 align-top dark:border-slate-700", ligneAlternee(rang))}>
       <th scope="row" className={LIBELLE_DE_LIGNE}>

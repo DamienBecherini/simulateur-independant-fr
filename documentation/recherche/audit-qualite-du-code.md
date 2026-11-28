@@ -186,6 +186,13 @@ Mesures de la passe sur les tests, par comptage. **[rapporté]**
 - **Pourquoi c'est un problème.** Le plan d'épargne retraite ajoute des lignes par personne et par foyer (ADR 021 : le déduit, le montant rajouté au revenu fiscal de référence, l'économie d'impôt, « dont épargne retraite »). Chaque ligne de foyer se pose aujourd'hui à six positions dans trois fichiers, plus deux sorties annexes, sans rien qui signale un oubli. Seul le détail des cotisations a une source commune et un test d'alignement (`export-aligne-ecran.test.ts`).
 - **Proposition.** Dans `src/lib`, une table de descripteurs par tableau (libellé, accès au champ, condition d'affichage), lue par le CSV et le Markdown ; l'écran garde sa mise en page et y prend ses libellés et ses calculs (`auBareme` sort du composant). Ajouter un test : « chaque champ numérique de `FoyerFiscalResult` et de `SimulationBilan` figure dans les deux exports, ou dans une liste d'exclusions nommées ». Commencer par les foyers.
 - **Effort :** M. **Risque pour les calculs :** nul. Risque sur le format : les libellés du CSV sont publics ; les égalités exactes de `export-csv.test.ts` et de `export-markdown.test.ts` les protègent.
+- **Réalisé.**
+  - **Foyers, le 26 novembre 2026.** `CHAMPS_DU_FOYER` (`src/backend/logic/champs-du-foyer.ts`), table lue par le CSV, le Markdown, la ligne de commande et l'outil `simuler`. Les deux champs oubliés y sont rattrapés.
+  - **Bilan et comparateur, le 28 novembre 2026,** après maquette validée par Damien. Deux tables dans `src/lib` : `LIGNES_DU_BILAN` et `LIGNES_DU_COMPARATEUR`. Chaque ligne y dit les champs qu'elle montre. Un champ de `SimulationBilan`, ou un champ numérique de `ScenarioStatut`, qu'aucune ligne ne montre fait échouer la compilation (sauf `resultatConserve` de la colonne, écarté avec sa raison). L'écran du comparateur construit ses lignes depuis la table ; celui du bilan y prend ses libellés.
+  - **Ce qui avait dérivé, ou manquait.**
+    - Bilan : cinq libellés du CSV ont pris ceux du Markdown et de l'écran. La ligne des salaires du CSV comprend désormais les cotisations salariales, comme celle du Markdown, pour que les lignes s'additionnent ; et le CSV gagne le taux global.
+    - Comparateur : la perte et le bénéfice gardés de chaque colonne, écrits sous le net à l'écran, entrent dans les deux exports. Le Markdown gagne les revenus avant prélèvements et leur total. L'écart de la situation saisie avec elle-même devient une case vide dans le CSV : c'était 0, alors que le Markdown écrit un tiret.
+  - **Test.** `src/lib/lignes-du-bilan-et-du-comparateur.test.ts` vérifie trois choses : chaque champ est montré par les deux exports, le changer change leurs tableaux, et une ligne de l'écran figure dans les deux exports. Une ligne retirée du Markdown, et un champ retiré d'une ligne, le font échouer (essayé).
 
 #### C3. Il manque un filet large pour une refonte « à résultats inchangés »
 
@@ -379,7 +386,7 @@ Chaque chantier tient sur une branche, avec la vérification complète verte. L'
 | 2 | Test de caractérisation : rapports entiers figés pour les situations types, les scénarios et la session maximale | C3 | M | nul | filet de tout ce qui suit, et du PER lui-même |
 | 3 | Type marqué pour les règles d'une période ; accès nommé aux règles de l'année entière ; suppression de `plafondEntier` | C6 | S à M | nul | le PER lit le plafond de la sécurité sociale entier (livraisons 1 et 2) |
 | 4 | Une seule table des types de flux permis, dans le moteur | C9 | S | nul | la livraison 1 crée le flux « Versement PER » |
-| 5 | Lignes du foyer, puis du bilan et du comparateur : table commune aux exports, test d'alignement ; rattraper les deux champs oubliés | C2 | M | nul | la livraison 1 ajoute des lignes par personne et par foyer |
+| 5 | Lignes du foyer, puis du bilan et du comparateur : table commune aux exports, test d'alignement ; rattraper les deux champs oubliés (fait : foyer le 26/11, bilan et comparateur le 28/11) | C2 | M | nul | la livraison 1 ajoute des lignes par personne et par foyer |
 
 ### À faire avant la livraison 3 du PER (comparateur et optimiseur)
 
