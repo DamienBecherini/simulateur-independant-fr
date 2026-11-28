@@ -171,7 +171,7 @@ Ce que le code a précisé, au-delà de la décision :
   - Sur plusieurs années, le plafond et les reliquats se calculent seuls.
 - **Négatives ou compromis :**
   - Le résultat dépend du plafond saisi. Sans saisie, le minimum légal peut être trop haut pour qui a déduit, l'année d'avant, des cotisations de retraite de ses revenus professionnels.
-  - Quand une déduction du bénéfice ou de la rémunération existe, les activités de l'année sont calculées deux fois. Le chantier 6 de l'audit de qualité (mémoriser les dichotomies) doit l'alléger avant la livraison 3, où le réglage « maximum déductible » la demandera dans chaque colonne du comparateur.
+  - Quand une déduction du bénéfice ou de la rémunération existe, les activités de l'année sont calculées deux fois. Le chantier 6 de l'audit de qualité l'allège avant la livraison 3, où le réglage « maximum déductible » la demandera dans chaque colonne du comparateur : depuis le 28 novembre 2026, les recherches du brut et du revenu du gérant sont gardées en mémoire, et le comparateur au meilleur net va 2 à 5 fois plus vite.
   - Le revenu fiscal de référence baisse moins qu'avec une déduction du bénéfice.
   - Les reliquats d'avant la session ne servent que la première année (hypothèse 1).
   - Le net après impôts contient une épargne bloquée, dont la sortie sera imposée : deux colonnes du comparateur au même net ne se valent pas si l'une contient plus d'épargne. L'affichage à part le montre.

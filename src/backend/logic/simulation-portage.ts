@@ -7,6 +7,7 @@
 import type { ActivityResult, ConditionsPortageRetenues, DetailCotisationsSalarie, DetailPortage, Portage } from "../../types.js"
 import { calculerBulletinDuPorte, reductionGenerale, type BulletinDuPorte } from "./cotisationsSalarie.js"
 import { euros } from "./format.js"
+import { identifiant, memoire } from "./memoire.js"
 import { conditionsPortageRetenues } from "./options-du-comparateur.js"
 import type { ReglesFiscales } from "./regles.js"
 import { anomaliesDeLActivite, dirigeantsDe, revenusDe, total, type Contexte } from "./routage-des-flux.js"
@@ -26,12 +27,32 @@ export function fraisDeGestionDuMois(chiffreAffaires: number, conditions: Condit
   return Math.min(chiffreAffaires, proportionnels + conditions.fraisFixesMensuels)
 }
 
+/** Les conditions de la société de portage dont dépend le bulletin du salarié porté, et rien d'autre. */
+type ConditionsDuBulletin = Pick<ConditionsPortageRetenues, "effectif" | "tauxVersementMobilite" | "reductionGeneraleReversee">
+
+/**
+ * Les bulletins du salarié porté déjà construits : toujours le même objet, gelé, pour les mêmes règles et les mêmes
+ * conditions, ce qui permet à la recherche de la masse salariale de retrouver ses résultats (memoire.ts).
+ */
+const BULLETINS_DU_PORTE = memoire<BulletinDuPorte>(1_000)
+
+/** Les masses salariales déjà trouvées, pour la même enveloppe et le même bulletin. */
+const MASSES_SALARIALES = memoire<number>(20_000)
+
 /**
  * Le bulletin du salarié porté selon les règles de l'année et les conditions de sa société : FNAL, formation
  * professionnelle et paramètre de la réduction générale de son effectif, cotisations du cadre, contribution
  * conventionnelle à la formation, effort de construction, versement mobilité (dû à partir de 11 salariés).
  */
-export function parametresDuBulletinDuPorte(regles: ReglesFiscales, conditions: ConditionsPortageRetenues): BulletinDuPorte {
+export function parametresDuBulletinDuPorte(regles: ReglesFiscales, conditions: ConditionsDuBulletin): BulletinDuPorte {
+  const { effectif, tauxVersementMobilite, reductionGeneraleReversee } = conditions
+  // Le calcul ne reçoit que les trois conditions de la clé : il ne peut pas en lire une autre.
+  return BULLETINS_DU_PORTE.valeur(`${identifiant(regles)}|${effectif}|${tauxVersementMobilite}|${reductionGeneraleReversee}`, () =>
+    Object.freeze(bulletinDuPorte(regles, { effectif, tauxVersementMobilite, reductionGeneraleReversee }))
+  )
+}
+
+function bulletinDuPorte(regles: ReglesFiscales, conditions: ConditionsDuBulletin): BulletinDuPorte {
   const { regimeGeneral } = regles
   const { cotisationsDuCadre, prelevementsSurLaPrevoyance, selonLEffectif } = regles.portageSalarial
   const effectif = selonLEffectif[conditions.effectif]
@@ -60,9 +81,15 @@ export function parametresDuBulletinDuPorte(regles: ReglesFiscales, conditions: 
  * (contribution d'équilibre technique au-delà du plafond, sortie de la réduction générale, arrondi de son coefficient) :
  * une enveloppe qui tombe dans un saut n'est pas payée à l'euro près, et son reliquat reste sur le compte d'activité.
  * M ne dépasse jamais l'enveloppe, puisque le coût employeur est au moins le brut.
+ *
+ * La recherche est gardée en mémoire (memoire.ts) : le résultat ne dépend que de l'enveloppe et du bulletin.
  */
 export function masseSalarialePourUneEnveloppe(enveloppe: number, porte: BulletinDuPorte): number {
   if (enveloppe <= 0) return 0
+  return MASSES_SALARIALES.valeur(`${identifiant(porte)}|${enveloppe}`, () => rechercherLaMasse(enveloppe, porte))
+}
+
+function rechercherLaMasse(enveloppe: number, porte: BulletinDuPorte): number {
   let bas = 0
   let haut = enveloppe
   for (let tour = 0; tour < ITERATIONS_DICHOTOMIE; tour++) {

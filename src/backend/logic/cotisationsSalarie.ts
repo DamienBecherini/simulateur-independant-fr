@@ -2,6 +2,7 @@
 
 import type { CotisationPortage, CotisationPortageAuBareme, CotisationSalarie, DetailCotisationsSalarie } from "../../types.js"
 import { parTranches } from "./cotisationsTNS.js"
+import { identifiant, memoire } from "./memoire.js"
 import type { CotisationRegimeGeneral, ReglesRegimeGeneral } from "./regles.js"
 
 /*
@@ -131,6 +132,9 @@ function bulletinDePaie(brut: number, statut: StatutSalarie, regles: ReglesRegim
   }
 }
 
+/** Les bruts déjà trouvés : une comparaison au meilleur net en cherche des dizaines de milliers, souvent les mêmes. */
+const BRUTS = memoire<number>(20_000)
+
 /**
  * Brut B tel que B - cotisations salariales(B) = net, trouvé par dichotomie comme le revenu du gérant d'EURL :
  * le net croît avec le brut (aucun taux marginal n'atteint 100 %), sauf au plafond, où la contribution d'équilibre
@@ -139,9 +143,15 @@ function bulletinDePaie(brut: number, statut: StatutSalarie, regles: ReglesRegim
  * la société. Si le brut du plafond suffit à atteindre le net, B est encadré entre `net` et le plafond, où le net
  * croît avec le brut ; sinon entre `net` et `net + écart`, l'écart doublant jusqu'à couvrir les cotisations.
  * L'intervalle est ensuite divisé par deux à chaque tour. Une rémunération nulle ou négative n'a ni brut ni cotisations.
+ *
+ * La recherche est gardée en mémoire (memoire.ts) : le résultat ne dépend que du net, du statut et des règles.
  */
 export function brutPourUnNet(net: number, statut: Exclude<StatutSalarie, "porte">, regles: ReglesRegimeGeneral): number {
   if (net <= 0) return 0
+  return BRUTS.valeur(`${identifiant(regles)}|${statut}|${net}`, () => rechercherLeBrut(net, statut, regles))
+}
+
+function rechercherLeBrut(net: number, statut: Exclude<StatutSalarie, "porte">, regles: ReglesRegimeGeneral): number {
   const netDe = (brut: number) => calculerCotisationsSalarie(brut, statut, regles).net
   const plafond = regles.plafondSecuriteSociale
   let haut = plafond

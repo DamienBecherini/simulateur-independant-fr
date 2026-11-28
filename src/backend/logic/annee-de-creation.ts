@@ -17,6 +17,7 @@
 import type { FinancialFlow, MonthlyGridData } from "../../types.js"
 import { joursDActivite, libelleDuMois, lireMois, type MoisCivil } from "./dispositifs.js"
 import { euros } from "./format.js"
+import { identifiant, memoire } from "./memoire.js"
 import type { BaremeInvaliditeDecesLiberal, ReglesDeLaPeriode, ReglesFiscales } from "./regles.js"
 
 /** L'année de création d'une activité, quand elle ne compte pas douze mois d'activité. */
@@ -59,17 +60,30 @@ function sansMinimumDeRetraiteSousLeSeuil<M extends { retraiteDeBase: number; jo
 /**
  * Des règles de période : `regles`, tirées de celles de l'année entière, qu'elles gardent sous la main. C'est ici, et
  * nulle part ailleurs, que des règles reçoivent la marque que le compilateur leur demande (voir `ReglesDeLaPeriode`).
+ * Elles sont gelées : gardées en mémoire, elles servent à plusieurs calculs, et la mémoire des recherches les
+ * reconnaît à leur identité (memoire.ts).
  */
 function pourLaPeriode(regles: ReglesFiscales, anneeEntiere: ReglesFiscales): ReglesDeLaPeriode {
   // Par « unknown » : la marque n'existe pas à l'exécution, aucune conversion directe ne peut donc la poser.
-  return { ...regles, anneeEntiere } as unknown as ReglesDeLaPeriode
+  return Object.freeze({ ...regles, anneeEntiere }) as unknown as ReglesDeLaPeriode
 }
+
+/**
+ * Les règles de chaque période déjà construites, par règles de l'année : toujours le même objet pour la même période,
+ * ce qui permet aux recherches du brut et du revenu du gérant de retrouver leurs résultats (memoire.ts). Sans elles,
+ * chaque calcul d'activité recréerait ses règles, même pour une année entière.
+ */
+const REGLES_DES_PERIODES = memoire<ReglesDeLaPeriode>(1_000)
 
 /**
  * Les règles de l'année de création : plafonds et limites au prorata des mois d'activité (tableau de l'ADR 020). La
  * formation professionnelle, forfait sur le plafond entier, lit celui de l'année entière (cotisationsTNS.ts).
  */
 export function reglesDeLAnneeDeCreation(regles: ReglesFiscales, { mois, jours }: AnneeDeCreation): ReglesDeLaPeriode {
+  return REGLES_DES_PERIODES.valeur(`${identifiant(regles)}|creation|${mois}|${jours}`, () => reduitesALaCreation(regles, mois, jours))
+}
+
+function reduitesALaCreation(regles: ReglesFiscales, mois: number, jours: number): ReglesDeLaPeriode {
   const part = mois / 12
   const { TNS, liberauxReglementes, regimeGeneral, IS } = regles
   const reduites: ReglesFiscales = {
@@ -128,8 +142,7 @@ function reglesAvantLaCreation(regles: ReglesFiscales): ReglesDeLaPeriode {
 /** Les règles qu'applique une activité pour l'année, d'après sa période : celles de l'année, pour une année entière. */
 export function reglesDeLaPeriode(regles: ReglesFiscales, periode: PeriodeDeLActivite): ReglesDeLaPeriode {
   if (periode.cas === "creation") return reglesDeLAnneeDeCreation(regles, periode)
-  if (periode.cas === "avant") return reglesAvantLaCreation(regles)
-  return pourLaPeriode(regles, regles)
+  return REGLES_DES_PERIODES.valeur(`${identifiant(regles)}|${periode.cas}`, () => (periode.cas === "avant" ? reglesAvantLaCreation(regles) : pourLaPeriode(regles, regles)))
 }
 
 // --- Ce que les résultats en disent ---

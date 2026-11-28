@@ -3,7 +3,8 @@
 import type { CotisationTNS, DetailCotisationsTNS } from "../../types.js"
 import { euros } from "./format.js"
 import { parTranches, progressive } from "./baremes.js"
-import { cotisationsDeLaCaisse, type CotisationsDeLaCaisse, type ParametresDeLaCaisse } from "./cotisations-liberales.js"
+import { cleDeLaCaisse, cotisationsDeLaCaisse, type CotisationsDeLaCaisse, type ParametresDeLaCaisse } from "./cotisations-liberales.js"
+import { identifiant, memoire } from "./memoire.js"
 import { reglesDeLAnneeEntiere, type ReglesApplicables, type ReglesTNS, type TrancheCotisation } from "./regles.js"
 
 export { parTranches } from "./baremes.js"
@@ -91,6 +92,9 @@ export function calculerCotisationsTNS(revenuAvantCotisations: number, reglesApp
   }
 }
 
+/** Les revenus avant cotisations déjà trouvés, pour le même net, les mêmes règles et la même caisse. */
+const REVENUS = memoire<number>(20_000)
+
 /**
  * Revenu avant cotisations R tel que R - cotisations(R) = net. C'est la rémunération d'un gérant dont la société
  * paie les cotisations : pour l'Urssaf, leur prise en charge fait partie de sa rémunération.
@@ -99,8 +103,14 @@ export function calculerCotisationsTNS(revenuAvantCotisations: number, reglesApp
  * le revenu), d'où une solution unique, trouvée par dichotomie : elle est encadrée entre `net` (les cotisations
  * sont positives) et `net + écart`, l'écart doublant jusqu'à couvrir les cotisations ; l'intervalle est ensuite
  * divisé par deux à chaque tour, jusqu'à une précision bien inférieure au centime.
+ *
+ * La recherche est gardée en mémoire (memoire.ts) : le résultat ne dépend que du net, des règles et de la caisse.
  */
 export function revenuAvantCotisationsPourUnNet(net: number, regles: ReglesApplicables, caisse?: ParametresDeLaCaisse): number {
+  return REVENUS.valeur(`${identifiant(regles)}|${cleDeLaCaisse(caisse)}|${net}`, () => rechercherLeRevenu(net, regles, caisse))
+}
+
+function rechercherLeRevenu(net: number, regles: ReglesApplicables, caisse: ParametresDeLaCaisse | undefined): number {
   const netDe = (revenu: number) => revenu - calculerCotisationsTNS(revenu, regles, caisse).total
   let ecart = Math.max(1, Math.abs(net))
   while (netDe(net + ecart) < net) ecart *= 2

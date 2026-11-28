@@ -5,11 +5,19 @@
 // les tranches de l'Agirc-Arrco (la tranche 2 va jusqu'à huit fois le plafond réparti).
 
 import { brutPourUnNet } from "./cotisationsSalarie.js"
+import { identifiant, memoire } from "./memoire.js"
 import type { ReglesRegimeGeneral } from "./regles.js"
+
+/**
+ * Les règles déjà réduites à une part du plafond : toujours le même objet, gelé, pour les mêmes règles et la même part,
+ * ce qui permet à la recherche du brut de retrouver ses résultats (memoire.ts).
+ */
+const REGLES_PAR_PART = memoire<ReglesRegimeGeneral>(1_000)
 
 /** Règles du régime général d'une société qui n'applique que cette part du plafond. */
 export function avecUnePartDuPlafond(regles: ReglesRegimeGeneral, part: number): ReglesRegimeGeneral {
-  return part >= 1 ? regles : { ...regles, plafondSecuriteSociale: regles.plafondSecuriteSociale * part }
+  if (part >= 1) return regles
+  return REGLES_PAR_PART.valeur(`${identifiant(regles)}|${part}`, () => Object.freeze({ ...regles, plafondSecuriteSociale: regles.plafondSecuriteSociale * part }))
 }
 
 /** Parts du plafond au prorata des bruts ; 1 pour chacun sans rémunération ailleurs. */

@@ -2,6 +2,7 @@
 
 import type { CaisseLiberale, CotisationTNS, DetailCaisseLiberale } from "../../types.js"
 import { parTranches, progressive } from "./baremes.js"
+import { identifiant } from "./memoire.js"
 import type { BaremeInvaliditeDecesLiberal, ProfessionReglementee, ReglesLiberauxReglementes, TrancheCotisation } from "./regles.js"
 
 /*
@@ -28,6 +29,28 @@ export interface ParametresDeLaCaisse {
   annee: number
   /** CARPIMKO : assiette de l'année précédente, quand elle est dans la session. */
   anneePrecedente?: { annee: number; assiette: number }
+}
+
+/**
+ * Ce que chaque champ de la caisse apporte à la clé d'un calcul gardé en mémoire (memoire.ts) : le type exige une
+ * entrée par champ, un champ ajouté à `ParametresDeLaCaisse` ne peut donc pas manquer à la clé. Les objets de règles y
+ * figurent par leur identité.
+ */
+const CLE_DE_LA_CAISSE: { [Champ in keyof Required<ParametresDeLaCaisse>]: (parametres: ParametresDeLaCaisse) => string | number } = {
+  caisse: p => p.caisse,
+  profession: p => identifiant(p.profession),
+  regles: p => identifiant(p.regles),
+  partConventionnee: p => p.partConventionnee,
+  annee: p => p.annee,
+  anneePrecedente: p => (p.anneePrecedente ? `${p.anneePrecedente.annee}:${p.anneePrecedente.assiette}` : "")
+}
+
+/** La clé de la caisse d'un calcul gardé en mémoire ; « sans caisse » pour un indépendant qui n'en a pas. */
+export function cleDeLaCaisse(caisse: ParametresDeLaCaisse | undefined): string {
+  if (!caisse) return "sans caisse"
+  return Object.values(CLE_DE_LA_CAISSE)
+    .map(champ => champ(caisse))
+    .join("|")
 }
 
 /** Les lignes que la caisse change, ce qu'elle ajoute, et le supplément dû aux assiettes minimales. */

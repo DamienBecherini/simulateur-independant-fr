@@ -225,6 +225,7 @@ flowchart TD
 | `annees.ts` | Années d'une session (`donneesDeLAnnee`, `NOMBRE_MAX_ANNEES`, `erreurDesAnnees`). | partout |
 | `migrations.ts`, `data-sanitizer.ts`, `nettoyage-comparateur.ts`, `fichiers-de-donnees.ts`, `sauvegardes-groupees.ts`, `donnees-brutes.ts` | Format de fichier : conversion, nettoyage, lecture et écriture des contenus (`estObjet`, commun, teste un objet JSON encore non validé). | `donnees-de-l-application.ts`, démo, serveur MCP |
 | `baremes.ts`, `format.ts` | Barèmes par tranches et progressifs ; formatage. | calculs |
+| `memoire.ts` | Mémoire des calculs refaits à l'identique (§ 3.17) : `memoire` (bornée, vidée quand elle est pleine), `identifiant` (l'identité d'un objet, pour une clé), `sansMemoire` (tests). Garde les recherches du brut (`brutPourUnNet`), du revenu du gérant (`revenuAvantCotisationsPourUnNet`) et de la masse salariale du porté, et les règles dérivées (`reglesDeLaPeriode`, `avecUnePartDuPlafond`, `parametresDuBulletinDuPorte`), gelées. | `cotisationsSalarie.ts`, `cotisationsTNS.ts`, `cotisations-liberales.ts`, `annee-de-creation.ts`, `plafond-entre-mandats.ts`, `simulation-portage.ts` |
 
 ADR à lire selon le sujet : persistance 002 et 005 ; IPC 003 ; état de l'interface 004 ; grille 006 ; années de règles 007 ; plusieurs années 008 ; réglages du comparateur 009 ; outils pour les IA 010 et 011 ; démo installable 012 ; Microsoft Store 013 ; réserves 014 ; libéraux réglementés 015 ; portage salarial 016 ; exonération en zone franche ou en quartier prioritaire 017 ; règles de structure (rôles permis, entreprises d'un même titulaire) 018 ; ce que le comparateur compare (perte, bénéfice gardé) 019.
 
@@ -557,6 +558,16 @@ Fait le 26 novembre 2026 pour l'épargne retraite : trois montants (`versementsE
 4. **Ce que le compilateur ne voit pas** : l'écran (`piecesDuFoyer`, `ResultsPanel.tsx`), qui a sa mise en page ; l'outil `simuler` (`FoyerSchema` et `resumeDuFoyer`, `outils/resultats.ts`), dont un test compare les champs à la table (`src/web/outils-ia-lecture.test.ts`) ; le test de caractérisation, à figer de nouveau (§ 3.15).
 
 **Vérification :** `npx vitest run src/backend/logic/champs-du-foyer.test.ts src/lib/export-csv.test.ts src/lib/export-markdown.test.ts src/web/outils-ia-lecture.test.ts`.
+
+### 3.17 Garder un calcul en mémoire, ou modifier un calcul qui l'est
+
+Le comparateur au meilleur net et le calcul à l'envers relancent l'année entière des centaines de fois. Trois recherches par dichotomie y sont gardées en mémoire (`memoire.ts`, audit de qualité, constat C5) : le brut pour un net (`brutPourUnNet`), le revenu avant cotisations du gérant (`revenuAvantCotisationsPourUnNet`) et la masse salariale du porté (`masseSalarialePourUneEnveloppe`). Une clé incomplète rendrait **en silence** le résultat d'un autre appel. D'où trois règles :
+
+1. **La clé dit tout ce dont le résultat dépend.** Les nombres y sont écrits en entier (`String`), les objets par leur identité (`identifiant`). Qui ajoute un paramètre à l'un de ces calculs, ou à ce qu'ils appellent (`calculerCotisationsSalarie`, `calculerCotisationsTNS`, `calculerBulletinDuPorte`), l'ajoute à la clé. Le compilateur garde deux cas : un champ ajouté à `ParametresDeLaCaisse` exige son entrée dans `CLE_DE_LA_CAISSE` (`cotisations-liberales.ts`), et `parametresDuBulletinDuPorte` ne reçoit que les conditions de sa clé (`ConditionsDuBulletin`).
+2. **Un objet de règles n'est jamais modifié une fois construit.** Pour en changer un montant, on en fait une copie (`{ ...regles, … }`). Les règles que le moteur dérive (période d'activité, part du plafond, bulletin du porté) sont construites une fois par jeu de règles et gelées (`Object.freeze`). Sans cela, chaque calcul d'activité aurait de nouvelles règles, et la mémoire ne retrouverait rien.
+3. **Une nouvelle mémoire a son test « avec et sans ».** Dans `memoire.test.ts`, des appels qui ne diffèrent chacun que d'un élément de la clé, comparés à `sansMemoire` (`memesResultatsAvecEtSansMemoire`) ; `src/lib/memoire-des-calculs.test.ts` compare les sessions types entières, calculées sans mémoire puis deux fois avec.
+
+**Vérification :** `npx vitest run src/backend/logic/memoire.test.ts src/lib/memoire-des-calculs.test.ts src/lib/caracterisation.test.ts`. Pour mesurer un gain, compter les bulletins calculés (`bulletinDePaie`) plutôt que les millisecondes, qui dépendent de la charge du poste.
 
 ---
 

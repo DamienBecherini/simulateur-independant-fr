@@ -229,6 +229,19 @@ Une **dichotomie** cherche une valeur en coupant un intervalle en deux à chaque
 - **Ce que je ne recommande pas.** Baisser les 60 tours : cela change les résultats à la dixième décimale et casserait des égalités exactes pour un gain moindre. Remplacer les simulations par des formules : cela trahirait le principe du comparateur.
 - **Effort :** S pour la première marche. **Risque pour les calculs :** nul si la clé du cache est juste ; une clé fausse rendrait un résultat faux en silence.
 - **Tests.** `cotisationsSalarie.test.ts` et `cotisationsTNS.test.ts` protègent les deux fonctions. Il manque un test « avec et sans cache, mêmes résultats » sur les situations types, et C3.
+- **Réalisé le 28 novembre 2026 (première marche).** Module `memoire.ts` : mémoires bornées à 20 000 valeurs, vidées quand elles sont pleines ; objets dans la clé par leur identité (`identifiant`) ; `sansMemoire` pour les tests. Trois recherches sont gardées en mémoire, et non deux : `brutPourUnNet`, `revenuAvantCotisationsPourUnNet` (clé de la caisse : `cleDeLaCaisse`, une entrée par champ de `ParametresDeLaCaisse` exigée par le type), et `masseSalarialePourUneEnveloppe` du portage. Cette troisième dichotomie n'était pas comptée par l'audit : elle faisait 89 % des bulletins restants sur la session maximale. Pour que la clé par identité serve, les règles dérivées sont construites une fois et gelées : `reglesDeLaPeriode` (année entière comprise, qui recréait ses règles à chaque calcul d'activité, et c'est pourquoi l'essai de l'audit gagnait peu sur l'EURL), `reglesDeLAnneeDeCreation`, `avecUnePartDuPlafond`, `parametresDuBulletinDuPorte` (qui ne reçoit plus que les trois conditions qu'elle lit). Les empreintes des résultats sont identiques avant et après dans les 20 calculs du script de l'audit, et le test de caractérisation passe sans être figé de nouveau. Tests : `memoire.test.ts` (le module, et chaque élément de chaque clé) ; `src/lib/memoire-des-calculs.test.ts` (situations types, scénarios et session maximale, comparaison au meilleur net de chaque activité, sans mémoire puis deux fois avec ; un calcul à l'envers). Retirer la caisse de la clé fait échouer ces deux fichiers. Mesures **[exécuté]**, même poste, médiane d'un passage :
+
+  | Calcul | Avant | Après | Bulletins avant / après |
+  |---|---:|---:|---|
+  | Comparateur au meilleur net, exemple (micro) | 73 ms | 22 ms | 31 092 / 519 |
+  | Comparateur au meilleur net, situations types | 35 à 53 ms | 7 à 10 ms | 13 035 à 30 596 / 226 à 511 |
+  | Comparateur au meilleur net, session maximale (SASU) | 163 ms | 86 ms | 33 648 / 569 |
+  | Calcul à l'envers, exemple (micro) | 690 ms | 202 ms | 328 143 / 32 865 |
+  | Calcul à l'envers, situations types | 346 à 677 ms | 81 à 150 ms | 162 371 à 336 678 / 12 931 à 30 766 |
+  | Calcul à l'envers, session maximale (SASU) | 2 390 ms | 1 120 ms | 517 603 / 39 831 |
+  | Calcul à l'envers, session maximale (EURL) | 2 572 ms | 1 004 ms | 657 092 / 27 692 |
+
+  Une mémoire dix fois plus grande ne change rien aux temps de la session maximale : ce qui reste n'est plus la recherche du brut. La seconde marche (sortir le calcul à l'envers du fil de l'interface, ou C4) n'est pas engagée : une seconde sur la session la plus chargée des tests.
 
 #### C6. Les règles réduites à une période ont le même type que les règles de l'année
 
@@ -372,7 +385,7 @@ Chaque chantier tient sur une branche, avec la vérification complète verte. L'
 
 | N° | Chantier | Constat | Effort | Risque sur les calculs | Pourquoi à ce moment |
 |---|---|---|---|---|---|
-| 6 | Mémoriser les deux dichotomies ; test « avec et sans cache » ; remesurer | C5 | S | nul si la clé est juste | la livraison 3 ajoute une recherche par colonne |
+| 6 | Mémoriser les deux dichotomies ; test « avec et sans cache » ; remesurer (fait le 28/11, avec celle du portage) | C5 | S | nul si la clé est juste | la livraison 3 ajoute une recherche par colonne |
 
 ### Peuvent attendre
 

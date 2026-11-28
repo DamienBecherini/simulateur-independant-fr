@@ -6,6 +6,10 @@ La section « Non publié » recueille les changements en attente de la prochain
 
 ## [Non publié]
 
+### Modifié
+
+- **Comparateur et calcul à l'envers plus rapides.** Au meilleur net, le comparateur relance l'année entière des centaines de fois. À chaque fois, il recherchait le brut d'un président ou d'un salarié, le revenu d'un gérant d'EURL et la masse salariale d'un salarié porté, souvent pour les mêmes montants : la société du conjoint, par exemple, ne change pas d'une colonne à l'autre. Ces recherches sont maintenant gardées en mémoire pendant la session, et aucun résultat ne change. Sur les situations types, le comparateur au meilleur net passe d'environ 40 ms à moins de 10 ms. « Quel chiffre d'affaires pour un net visé ? » passe de 0,4-0,7 s à 0,1-0,15 s, et de 2,5 s à 1 s sur une session de dix acteurs, ce qui raccourcit aussi le temps où l'affichage reste figé dans la démo web.
+
 ## [0.15.0] — 2026-11-28
 
 ### Ajouté
