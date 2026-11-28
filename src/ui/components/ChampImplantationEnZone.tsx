@@ -1,15 +1,18 @@
 // src/ui/components/ChampImplantationEnZone.tsx
 // Fiche d'une activité : « Aides liées au lieu d'implantation », l'exonération d'impôt sur les bénéfices en zone franche
 // urbaine (ZFU-TE) ou en quartier prioritaire (QPV). Dispositif de niche (ADR 017) : une section repliée, une case, et
-// rien d'autre tant qu'elle n'est pas cochée. Le régime et son calendrier se déduisent de la date de création ; les
+// rien d'autre tant qu'elle n'est pas cochée. Le régime et son calendrier se déduisent du début d'activité dans la zone :
+// la date de création, ou celle de l'installation dans la zone quand elle la suit (addendum du 2026-11-29). Les
 // hypothèses du calcul, tirées des règles de l'année, sont montrées à qui coche la case.
 
 import { useId, useState } from "react"
 import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { ecrireMois, libelleDuMois, lireMois } from "@/backend/logic/dispositifs"
 import { descriptionDeLaZone } from "@/backend/logic/exoneration-de-zone"
 import type { ReglesFiscales } from "@/backend/logic/regles"
-import type { Company, MicroEntreprise } from "@/types"
+import { ANNEE_PAR_DEFAUT, type Company, type MicroEntreprise } from "@/types"
 import { ChampNumerique } from "./ChampNumerique"
 import { Depliable } from "./Depliable"
 
@@ -17,6 +20,79 @@ import { Depliable } from "./Depliable"
 const CARTE_DES_ZONES = "https://sig.ville.gouv.fr/"
 
 const aide = "text-sm text-slate-600 dark:text-slate-400"
+
+/** Valeur des listes pour « Dès la création » : une liste Radix n'accepte pas de valeur vide. */
+const DES_LA_CREATION = "creation"
+const MOIS = Array.from({ length: 12 }, (_, i) => i + 1)
+
+/**
+ * Les années proposées pour l'installation : de l'année de création (trente ans en arrière sans elle) à dix ans en
+ * avant, comme la date de création ; une installation déjà enregistrée hors de cette plage y est ajoutée.
+ */
+function anneesDInstallation(creation: string | undefined, installation: string | undefined): number[] {
+  const premiere = lireMois(creation)?.annee ?? ANNEE_PAR_DEFAUT - 30
+  const annees = Array.from({ length: ANNEE_PAR_DEFAUT + 10 - premiere + 1 }, (_, i) => premiere + i)
+  const enregistree = lireMois(installation)?.annee
+  return enregistree === undefined || annees.includes(enregistree) ? annees : [enregistree, ...annees]
+}
+
+/**
+ * « Installée dans la zone » : mois et année de l'installation, ou « Dès la création » (rien d'enregistré). Choisir l'un
+ * sans l'autre complète l'autre : janvier, ou l'année de création (l'année par défaut sans elle).
+ */
+function ChampInstallation<T extends Company | MicroEntreprise>({ activite, onChange, id }: { activite: T; onChange: (activite: T) => void; id: string }) {
+  const zone = activite.implantationEnZone ?? {}
+  const date = lireMois(zone.installation)
+  const changer = (mois: string, annee: string) => {
+    const installation = mois === DES_LA_CREATION || annee === DES_LA_CREATION ? undefined : ecrireMois({ annee: Number(annee), mois: Number(mois) })
+    const sansInstallation = { ...zone }
+    delete sansInstallation.installation
+    onChange({ ...activite, implantationEnZone: installation ? { ...sansInstallation, installation } : sansInstallation })
+  }
+  const mois = date ? String(date.mois) : DES_LA_CREATION
+  const annee = date ? String(date.annee) : DES_LA_CREATION
+  const anneeParDefaut = String(lireMois(activite.dateDeCreation)?.annee ?? ANNEE_PAR_DEFAUT)
+  return (
+    <div className="space-y-1">
+      <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[auto_1fr]">
+        <span id={`${id}-installation`} className="text-sm font-medium">
+          Installée dans la zone
+        </span>
+        <div role="group" aria-labelledby={`${id}-installation`} aria-describedby={`${id}-installation-aide`} className="flex flex-wrap gap-2">
+          <Select value={mois} onValueChange={valeur => changer(valeur, annee === DES_LA_CREATION ? anneeParDefaut : annee)}>
+            <SelectTrigger aria-label="Mois d'installation dans la zone" className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={DES_LA_CREATION}>Dès la création</SelectItem>
+              {MOIS.map(m => (
+                <SelectItem key={m} value={String(m)}>
+                  {libelleDuMois({ annee: ANNEE_PAR_DEFAUT, mois: m }, false)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={annee} onValueChange={valeur => changer(mois === DES_LA_CREATION ? "1" : mois, valeur)}>
+            <SelectTrigger aria-label="Année d'installation dans la zone" className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={DES_LA_CREATION}>Dès la création</SelectItem>
+              {anneesDInstallation(activite.dateDeCreation, zone.installation).map(a => (
+                <SelectItem key={a} value={String(a)}>
+                  {a}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <p id={`${id}-installation-aide`} className={aide}>
+        À remplir si l'activité s'est installée dans la zone après sa création, par exemple en déménageant : l'exonération court à partir de son installation. Sinon, laissez « Dès la création ».
+      </p>
+    </div>
+  )
+}
 
 interface Props<T extends Company | MicroEntreprise> {
   activite: T
@@ -40,8 +116,9 @@ export function ChampImplantationEnZone<T extends Company | MicroEntreprise>({ a
     const valeur = Number.parseFloat(texte)
     if (!Number.isFinite(valeur)) return
     const partDuChiffreDAffaires = Math.min(100, Math.max(0, valeur)) / 100
-    // À 100 %, la part n'est pas enregistrée : c'est la valeur par défaut.
-    onChange({ ...activite, implantationEnZone: partDuChiffreDAffaires < 1 ? { partDuChiffreDAffaires } : {} })
+    // À 100 %, la part n'est pas enregistrée : c'est la valeur par défaut. L'installation dans la zone reste.
+    const installation = zone?.installation ? { installation: zone.installation } : {}
+    onChange({ ...activite, implantationEnZone: partDuChiffreDAffaires < 1 ? { ...installation, partDuChiffreDAffaires } : installation })
   }
   const cocher = (cochee: boolean) => {
     setSaisie("100")
@@ -57,7 +134,7 @@ export function ChampImplantationEnZone<T extends Company | MicroEntreprise>({ a
             Activité implantée en zone franche urbaine (ZFU-TE) ou en quartier prioritaire (QPV)
           </label>
           <p id={`${id}-aide`} className={aide}>
-            Son bénéfice est exonéré d'impôt, en tout ou partie, pendant ses premières années. Le régime et le taux de chaque année se déduisent de la date de création.{" "}
+            Son bénéfice est exonéré d'impôt, en tout ou partie, pendant ses premières années dans la zone. Le régime et le taux de chaque année se déduisent de la date de son installation dans la zone.{" "}
             <a href={CARTE_DES_ZONES} target="_blank" rel="noreferrer" className="text-blue-700 underline underline-offset-2 hover:no-underline dark:text-blue-300">
               Vérifier une adresse sur la carte officielle
             </a>
@@ -65,6 +142,7 @@ export function ChampImplantationEnZone<T extends Company | MicroEntreprise>({ a
           </p>
           {description ? (
             <>
+              <ChampInstallation activite={activite} onChange={onChange} id={id} />
               <p role="status" className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-950 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-100">
                 {description.texte}
               </p>

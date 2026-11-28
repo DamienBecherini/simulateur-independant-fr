@@ -1,7 +1,8 @@
 // src/backend/logic/exoneration-de-zone.ts
 // Exonération d'impôt sur les bénéfices d'une activité implantée en zone (ZFU-TE, QPV : voir l'ADR 017). L'activité porte
-// une case cochée (`implantationEnZone`) ; le régime, le taux de l'année et le plafond se déduisent de son mois de
-// création et des règles de l'année (dispositifs.ts). Ce module dit ce que la zone donne à une activité une année
+// une case cochée (`implantationEnZone`) ; le régime, le taux de l'année et le plafond se déduisent du mois de son début
+// d'activité dans la zone, sa création ou son installation dans la zone quand elle suit la création (addendum du
+// 2026-11-29), et des règles de l'année (dispositifs.ts). Ce module dit ce que la zone donne à une activité une année
 // donnée, calcule son bénéfice exonéré et rédige ce que l'activité en montre : sa note, ses avertissements.
 
 import type { ActivityResult, Company, ExonerationDeZoneDeLActivite, MicroEntreprise } from "../../types.js"
@@ -14,32 +15,69 @@ type ActiviteEnZone = Pick<Company, "type" | "legalStatus" | "implantationEnZone
 type ReglesDeZone = Pick<ReglesFiscales, "exonerationsDeZone">
 
 /**
+ * Le début d'activité dans la zone : la création, ou l'installation dans la zone quand elle la suit. `installation` est
+ * renseigné seulement dans ce second cas, ou quand la date de création manque.
+ */
+export interface DebutDansLaZone {
+  debut: MoisCivil
+  creation: MoisCivil | null
+  installation: MoisCivil | null
+}
+
+/**
  * Ce que l'implantation en zone donne à une activité une année : un régime et son taux, ou la raison pour laquelle
- * aucun ne s'applique (sans date de création, le régime ne peut pas être déduit ; hors de toute fenêtre, il n'y en a pas).
+ * aucun ne s'applique (sans date de création ni d'installation, le régime ne peut pas être déduit ; hors de toute
+ * fenêtre, il n'y en a pas).
  */
 export type ZoneDeLActivite =
   | { etat: "sansDateDeCreation" }
-  | { etat: "sansRegime"; creation: MoisCivil }
-  | { etat: "applicable"; exoneration: ExonerationDeZone; partDansLaZone: number; /** Hypothèses du régime qui concernent le statut de l'activité. */ hypotheses: string[] }
+  | { etat: "sansRegime"; dates: DebutDansLaZone }
+  | { etat: "applicable"; exoneration: ExonerationDeZone; dates: DebutDansLaZone; partDansLaZone: number; /** Hypothèses du régime qui concernent le statut de l'activité, et son installation. */ hypotheses: string[] }
 
 /**
  * Les hypothèses d'un régime qui concernent un statut : une hypothèse propre à l'entreprise individuelle n'est pas
- * montrée à une société ni à une micro-entreprise.
+ * montrée à une société ni à une micro-entreprise. Celle de l'installation dans la zone après la création ne l'est qu'à
+ * une activité installée ainsi.
  */
-export function hypothesesDuRegime(regime: Pick<RegimeDeZone, "hypotheses">, statut: StatutDActivite): string[] {
-  return regime.hypotheses.filter(hypothese => !hypothese.statuts || hypothese.statuts.includes(statut)).map(hypothese => hypothese.texte)
+export function hypothesesDuRegime(regime: Pick<RegimeDeZone, "hypotheses" | "hypotheseDeLInstallation">, statut: StatutDActivite, installeeApresLaCreation = false): string[] {
+  const duStatut = regime.hypotheses.filter(hypothese => !hypothese.statuts || hypothese.statuts.includes(statut)).map(hypothese => hypothese.texte)
+  return installeeApresLaCreation ? [...duStatut, regime.hypotheseDeLInstallation] : duStatut
 }
 
 const statutDeLActivite = (activite: ActiviteEnZone): StatutDActivite => (activite.type === "micro-entreprise" ? activite.type : activite.legalStatus)
 
+/**
+ * Le début d'activité dans la zone : l'installation si elle suit la création, sinon la création. Une installation
+ * antérieure à la création est impossible : la création l'emporte. `null` sans aucune des deux dates.
+ */
+export function debutDansLaZone(activite: ActiviteEnZone): DebutDansLaZone | null {
+  const creation = lireMois(activite.dateDeCreation)
+  const installation = lireMois(activite.implantationEnZone?.installation)
+  if (installation && (!creation || ecrireMois(installation) > ecrireMois(creation))) return { debut: installation, creation, installation }
+  return creation ? { debut: creation, creation, installation: null } : null
+}
+
 /** L'implantation en zone de l'activité pour l'année ; `null` si la case n'est pas cochée. */
 export function zoneDeLActivite(activite: ActiviteEnZone, annee: number, regles: ReglesDeZone): ZoneDeLActivite | null {
   if (!activite.implantationEnZone) return null
-  const creation = lireMois(activite.dateDeCreation)
-  if (!creation) return { etat: "sansDateDeCreation" }
-  const exoneration = exonerationDeZoneDeLAnnee(creation, annee, regles)
-  if (!exoneration) return { etat: "sansRegime", creation }
-  return { etat: "applicable", exoneration, partDansLaZone: activite.implantationEnZone.partDuChiffreDAffaires ?? 1, hypotheses: hypothesesDuRegime(exoneration.regime, statutDeLActivite(activite)) }
+  const dates = debutDansLaZone(activite)
+  if (!dates) return { etat: "sansDateDeCreation" }
+  const exoneration = exonerationDeZoneDeLAnnee(dates.debut, annee, regles, dates.creation ?? dates.debut)
+  if (!exoneration) return { etat: "sansRegime", dates }
+  const installeeApres = dates.installation !== null && dates.creation !== null
+  return { etat: "applicable", exoneration, dates, partDansLaZone: activite.implantationEnZone.partDuChiffreDAffaires ?? 1, hypotheses: hypothesesDuRegime(exoneration.regime, statutDeLActivite(activite), installeeApres) }
+}
+
+/** « Créée en mars 2019, installée dans la zone en septembre 2023 », « Installée dans la zone en avril 2026 », « Créée en mars 2024 ». */
+function datesDeLActivite({ creation, installation }: DebutDansLaZone): string {
+  if (installation && creation) return `Créée en ${libelleDuMois(creation)}, installée dans la zone en ${libelleDuMois(installation)}`
+  if (installation) return `Installée dans la zone en ${libelleDuMois(installation)}`
+  return `Créée en ${libelleDuMois(creation!)}`
+}
+
+/** « une activité créée en mars 2014 », « une activité installée dans la zone en avril 2031 ». */
+function activiteDatee({ debut, installation }: DebutDansLaZone): string {
+  return installation ? `une activité installée dans la zone en ${libelleDuMois(debut)}` : `une activité créée en ${libelleDuMois(debut)}`
 }
 
 /**
@@ -90,17 +128,17 @@ function calendrier({ regime, finExonerationTotale, fin }: ExonerationDeZone, an
   return `Exonération dégressive (${parts} par périodes de douze mois) jusqu'à fin ${libelleDuMois(fin)}.`
 }
 
-/** « ZFU-TE : créations de janvier 2015 à décembre 2025 ; QPV : de janvier 2026 à décembre 2030 ». */
+/** « ZFU-TE : créations ou installations dans la zone de janvier 2015 à décembre 2025 ; QPV : de janvier 2026 à décembre 2030 ». */
 function fenetresDesRegimes(regles: ReglesDeZone): string {
   return regles.exonerationsDeZone.regimes
-    .map((regime, i) => `${regime.nom} : ${i === 0 ? "créations " : ""}de ${libelleDuMois(lireMois(regime.creationDepuis)!)} à ${libelleDuMois(lireMois(regime.creationJusquA)!)}`)
+    .map((regime, i) => `${regime.nom} : ${i === 0 ? "créations ou installations dans la zone " : ""}de ${libelleDuMois(lireMois(regime.creationDepuis)!)} à ${libelleDuMois(lireMois(regime.creationJusquA)!)}`)
     .join(" ; ")
 }
 
 /**
- * Ce que la fiche de l'activité dit de la case cochée, d'après sa date de création : le régime et son calendrier, ou la
- * raison pour laquelle rien n'est exonéré, et les hypothèses du calcul à montrer (ADR 017, décision 5). `null` si la
- * case n'est pas cochée.
+ * Ce que la fiche de l'activité dit de la case cochée, d'après sa date de création et celle de son installation dans la
+ * zone : le régime et son calendrier, ou la raison pour laquelle rien n'est exonéré, et les hypothèses du calcul à
+ * montrer (ADR 017, décision 5). `null` si la case n'est pas cochée.
  */
 export function descriptionDeLaZone(activite: ActiviteEnZone, annee: number, regles: ReglesDeZone): { texte: string; hypotheses: string[] } | null {
   const zone = zoneDeLActivite(activite, annee, regles)
@@ -110,16 +148,16 @@ export function descriptionDeLaZone(activite: ActiviteEnZone, annee: number, reg
     return { texte: `Indiquez la date de création de l'activité, plus haut : le régime (${sigles}) et le taux d'exonération en dépendent. Rien n'est exonéré en attendant.`, hypotheses: [] }
   }
   if (zone.etat === "sansRegime") {
-    return { texte: `Aucun régime d'exonération pour une activité créée en ${libelleDuMois(zone.creation)} (${fenetresDesRegimes(regles)}). Rien n'est exonéré.`, hypotheses: [] }
+    return { texte: `Aucun régime d'exonération pour ${activiteDatee(zone.dates)} (${fenetresDesRegimes(regles)}). Rien n'est exonéré.`, hypotheses: [] }
   }
   const { regime, finExonerationTotale, fin } = zone.exoneration
-  const creation = libelleDuMois(lireMois(activite.dateDeCreation)!)
-  if (fin.annee < annee) return { texte: `Créée en ${creation} : régime ${regime.nom}, dont l'exonération est terminée depuis fin ${libelleDuMois(fin)}.`, hypotheses: [] }
+  const dates = datesDeLActivite(zone.dates)
+  if (fin.annee < annee) return { texte: `${dates} : régime ${regime.nom}, dont l'exonération est terminée depuis fin ${libelleDuMois(fin)}.`, hypotheses: [] }
   const parts = regime.partsExonereesEnsuite.map(pourcentage)
   const degressif = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} et ${parts[parts.length - 1]}` : parts.join("")
   const plafond = regime.plafondAnnuel === null ? "Aucun plafond annuel." : `Bénéfice exonéré plafonné à ${euros(regime.plafondAnnuel)} par an.`
   return {
-    texte: `Créée en ${creation} : régime ${regime.nom}. Bénéfice exonéré d'impôt en totalité jusqu'à fin ${libelleDuMois(finExonerationTotale)}, puis à ${degressif} par périodes de douze mois, jusqu'à fin ${libelleDuMois(fin)}. ${plafond}`,
+    texte: `${dates} : régime ${regime.nom}. Bénéfice exonéré d'impôt en totalité jusqu'à fin ${libelleDuMois(finExonerationTotale)}, puis à ${degressif} par périodes de douze mois, jusqu'à fin ${libelleDuMois(fin)}. ${plafond}`,
     hypotheses: zone.hypotheses
   }
 }
@@ -188,12 +226,13 @@ export function detailDeLaZone(zone: ZoneDeLActivite | null, annee: number, regl
     return detailSansRegime("sansDateDeCreation", "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.")
   }
   if (zone.etat === "sansRegime") {
-    return detailSansRegime("sansRegime", `Implantation en zone : aucun régime d'exonération d'impôt pour une activité créée en ${libelleDuMois(zone.creation)} (${fenetresDesRegimes(regles)}).`)
+    return detailSansRegime("sansRegime", `Implantation en zone : aucun régime d'exonération d'impôt pour ${activiteDatee(zone.dates)} (${fenetresDesRegimes(regles)}).`)
   }
 
   const { exoneration, partDansLaZone } = zone
   const { regime } = exoneration
-  if (exoneration.moisDActivite === 0) return SANS_ZONE
+  // Avant la création, ou avant l'installation dans la zone : rien à dire cette année.
+  if (exoneration.moisDansLaZone === 0) return SANS_ZONE
   const commun = communAuRegime(zone)
   if (exoneration.partExoneree <= 0) {
     return {

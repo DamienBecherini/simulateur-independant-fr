@@ -7,6 +7,8 @@ import { conditionsDuPortageEnPhrase, defaultFraisFonctionnement, libellesEpargn
 import { dateDeCreationLisible, dispositifsDesAnnees, exonerationsDeZone, fluxParActeur, fraisProfessionnelsDesPersonnes, hypothesesDesExonerationsDeZone, issueDuVersementLiberatoire, libelleDeduction, libellePuissance, libelleRetenue, libelleVoiture, MOIS, lignesDesCotisations, natureActeur, nomDeLActeur, nomDuFoyer, origineDuRfr, reservesDeLAnnee, reservesDesAnnees, rfrDesAnnees, type LigneDeFlux } from "./export-commun"
 import { epargneRetraiteDesFoyers, INTRODUCTION_DE_L_EPARGNE_RETRAITE } from "./epargne-retraite"
 import { TITRE_DE_LA_MISE_EN_COMMUN } from "@/backend/logic/epargne-retraite"
+import { libelleDuMois } from "@/backend/logic/dispositifs"
+import { debutDansLaZone } from "@/backend/logic/exoneration-de-zone"
 import { LIMITES, TITRE_DES_LIMITES } from "./limites-du-modele"
 import { numeroterNotes } from "./notes"
 import { raisonDeNonRetenue } from "./resume"
@@ -90,11 +92,16 @@ function detailCommunDesActivites(entity: Company | MicroEntreprise, annee: numb
   return `${creation ? ` ; créée en ${creation}` : ""}${profession ? ` ; profession : ${profession}` : ""}${detailDesDeplacements(entity.deplacementsProfessionnels)}${detailDeLImplantation(entity)}`
 }
 
-/** Activité déclarée implantée en zone franche urbaine ou en quartier prioritaire (ADR 017), et la part de son chiffre d'affaires qui y est réalisée. */
-function detailDeLImplantation({ implantationEnZone: zone }: Company | MicroEntreprise): string {
+/**
+ * Activité déclarée implantée en zone franche urbaine ou en quartier prioritaire (ADR 017), son installation dans la zone
+ * quand elle a suivi la création, et la part de son chiffre d'affaires qui y est réalisée.
+ */
+function detailDeLImplantation(entity: Company | MicroEntreprise): string {
+  const zone = entity.implantationEnZone
   if (!zone) return ""
   const part = zone.partDuChiffreDAffaires ?? 1
-  return ` ; implantée en zone franche urbaine (ZFU-TE) ou en quartier prioritaire (QPV)${part < 1 ? `, pour ${pourcentage(part)} de son chiffre d'affaires` : ""}`
+  const installation = debutDansLaZone(entity)?.installation
+  return ` ; implantée en zone franche urbaine (ZFU-TE) ou en quartier prioritaire (QPV)${installation ? `, installée dans la zone en ${libelleDuMois(installation)}` : ""}${part < 1 ? `, pour ${pourcentage(part)} de son chiffre d'affaires` : ""}`
 }
 
 /** Société à l'IS (capital, réserves de départ) ou entreprise individuelle au régime réel. */

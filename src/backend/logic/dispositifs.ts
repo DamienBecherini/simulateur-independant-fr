@@ -191,13 +191,16 @@ export function noteCFE(creation: MoisCivil | null, annee: number, regles: Regle
 
 // --- Exonération d'impôt sur les bénéfices en zone (ZFU-TE, QPV : voir l'ADR 017) ---
 
-/** Le régime de zone d'une activité d'après son mois de création : celui dont la fenêtre le contient ; `null` s'il n'y en a pas. */
-export function regimeDeZone(creation: MoisCivil, regles: Pick<ReglesFiscales, "exonerationsDeZone">): RegimeDeZone | null {
-  const creee = ecrireMois(creation)
-  return regles.exonerationsDeZone.regimes.find(regime => regime.creationDepuis <= creee && creee <= regime.creationJusquA) ?? null
+/**
+ * Le régime de zone d'une activité d'après le mois de son début d'activité dans la zone (sa création, ou son installation
+ * dans la zone quand elle suit la création) : celui dont la fenêtre le contient ; `null` s'il n'y en a pas.
+ */
+export function regimeDeZone(debutDansLaZone: MoisCivil, regles: Pick<ReglesFiscales, "exonerationsDeZone">): RegimeDeZone | null {
+  const debut = ecrireMois(debutDansLaZone)
+  return regles.exonerationsDeZone.regimes.find(regime => regime.creationDepuis <= debut && debut <= regime.creationJusquA) ?? null
 }
 
-/** Part du bénéfice exonérée un mois donné, d'après son rang depuis le mois de création (0 pour celui-ci) ; 0 avant la création. */
+/** Part du bénéfice exonérée un mois donné, d'après son rang depuis le début d'activité dans la zone (0 pour celui-ci) ; 0 avant. */
 function partExonereeDuMois(rang: number, regime: RegimeDeZone): number {
   if (rang < 0) return 0
   if (rang < regime.moisExonerationTotale) return 1
@@ -216,9 +219,14 @@ export interface ExonerationDeZone {
   regime: RegimeDeZone
   /** Mois d'activité de l'année : douze, ou moins l'année de création. */
   moisDActivite: number
-  /** Part du bénéfice de l'année exonérée (0 à 1) : la moyenne des taux de ses mois d'activité. */
+  /** Mois d'activité de l'année dans la zone : moins que `moisDActivite` l'année d'une installation après la création. */
+  moisDansLaZone: number
+  /**
+   * Part du bénéfice de l'année exonérée (0 à 1) : la moyenne des taux de ses mois d'activité, ceux d'avant l'installation
+   * dans la zone comptant pour 0.
+   */
   partExoneree: number
-  /** Bénéfice exonéré maximal de l'année, au prorata des mois d'activité ; `null` : aucun plafond. */
+  /** Bénéfice exonéré maximal de l'année, au prorata des mois d'activité dans la zone ; `null` : aucun plafond. */
   plafond: number | null
   /** Dernier mois exonéré en totalité, et dernier mois exonéré en partie. */
   finExonerationTotale: MoisCivil
@@ -226,24 +234,27 @@ export interface ExonerationDeZone {
 }
 
 /**
- * L'exonération de zone d'une activité créée ce mois-là, pour une année ; `null` si aucun régime ne couvre sa date de
- * création. Chaque mois d'activité de l'année a son taux, d'après son rang depuis le mois de création ; le bénéfice de
- * l'année est réputé réparti également entre eux (choix de modélisation : aucun texte ne fixe la répartition d'une année
- * à cheval sur deux taux). Avant la création ou après la dernière période, la part exonérée est nulle.
+ * L'exonération de zone d'une activité pour une année, d'après le mois de son début d'activité dans la zone ; `null` si
+ * aucun régime ne le couvre. `creation`, quand il précède ce mois, est celui de la création de l'activité, installée dans
+ * la zone plus tard : ses mois d'activité d'avant l'installation ne sont pas exonérés. Chaque mois d'activité de l'année a
+ * son taux, d'après son rang depuis le début d'activité dans la zone ; le bénéfice de l'année est réputé réparti également
+ * entre eux (choix de modélisation : aucun texte ne fixe la répartition d'une année à cheval sur deux taux). Avant le
+ * début d'activité dans la zone ou après la dernière période, la part exonérée est nulle.
  */
-export function exonerationDeZoneDeLAnnee(creation: MoisCivil, annee: number, regles: Pick<ReglesFiscales, "exonerationsDeZone">): ExonerationDeZone | null {
-  const regime = regimeDeZone(creation, regles)
+export function exonerationDeZoneDeLAnnee(debutDansLaZone: MoisCivil, annee: number, regles: Pick<ReglesFiscales, "exonerationsDeZone">, creation: MoisCivil = debutDansLaZone): ExonerationDeZone | null {
+  const regime = regimeDeZone(debutDansLaZone, regles)
   if (!regime) return null
-  const debut = rangDuMois(creation)
-  const taux = Array.from({ length: 12 }, (_, mois) => annee * 12 + mois - debut)
-    .filter(rang => rang >= 0)
-    .map(rang => partExonereeDuMois(rang, regime))
-  const moisDActivite = taux.length
+  const debut = rangDuMois(debutDansLaZone)
+  const premierMois = Math.min(debut, rangDuMois(creation))
+  const rangs = Array.from({ length: 12 }, (_, mois) => annee * 12 + mois).filter(rang => rang >= premierMois)
+  const taux = rangs.map(rang => partExonereeDuMois(rang - debut, regime))
+  const moisDansLaZone = rangs.filter(rang => rang >= debut).length
   return {
     regime,
-    moisDActivite,
+    moisDActivite: taux.length,
+    moisDansLaZone,
     partExoneree: moyenne(taux),
-    plafond: regime.plafondAnnuel === null ? null : (regime.plafondAnnuel * moisDActivite) / 12,
+    plafond: regime.plafondAnnuel === null ? null : (regime.plafondAnnuel * moisDansLaZone) / 12,
     finExonerationTotale: moisDuRang(debut + regime.moisExonerationTotale - 1),
     fin: moisDuRang(debut + regime.moisExonerationTotale + regime.partsExonereesEnsuite.length * 12 - 1)
   }

@@ -183,6 +183,61 @@ describe("SASU en QPV créée en juillet 2026", () => {
   })
 })
 
+/*
+ * Installation dans la zone après la création (addendum du 2026-11-29) : un transfert dans la zone vaut une création
+ * (BOI-BIC-CHAMP-80-10-20-20, § 10) ; le calendrier part du premier jour du mois du début d'activité dans la zone
+ * (BOI-BIC-CHAMP-80-10-30, § 150), et c'est ce mois qui choisit le régime. Les mois d'activité d'avant l'installation
+ * ne sont pas exonérés ; le plafond de l'année d'installation suit les mois passés dans la zone.
+ */
+describe("installation dans la zone après la création", () => {
+  const flux = (montant: number): Flux[] => [["a1", "ca_services", montant]]
+
+  it("créée en 2012, installée en ZFU-TE en septembre 2023 : exonérée en 2026, ce que la création seule ne donnait pas", () => {
+    // 60 000 € de bénéfice. Créée en 2012, hors des fenêtres : 10 750 € d'IS. Installée en septembre 2023 : 2026 est dans
+    // les soixante premiers mois, 50 000 € exonérés (plafond) ; IS sur 10 000 € : 1 500 €.
+    const creeeSeulement: Company = { ...societe("a1"), dateDeCreation: "2012-05", ...EN_ZONE }
+    expect(activiteDe(session(creeeSeulement, { 2026: flux(60000) })).impotSocietes).toBe(10750)
+    const installee: Company = { ...creeeSeulement, implantationEnZone: { installation: "2023-09" } }
+    const resultat = activiteDe(session(installee, { 2026: flux(60000) }))
+    expect(resultat.impotSocietes).toBe(1500)
+    expect(resultat.exonerationDeZone).toMatchObject({ regime: "zfuTe", partExoneree: 1, beneficeExonere: 50000, plafondAtteint: true, finExonerationTotale: "2028-08", fin: "2031-08" })
+    // L'hypothèse des transferts s'ajoute à celles du régime.
+    expect(resultat.exonerationDeZone?.hypotheses).toEqual([expect.stringContaining("à cheval sur deux taux"), expect.stringMatching(/^Installation dans la zone après la création : traitée comme une création/)])
+  })
+
+  it("la sortie progressive suit l'installation : 2028, huit mois à 100 % et quatre à 60 %", () => {
+    // (8 + 4 x 60 %) / 12 = 86,67 % de 30 000 €, soit 26 000 € exonérés ; IS sur 4 000 € : 600 €.
+    const installee: Company = { ...societe("a1"), dateDeCreation: "2012-05", implantationEnZone: { installation: "2023-09" } }
+    const resultat = activiteDe(session(installee, { 2028: flux(30000) }), 2028)
+    expect(resultat).toMatchObject({ impotSocietes: 600, exonerationDeZone: { beneficeExonere: 26000 } })
+    expect(resultat.exonerationDeZone?.partExoneree).toBeCloseTo(10.4 / 12, 10)
+  })
+
+  it("installée en ZFU-TE en juillet 2025 : les six mois d'avant ne sont pas exonérés, le plafond est de six mois", () => {
+    // Créée en 2010, activité toute l'année. Part exonérée : 6 / 12 = 50 % de 80 000 €, soit 40 000 €, ramenés au plafond
+    // de 50 000 x 6 / 12 = 25 000 € ; IS sur 55 000 € : 6 375 + 12 500 x 25 % = 9 500 €.
+    const installee: Company = { ...societe("a1"), dateDeCreation: "2010-01", implantationEnZone: { installation: "2025-07" } }
+    const resultat = activiteDe(session(installee, { 2025: flux(80000) }), 2025)
+    expect(resultat).toMatchObject({ impotSocietes: 9500, exonerationDeZone: { partExoneree: 0.5, beneficeExonere: 25000, plafond: 25000, plafondAtteint: true } })
+  })
+
+  it("créée en 2020, installée en QPV en avril 2026 : le régime QPV, choisi par l'installation, avec son hypothèse des transferts", () => {
+    // Neuf mois dans le quartier sur douze : 75 % de 120 000 €, soit 90 000 € exonérés, sans plafond ; IS sur 30 000 € : 4 500 €.
+    const installee: Company = { ...societe("a1"), dateDeCreation: "2020-01", implantationEnZone: { installation: "2026-04" } }
+    const resultat = activiteDe(session(installee, { 2026: flux(120000) }))
+    expect(resultat).toMatchObject({ impotSocietes: 4500, exonerationDeZone: { regime: "qpv", partExoneree: 0.75, beneficeExonere: 90000, finExonerationTotale: "2031-03", fin: "2034-03" } })
+    expect(resultat.exonerationDeZone?.hypotheses?.at(-1)).toMatch(/^Installation dans le quartier après la création .*oblige à reverser l'impôt exonéré\. Le simulateur ne le vérifie pas\.$/)
+  })
+
+  it("l'année d'avant l'installation : rien à dire", () => {
+    const installee: Company = { ...societe("a1"), dateDeCreation: "2020-01", implantationEnZone: { installation: "2027-04" } }
+    const resultat = activiteDe(session(installee, { 2026: flux(60000) }))
+    expect(resultat.impotSocietes).toBe(10750)
+    expect(resultat.exonerationDeZone).toBeUndefined()
+    expect(resultat.dispositifs ?? []).toEqual([])
+  })
+})
+
 describe("entreprise individuelle au réel en ZFU-TE", () => {
   const ei: Company = { ...societe("a1", "EI", 0), dateDeCreation: "2024-01", ...EN_ZONE }
   const horsZone: Company = { ...societe("a1", "EI", 0), dateDeCreation: "2024-01" }
@@ -288,7 +343,7 @@ describe("case cochée sans exonération possible", () => {
     const resultat = activiteDe(session({ ...societe("a1"), dateDeCreation: "2014-06", ...EN_ZONE }, { 2026: flux }))
     expect(resultat.impotSocietes).toBe(4500)
     expect(resultat.exonerationDeZone?.sansExoneration).toBe("sansRegime")
-    expect(resultat.dispositifs).toEqual(["Implantation en zone : aucun régime d'exonération d'impôt pour une activité créée en juin 2014 (ZFU-TE : créations de janvier 2015 à décembre 2025 ; QPV : de janvier 2026 à décembre 2030)."])
+    expect(resultat.dispositifs).toEqual(["Implantation en zone : aucun régime d'exonération d'impôt pour une activité créée en juin 2014 (ZFU-TE : créations ou installations dans la zone de janvier 2015 à décembre 2025 ; QPV : de janvier 2026 à décembre 2030)."])
   })
 
   it("case non cochée : aucun champ, aucune note, le calcul d'avant", () => {

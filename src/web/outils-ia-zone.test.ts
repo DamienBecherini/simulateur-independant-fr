@@ -99,6 +99,35 @@ describe("outils pour les IA et exonération d'impôt en zone", () => {
     expect(sasu(enZone).avertissements.join("\n")).toContain("Exonération ZFU-TE appliquée sans vérifier ses conditions")
   })
 
+  it("installationEnZone se lit, se propose sans effacer la part du chiffre d'affaires, et se retire avec \"\" (addendum du 2026-11-29)", () => {
+    const enPartie = avecUnAtelierEnZone({ partDuChiffreDAffaires: 0.6 })
+    const proposer = (session: SessionState, reglages: Record<string, unknown>) => appeler<ResultatProposition>("proposer_modification", session, { modifications: [{ cible: "acteur", acteurId: ATELIER, reglages }] })
+    const reglages = (session: SessionState) => appeler<{ acteurs: { id: string; reglages: Record<string, unknown> }[] }>("decrire_simulation", session).acteurs.find(a => a.id === ATELIER)!.reglages
+
+    // L'atelier, créé en janvier 2024, s'installe dans la zone en septembre 2025 : la part reste.
+    const installe = appliquer(enPartie, proposer(enPartie, { installationEnZone: "2025-09" }).proposition)
+    expect(atelierDe(installe)).toMatchObject({ implantationEnZone: { partDuChiffreDAffaires: 0.6, installation: "2025-09" } })
+    expect(reglages(installe)).toMatchObject({ partEnZone: 0.6, installationEnZone: "2025-09" })
+    // Le calendrier part de l'installation : exonération totale jusqu'en août 2030.
+    const { activites } = appeler<{ activites: { id: string; dispositifs: string[] }[] }>("simuler", installe, { annee: 2026 })
+    expect(activites.find(a => a.id === ATELIER)!.dispositifs.join("\n")).toMatch(/Exonération totale jusqu'à fin août 2030/)
+
+    // Changer la part garde l'installation ; "" la retire, la part reste.
+    const autrePart = appliquer(installe, proposer(installe, { partEnZone: 0.9 }).proposition)
+    expect(atelierDe(autrePart)).toMatchObject({ implantationEnZone: { partDuChiffreDAffaires: 0.9, installation: "2025-09" } })
+    const desLaCreation = appliquer(autrePart, proposer(autrePart, { installationEnZone: "" }).proposition)
+    expect((atelierDe(desLaCreation) as Company).implantationEnZone).toEqual({ partDuChiffreDAffaires: 0.9 })
+    expect(reglages(desLaCreation)).not.toHaveProperty("installationEnZone")
+
+    expect(erreurDe("proposer_modification", enPartie, { modifications: [{ cible: "acteur", acteurId: ATELIER, reglages: { installationEnZone: "septembre 2025" } }] })).toContain("Installation dans la zone : « AAAA-MM »")
+  })
+
+  it("règles de l'année : l'hypothèse d'une installation après la création, pour chaque régime", () => {
+    const { regles } = appeler<{ regles: { sujet: string; valeurs: Record<string, unknown> }[] }>("regles_de_l_annee", avecUnAtelierEnZone(), { annee: 2026 })
+    const regimes = regles.find(r => r.sujet.startsWith("Exonération d'impôt sur les bénéfices en zone"))!.valeurs.regimes as { hypotheseDeLInstallation: string }[]
+    expect(regimes.map(r => r.hypotheseDeLInstallation)).toEqual([expect.stringContaining("article 44 octies A"), expect.stringContaining("article 44 octies B")])
+  })
+
   it("crée une micro-entreprise déjà déclarée en zone", () => {
     const session = avecUnAtelierEnZone("hors zone")
     const { proposition } = appeler<ResultatProposition>("proposer_acteur", session, { genre: "micro-entreprise", nom: "Boutique", reglages: { dateDeCreation: "2026-03", partEnZone: 0.8 } })

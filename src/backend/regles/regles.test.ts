@@ -308,6 +308,8 @@ describe("règles par année", () => {
         expect(regime.nom, regime.id).toMatch(/\S/)
         expect(regime.source, regime.id).toMatch(/^https:\/\/(bofip\.impots\.gouv\.fr|www\.legifrance\.gouv\.fr)\//)
         regime.hypotheses.forEach(hypothese => expect(hypothese.texte, regime.id).toMatch(/\S{3,}.*\.$/))
+        // L'hypothèse d'une installation après la création cite son article, et dit que le simulateur ne vérifie pas les exclusions.
+        expect(regime.hypotheseDeLInstallation, regime.id).toMatch(/^Installation .*article 44 octies [AB].*Le simulateur ne le vérifie pas\.$/)
         // Un statut mal écrit ferait disparaître l'hypothèse pour tout le monde.
         regime.hypotheses.flatMap(hypothese => hypothese.statuts ?? []).forEach(statut => expect([...STATUTS_JURIDIQUES, "micro-entreprise"], regime.id).toContain(statut))
         // L'hypothèse sur les cotisations de l'entreprise individuelle ne concerne qu'elle : elle n'est montrée qu'à elle.

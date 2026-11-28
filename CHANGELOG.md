@@ -20,6 +20,9 @@ La section « Non publié » recueille les changements en attente de la prochain
   « Rémunération ou dividendes ? » et « Combien facturer pour un net visé ? » appliquent le même réglage. « Sur toutes les années » garde les versements de la simulation.
 
   Le réglage s'enregistre avec ceux de l'activité. Il apparaît dans les exports CSV et Markdown, avec l'épargne et l'impôt économisé de chaque colonne, et dans les outils des IA (`comparer_statuts`, `proposer_reglages_comparateur`).
+- **Zone franche urbaine et quartier prioritaire : installation dans la zone après la création.** Une activité peut s'installer dans la zone après sa création, par exemple en déménageant ([issue 1](https://github.com/DamienBecherini/simulateur-independant-fr/issues/1)). Le champ « Installée dans la zone » de sa fiche, réglé par défaut sur « Dès la création », donne alors le mois de son installation. C'est lui qui choisit le régime (ZFU-TE jusqu'en 2025, QPV de 2026 à 2030) et fait partir le calendrier de l'exonération (article 44 octies A, BOI-BIC-CHAMP-80-10-30 § 150). Les mois d'avant l'installation ne sont pas exonérés.
+
+  Les exclusions propres aux transferts ne sont pas vérifiées : un autre régime de zone dans les cinq années précédentes, la durée restante d'une activité venue d'une autre zone, le reversement en cas de départ d'un quartier prioritaire. La fiche les dit dans « Ce que ce calcul suppose ». Le rapport Markdown donne le mois d'installation, et les outils des IA le savent lire et proposer (`installationEnZone`). Voir l'addendum du 29 novembre 2026 à l'[ADR 017](./documentation/adr/017-exoneration-d-impot-sur-les-benefices-en-zone.md).
 
 ### Modifié
 

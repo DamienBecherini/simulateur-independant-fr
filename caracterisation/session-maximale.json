@@ -311,16 +311,27 @@
       "chiffreAffaires": 8640,
       "cotisationsSociales": 1655,
       "dispositifs": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant."
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2024, soit 4 903 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032."
       ],
       "entityId": "m-bnc",
       "exonerationDeZone": {
-       "beneficeExonere": 0,
-       "hypotheses": [],
+       "beneficeExonere": 4903,
+       "conditionsNonVerifiees": {
+        "avertissement": "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité.",
+        "resume": "Exonération ZFU-TE appliquée sans vérifier ses conditions",
+        "source": "https://bofip.impots.gouv.fr/bofip/5903-PGP.html/identifiant=BOI-BIC-CHAMP-80-10-30-20250702"
+       },
+       "fin": "2032-01",
+       "finExonerationTotale": "2029-01",
+       "hypotheses": [
+        "Une année à cheval sur deux taux d'exonération est répartie également entre ses mois : aucun texte officiel ne fixe cette répartition."
+       ],
+       "nom": "ZFU-TE",
        "partDansLaZone": 1,
-       "partExoneree": 0,
+       "partExoneree": 1,
+       "plafond": 45833.33,
        "plafondAtteint": false,
-       "sansExoneration": "sansDateDeCreation"
+       "regime": "zfuTe"
       },
       "formationProfessionnelle": 15,
       "impotSocietes": 0,
@@ -345,7 +356,8 @@
        "rfrN2": 0
       },
       "warnings": [
-       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer."
+       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
@@ -1015,7 +1027,7 @@
       },
       "dispositifs": [
        "Année de création (avril 2025, 9 mois d'activité) : les cotisations se calculent sur un plafond de la sécurité sociale réduit aux mois d'activité, 35 325 €. Minimum d'invalidité-décès réduit à 9 mois (lecture de l'article R613-17, à confirmer) ; minimum des indemnités journalières et formation professionnelle entiers, comme le prévoit l'Urssaf.",
-       "ZFU-TE : exonération d'impôt à 100 % en 2025, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin mars 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin mars 2033."
+       "ZFU-TE : exonération d'impôt à 44,4 % en 2025, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin août 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin août 2033."
       ],
       "entityId": "c-ei",
       "exonerationDeZone": {
@@ -1025,15 +1037,16 @@
         "resume": "Exonération ZFU-TE appliquée sans vérifier ses conditions",
         "source": "https://bofip.impots.gouv.fr/bofip/5903-PGP.html/identifiant=BOI-BIC-CHAMP-80-10-30-20250702"
        },
-       "fin": "2033-03",
-       "finExonerationTotale": "2030-03",
+       "fin": "2033-08",
+       "finExonerationTotale": "2030-08",
        "hypotheses": [
-        "Une année à cheval sur deux taux d'exonération est répartie également entre ses mois : aucun texte officiel ne fixe cette répartition."
+        "Une année à cheval sur deux taux d'exonération est répartie également entre ses mois : aucun texte officiel ne fixe cette répartition.",
+        "Installation dans la zone après la création : traitée comme une création dans la zone (article 44 octies A du code général des impôts). L'exonération est refusée si l'activité a eu, dans les cinq années précédentes, un autre régime de zone ou d'entreprise nouvelle ; venue d'une autre zone, elle ne garde que la durée qui lui restait. Le simulateur ne le vérifie pas."
        ],
        "nom": "ZFU-TE",
        "partDansLaZone": 0.75,
-       "partExoneree": 1,
-       "plafond": 37500,
+       "partExoneree": 0.44,
+       "plafond": 16666.67,
        "plafondAtteint": false,
        "regime": "zfuTe"
       },
@@ -1098,16 +1111,27 @@
       "chiffreAffaires": 9600,
       "cotisationsSociales": 1982,
       "dispositifs": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant."
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2025, soit 5 448 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032."
       ],
       "entityId": "m-bnc",
       "exonerationDeZone": {
-       "beneficeExonere": 0,
-       "hypotheses": [],
+       "beneficeExonere": 5448,
+       "conditionsNonVerifiees": {
+        "avertissement": "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité.",
+        "resume": "Exonération ZFU-TE appliquée sans vérifier ses conditions",
+        "source": "https://bofip.impots.gouv.fr/bofip/5903-PGP.html/identifiant=BOI-BIC-CHAMP-80-10-30-20250702"
+       },
+       "fin": "2032-01",
+       "finExonerationTotale": "2029-01",
+       "hypotheses": [
+        "Une année à cheval sur deux taux d'exonération est répartie également entre ses mois : aucun texte officiel ne fixe cette répartition."
+       ],
+       "nom": "ZFU-TE",
        "partDansLaZone": 1,
-       "partExoneree": 0,
+       "partExoneree": 1,
+       "plafond": 50000,
        "plafondAtteint": false,
-       "sansExoneration": "sansDateDeCreation"
+       "regime": "zfuTe"
       },
       "formationProfessionnelle": 17,
       "impotSocietes": 0,
@@ -1132,7 +1156,8 @@
        "rfrN2": 0
       },
       "warnings": [
-       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer."
+       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
@@ -1835,7 +1860,7 @@
        "total": 4087.79
       },
       "dispositifs": [
-       "ZFU-TE : exonération d'impôt à 100 % en 2026, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin mars 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin mars 2033."
+       "ZFU-TE : exonération d'impôt à 100 % en 2026, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin août 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin août 2033."
       ],
       "entityId": "c-ei",
       "exonerationDeZone": {
@@ -1845,10 +1870,11 @@
         "resume": "Exonération ZFU-TE appliquée sans vérifier ses conditions",
         "source": "https://bofip.impots.gouv.fr/bofip/5903-PGP.html/identifiant=BOI-BIC-CHAMP-80-10-30-20250702"
        },
-       "fin": "2033-03",
-       "finExonerationTotale": "2030-03",
+       "fin": "2033-08",
+       "finExonerationTotale": "2030-08",
        "hypotheses": [
-        "Une année à cheval sur deux taux d'exonération est répartie également entre ses mois : aucun texte officiel ne fixe cette répartition."
+        "Une année à cheval sur deux taux d'exonération est répartie également entre ses mois : aucun texte officiel ne fixe cette répartition.",
+        "Installation dans la zone après la création : traitée comme une création dans la zone (article 44 octies A du code général des impôts). L'exonération est refusée si l'activité a eu, dans les cinq années précédentes, un autre régime de zone ou d'entreprise nouvelle ; venue d'une autre zone, elle ne garde que la durée qui lui restait. Le simulateur ne le vérifie pas."
        ],
        "nom": "ZFU-TE",
        "partDansLaZone": 0.75,
@@ -1938,16 +1964,27 @@
       "chiffreAffaires": 10560,
       "cotisationsSociales": 2181,
       "dispositifs": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant."
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2026, soit 5 993 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032."
       ],
       "entityId": "m-bnc",
       "exonerationDeZone": {
-       "beneficeExonere": 0,
-       "hypotheses": [],
+       "beneficeExonere": 5993,
+       "conditionsNonVerifiees": {
+        "avertissement": "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité.",
+        "resume": "Exonération ZFU-TE appliquée sans vérifier ses conditions",
+        "source": "https://bofip.impots.gouv.fr/bofip/5903-PGP.html/identifiant=BOI-BIC-CHAMP-80-10-30-20250702"
+       },
+       "fin": "2032-01",
+       "finExonerationTotale": "2029-01",
+       "hypotheses": [
+        "Une année à cheval sur deux taux d'exonération est répartie également entre ses mois : aucun texte officiel ne fixe cette répartition."
+       ],
+       "nom": "ZFU-TE",
        "partDansLaZone": 1,
-       "partExoneree": 0,
+       "partExoneree": 1,
+       "plafond": 50000,
        "plafondAtteint": false,
-       "sansExoneration": "sansDateDeCreation"
+       "regime": "zfuTe"
       },
       "formationProfessionnelle": 18,
       "impotSocietes": 0,
@@ -1972,7 +2009,8 @@
        "rfrN2": 0
       },
       "warnings": [
-       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer."
+       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
@@ -4260,7 +4298,7 @@
     "scenarios": [
      {
       "actuel": false,
-      "beneficeGarde": 5602,
+      "beneficeGarde": 6590,
       "cotisationsSociales": 18344,
       "ecartDeFrais": {
        "postes": {
@@ -4272,7 +4310,7 @@
        "total": 2050
       },
       "horsPlafond": false,
-      "impotSocietes": 3142,
+      "impotSocietes": 2153,
       "impotSurLeRevenu": 135,
       "libelle": "SASU",
       "netApresImpots": 40054,
@@ -4282,9 +4320,9 @@
        "cotisationsRemuneration": 0,
        "cotisationsSurDividendes": 0,
        "dividendesNets": 0,
-       "impotSocietes": 988.5,
+       "impotSocietes": 0,
        "remunerationNette": 0,
-       "resultatConserve": 5601.5
+       "resultatConserve": 6590
       },
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -4313,33 +4351,34 @@
        "aLaFin": {
         "deficitReportable": 0,
         "reserveLegale": 100,
-        "reserves": 5601.5
+        "reserves": 6590
        },
        "auDebut": {
         "deficitReportable": 0,
         "reserveLegale": 100,
         "reserves": 0
        },
-       "beneficeDistribuableDeLAnnee": 5601.5,
+       "beneficeDistribuableDeLAnnee": 6590,
        "deficitImpute": 0,
-       "distribuable": 5601.5,
+       "distribuable": 6590,
        "dividendesPrisSurLesReserves": 0,
        "dotationReserveLegale": 0
       },
-      "resultatConserve": 16202,
-      "resultatConserveActivite": 5602,
+      "resultatConserve": 17190,
+      "resultatConserveActivite": 6590,
       "revenusAvantPrelevements": 77875,
       "statut": "SASU",
       "telleQueSaisie": false,
-      "totalPrelevements": 21621,
+      "totalPrelevements": 20632,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
-       "Ostéopathe en SASU : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Le président est calculé comme un assimilé salarié du régime général, et cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession."
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2024, soit 6 590 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
+       "Ostéopathe en SASU : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Le président est calculé comme un assimilé salarié du régime général, et cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
       "actuel": false,
-      "beneficeGarde": 4933,
+      "beneficeGarde": 5803,
       "cotisationsSociales": 19131,
       "ecartDeFrais": {
        "postes": {
@@ -4351,7 +4390,7 @@
        "total": 2050
       },
       "horsPlafond": false,
-      "impotSocietes": 3023,
+      "impotSocietes": 2153,
       "impotSurLeRevenu": 135,
       "libelle": "EURL",
       "netApresImpots": 40054,
@@ -4361,9 +4400,9 @@
        "cotisationsRemuneration": 786.88,
        "cotisationsSurDividendes": 0,
        "dividendesNets": 0,
-       "impotSocietes": 870.47,
+       "impotSocietes": 0,
        "remunerationNette": 0,
-       "resultatConserve": 4932.65
+       "resultatConserve": 5803.12
       },
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -4394,29 +4433,30 @@
        "aLaFin": {
         "deficitReportable": 0,
         "reserveLegale": 100,
-        "reserves": 4932.65
+        "reserves": 5803.12
        },
        "auDebut": {
         "deficitReportable": 0,
         "reserveLegale": 100,
         "reserves": 0
        },
-       "beneficeDistribuableDeLAnnee": 4932.65,
+       "beneficeDistribuableDeLAnnee": 5803.12,
        "deficitImpute": 0,
-       "distribuable": 4932.65,
+       "distribuable": 5803.12,
        "dividendesPrisSurLesReserves": 0,
        "dotationReserveLegale": 0
       },
-      "resultatConserve": 15533,
-      "resultatConserveActivite": 4933,
+      "resultatConserve": 16403,
+      "resultatConserveActivite": 5803,
       "revenusAvantPrelevements": 77875,
       "statut": "EURL",
       "telleQueSaisie": false,
-      "totalPrelevements": 22289,
+      "totalPrelevements": 21419,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2024, soit 5 803 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
        "Cotisations minimales du gérant appliquées : le revenu est trop faible, une partie des cotisations (retraite de base, indemnités journalières, invalidité-décès) est due sur une assiette minimale, soit 671 € de plus. Elles sont dues même sans revenu, et valident 3 trimestres de retraite.",
-       "Ostéopathe en EURL : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Les cotisations du gérant sont calculées avec celles de sa caisse, mais cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession."
+       "Ostéopathe en EURL : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Les cotisations du gérant sont calculées avec celles de sa caisse, mais cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
@@ -4469,8 +4509,9 @@
       "telleQueSaisie": false,
       "totalPrelevements": 22475,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
-       "Aucune relation « Titulaire » vers une personne : le bénéfice de cette entreprise n'est rattaché à aucun foyer."
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2024, soit 5 757 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
+       "Aucune relation « Titulaire » vers une personne : le bénéfice de cette entreprise n'est rattaché à aucun foyer.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
@@ -4516,8 +4557,9 @@
       "telleQueSaisie": true,
       "totalPrelevements": 22287,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
-       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer."
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2024, soit 4 903 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
+       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
@@ -4563,8 +4605,8 @@
       "telleQueSaisie": false,
       "totalPrelevements": 22287,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
-       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer."
+       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer.",
+       "ZFU-TE : aucune exonération d'impôt avec le versement libératoire, qui porte sur le chiffre d'affaires et non sur un bénéfice. Pour en bénéficier, renoncez au versement libératoire jusqu'à fin janvier 2032."
       ]
      },
      {
@@ -4616,6 +4658,7 @@
       "totalPrelevements": 23738,
       "warnings": [
        "Conditions de la société de portage à leur valeur typique (frais de gestion, plancher mensuel des frais de gestion, plafond mensuel des frais de gestion, frais fixes mensuels, contrat, versement mobilité, réduction générale reversée, mutuelle) : à remplacer par celles de la vôtre.",
+       "ZFU-TE : aucune exonération d'impôt en portage salarial, qui verse un salaire et n'a pas de bénéfice à exonérer.",
        "Le salarié porté relève du régime général, sans la caisse de sa profession libérale ; ses prestations sont facturées à des entreprises clientes (code du travail, art. L1254-1) : vérifiez que votre profession et votre clientèle s'y prêtent.",
        "La vente de marchandises n'est pas permise en portage salarial, qui ne porte que sur des prestations de services (code du travail, art. L1254-1) : ce chiffre d'affaires de vente est écarté du calcul.",
        "Salaire de base de 1 038 € par mois en moyenne, sous le minimum conventionnel d'un temps plein (2 517 € ; 2 779 € pour le niveau expert). La convention le compte au jour ou à l'heure travaillés, que le simulateur ne connaît pas : vérifiez-le avec votre société de portage.",
@@ -5803,7 +5846,7 @@
       "warnings": [
        "Aucune rémunération retenue, au lieu des 9 000 € choisis : en SASU, l'activité ne dégage pas de bénéfice à verser.",
        "Année de création (avril 2025, 9 mois d'activité) : taux réduit d'impôt sur les sociétés (15 %) jusqu'à 31 875 € de bénéfice (42 500 € réduits à 9 mois). Le premier exercice est compté sur l'année civile ; une société peut aussi clore son premier exercice l'année suivante, ce que le simulateur ne modélise pas.",
-       "ZFU-TE : exonération d'impôt à 100 % en 2025, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin mars 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin mars 2033.",
+       "ZFU-TE : exonération d'impôt à 44,4 % en 2025, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin août 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin août 2033.",
        "La société est déficitaire de 1 613 € : les charges et la rémunération (cotisations comprises) dépassent le chiffre d'affaires.",
        "Masseur-kinésithérapeute en SASU : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Le président est calculé comme un assimilé salarié du régime général, et cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession.",
        "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
@@ -5889,7 +5932,7 @@
       "warnings": [
        "Aucune rémunération retenue, au lieu des 9 000 € choisis : en EURL, l'activité ne dégage pas de bénéfice à verser.",
        "Année de création (avril 2025, 9 mois d'activité) : les cotisations se calculent sur un plafond de la sécurité sociale réduit aux mois d'activité, 35 325 €. Minimum d'invalidité-décès réduit à 9 mois (lecture de l'article R613-17, à confirmer) ; minimum des indemnités journalières et formation professionnelle entiers, comme le prévoit l'Urssaf. Société : taux réduit d'impôt sur les sociétés (15 %) jusqu'à 31 875 € de bénéfice (42 500 € réduits à 9 mois). Le premier exercice est compté sur l'année civile ; une société peut aussi clore son premier exercice l'année suivante, ce que le simulateur ne modélise pas.",
-       "ZFU-TE : exonération d'impôt à 100 % en 2025, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin mars 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin mars 2033.",
+       "ZFU-TE : exonération d'impôt à 44,4 % en 2025, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin août 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin août 2033.",
        "La société est déficitaire de 6 263 € : les charges et la rémunération (cotisations comprises) dépassent le chiffre d'affaires.",
        "Cotisations minimales du gérant appliquées : le revenu est trop faible, une partie des cotisations (retraite de base, indemnités journalières, invalidité-décès) est due sur une assiette minimale, soit 248 € de plus. Elles sont dues même sans revenu, et valident 3 trimestres de retraite.",
        "Masseur-kinésithérapeute en EURL : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Les cotisations du gérant sont calculées avec celles de sa caisse, mais cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession.",
@@ -5941,7 +5984,7 @@
       "totalPrelevements": 29179,
       "warnings": [
        "Année de création (avril 2025, 9 mois d'activité) : les cotisations se calculent sur un plafond de la sécurité sociale réduit aux mois d'activité, 35 325 €. Minimum d'invalidité-décès réduit à 9 mois (lecture de l'article R613-17, à confirmer) ; minimum des indemnités journalières et formation professionnelle entiers, comme le prévoit l'Urssaf.",
-       "ZFU-TE : exonération d'impôt à 100 % en 2025, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin mars 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin mars 2033.",
+       "ZFU-TE : exonération d'impôt à 44,4 % en 2025, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin août 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin août 2033.",
        "Cotisations minimales des indépendants appliquées : le revenu est trop faible, une partie des cotisations (retraite de base, indemnités journalières, invalidité-décès) est due sur une assiette minimale, soit 623 € de plus. Elles sont dues même sans revenu, et valident 3 trimestres de retraite.",
        "L'entreprise est déficitaire de 5 059 €, cotisations comprises : le déficit est imputé sur les autres revenus du foyer ; son report sur les années suivantes n'est pas modélisé.",
        "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
@@ -6453,7 +6496,7 @@
     "scenarios": [
      {
       "actuel": false,
-      "beneficeGarde": 6418,
+      "beneficeGarde": 7550,
       "cotisationsSociales": 24566,
       "ecartDeFrais": {
        "postes": {
@@ -6465,7 +6508,7 @@
        "total": 2050
       },
       "horsPlafond": false,
-      "impotSocietes": 3614,
+      "impotSocietes": 2481,
       "impotSurLeRevenu": 150,
       "libelle": "SASU",
       "netApresImpots": 40330,
@@ -6475,9 +6518,9 @@
        "cotisationsRemuneration": 0,
        "cotisationsSurDividendes": 0,
        "dividendesNets": 0,
-       "impotSocietes": 1132.5,
+       "impotSocietes": 0,
        "remunerationNette": 0,
-       "resultatConserve": 6417.5
+       "resultatConserve": 7550
       },
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -6506,33 +6549,34 @@
        "aLaFin": {
         "deficitReportable": 0,
         "reserveLegale": 100,
-        "reserves": 6417.5
+        "reserves": 7550
        },
        "auDebut": {
         "deficitReportable": 0,
         "reserveLegale": 100,
         "reserves": 0
        },
-       "beneficeDistribuableDeLAnnee": 6417.5,
+       "beneficeDistribuableDeLAnnee": 7550,
        "deficitImpute": 0,
-       "distribuable": 6417.5,
+       "distribuable": 7550,
        "dividendesPrisSurLesReserves": 0,
        "dotationReserveLegale": 0
       },
-      "resultatConserve": 18839,
-      "resultatConserveActivite": 6418,
+      "resultatConserve": 19971,
+      "resultatConserveActivite": 7550,
       "revenusAvantPrelevements": 87497,
       "statut": "SASU",
       "telleQueSaisie": false,
-      "totalPrelevements": 28330,
+      "totalPrelevements": 27197,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
-       "Ostéopathe en SASU : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Le président est calculé comme un assimilé salarié du régime général, et cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession."
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2025, soit 7 550 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
+       "Ostéopathe en SASU : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Le président est calculé comme un assimilé salarié du régime général, et cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
       "actuel": false,
-      "beneficeGarde": 5714,
+      "beneficeGarde": 6722,
       "cotisationsSociales": 25394,
       "ecartDeFrais": {
        "postes": {
@@ -6544,7 +6588,7 @@
        "total": 2050
       },
       "horsPlafond": false,
-      "impotSocietes": 3489,
+      "impotSocietes": 2481,
       "impotSurLeRevenu": 150,
       "libelle": "EURL",
       "netApresImpots": 40330,
@@ -6554,9 +6598,9 @@
        "cotisationsRemuneration": 828.08,
        "cotisationsSurDividendes": 0,
        "dividendesNets": 0,
-       "impotSocietes": 1008.29,
+       "impotSocietes": 0,
        "remunerationNette": 0,
-       "resultatConserve": 5713.63
+       "resultatConserve": 6721.92
       },
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -6587,29 +6631,30 @@
        "aLaFin": {
         "deficitReportable": 0,
         "reserveLegale": 100,
-        "reserves": 5713.63
+        "reserves": 6721.92
        },
        "auDebut": {
         "deficitReportable": 0,
         "reserveLegale": 100,
         "reserves": 0
        },
-       "beneficeDistribuableDeLAnnee": 5713.63,
+       "beneficeDistribuableDeLAnnee": 6721.92,
        "deficitImpute": 0,
-       "distribuable": 5713.63,
+       "distribuable": 6721.92,
        "dividendesPrisSurLesReserves": 0,
        "dotationReserveLegale": 0
       },
-      "resultatConserve": 18135,
-      "resultatConserveActivite": 5714,
+      "resultatConserve": 19143,
+      "resultatConserveActivite": 6722,
       "revenusAvantPrelevements": 87497,
       "statut": "EURL",
       "telleQueSaisie": false,
-      "totalPrelevements": 29033,
+      "totalPrelevements": 28025,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2025, soit 6 722 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
        "Cotisations minimales du gérant appliquées : le revenu est trop faible, une partie des cotisations (retraite de base, indemnités journalières, invalidité-décès) est due sur une assiette minimale, soit 710 € de plus. Elles sont dues même sans revenu, et valident 3 trimestres de retraite.",
-       "Ostéopathe en EURL : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Les cotisations du gérant sont calculées avec celles de sa caisse, mais cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession."
+       "Ostéopathe en EURL : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Les cotisations du gérant sont calculées avec celles de sa caisse, mais cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
@@ -6662,8 +6707,9 @@
       "telleQueSaisie": false,
       "totalPrelevements": 29404,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
-       "Aucune relation « Titulaire » vers une personne : le bénéfice de cette entreprise n'est rattaché à aucun foyer."
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2025, soit 6 373 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
+       "Aucune relation « Titulaire » vers une personne : le bénéfice de cette entreprise n'est rattaché à aucun foyer.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
@@ -6709,8 +6755,9 @@
       "telleQueSaisie": true,
       "totalPrelevements": 29179,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
-       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer."
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2025, soit 5 448 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
+       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
@@ -6756,8 +6803,8 @@
       "telleQueSaisie": false,
       "totalPrelevements": 29179,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
-       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer."
+       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer.",
+       "ZFU-TE : aucune exonération d'impôt avec le versement libératoire, qui porte sur le chiffre d'affaires et non sur un bénéfice. Pour en bénéficier, renoncez au versement libératoire jusqu'à fin janvier 2032."
       ]
      },
      {
@@ -6809,6 +6856,7 @@
       "totalPrelevements": 30607,
       "warnings": [
        "Conditions de la société de portage à leur valeur typique (frais de gestion, plancher mensuel des frais de gestion, plafond mensuel des frais de gestion, frais fixes mensuels, contrat, versement mobilité, réduction générale reversée, mutuelle) : à remplacer par celles de la vôtre.",
+       "ZFU-TE : aucune exonération d'impôt en portage salarial, qui verse un salaire et n'a pas de bénéfice à exonérer.",
        "Le salarié porté relève du régime général, sans la caisse de sa profession libérale ; ses prestations sont facturées à des entreprises clientes (code du travail, art. L1254-1) : vérifiez que votre profession et votre clientèle s'y prêtent.",
        "La vente de marchandises n'est pas permise en portage salarial, qui ne porte que sur des prestations de services (code du travail, art. L1254-1) : ce chiffre d'affaires de vente est écarté du calcul.",
        "Salaire de base de 1 138 € par mois en moyenne, sous le minimum conventionnel d'un temps plein (2 256 € ; 2 779 € pour le niveau expert). La convention le compte au jour ou à l'heure travaillés, que le simulateur ne connaît pas : vérifiez-le avec votre société de portage.",
@@ -7998,7 +8046,7 @@
       "telleQueSaisie": false,
       "totalPrelevements": 26442,
       "warnings": [
-       "ZFU-TE : exonération d'impôt à 100 % en 2026, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin mars 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin mars 2033.",
+       "ZFU-TE : exonération d'impôt à 100 % en 2026, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin août 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin août 2033.",
        "La société est déficitaire de 1 613 € : les charges et la rémunération (cotisations comprises) dépassent le chiffre d'affaires.",
        "Masseur-kinésithérapeute en SASU : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Le président est calculé comme un assimilé salarié du régime général, et cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession.",
        "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
@@ -8078,7 +8126,7 @@
       "telleQueSaisie": false,
       "totalPrelevements": 30867,
       "warnings": [
-       "ZFU-TE : exonération d'impôt à 100 % en 2026, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin mars 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin mars 2033.",
+       "ZFU-TE : exonération d'impôt à 100 % en 2026, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin août 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin août 2033.",
        "La société est déficitaire de 6 038 € : les charges et la rémunération (cotisations comprises) dépassent le chiffre d'affaires.",
        "Cotisations minimales du gérant appliquées : le revenu est trop faible, une partie des cotisations (retraite de base, indemnités journalières, invalidité-décès) est due sur une assiette minimale, soit 274 € de plus. Elles sont dues même sans revenu, et valident 3 trimestres de retraite.",
        "Masseur-kinésithérapeute en EURL : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Les cotisations du gérant sont calculées avec celles de sa caisse, mais cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession.",
@@ -8129,7 +8177,7 @@
       "telleQueSaisie": true,
       "totalPrelevements": 30530,
       "warnings": [
-       "ZFU-TE : exonération d'impôt à 100 % en 2026, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin mars 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin mars 2033.",
+       "ZFU-TE : exonération d'impôt à 100 % en 2026, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin août 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin août 2033.",
        "Cotisations minimales des indépendants appliquées : le revenu est trop faible, une partie des cotisations (retraite de base, indemnités journalières, invalidité-décès) est due sur une assiette minimale, soit 631 € de plus. Elles sont dues même sans revenu, et valident 3 trimestres de retraite.",
        "L'entreprise est déficitaire de 4 851 €, cotisations comprises : le déficit est imputé sur les autres revenus du foyer ; son report sur les années suivantes n'est pas modélisé.",
        "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
@@ -8646,7 +8694,7 @@
     "scenarios": [
      {
       "actuel": false,
-      "beneficeGarde": 7234,
+      "beneficeGarde": 8510,
       "cotisationsSociales": 25376,
       "ecartDeFrais": {
        "postes": {
@@ -8658,7 +8706,7 @@
        "total": 2050
       },
       "horsPlafond": false,
-      "impotSocietes": 4085,
+      "impotSocietes": 2808,
       "impotSurLeRevenu": 165,
       "libelle": "SASU",
       "netApresImpots": 46008,
@@ -8668,9 +8716,9 @@
        "cotisationsRemuneration": 0,
        "cotisationsSurDividendes": 0,
        "dividendesNets": 0,
-       "impotSocietes": 1276.5,
+       "impotSocietes": 0,
        "remunerationNette": 0,
-       "resultatConserve": 7233.5
+       "resultatConserve": 8510
       },
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -8699,33 +8747,34 @@
        "aLaFin": {
         "deficitReportable": 0,
         "reserveLegale": 100,
-        "reserves": 7233.5
+        "reserves": 8510
        },
        "auDebut": {
         "deficitReportable": 0,
         "reserveLegale": 100,
         "reserves": 0
        },
-       "beneficeDistribuableDeLAnnee": 7233.5,
+       "beneficeDistribuableDeLAnnee": 8510,
        "deficitImpute": 0,
-       "distribuable": 7233.5,
+       "distribuable": 8510,
        "dividendesPrisSurLesReserves": 0,
        "dotationReserveLegale": 0
       },
-      "resultatConserve": 21487,
-      "resultatConserveActivite": 7234,
+      "resultatConserve": 22763,
+      "resultatConserveActivite": 8510,
       "revenusAvantPrelevements": 97119,
       "statut": "SASU",
       "telleQueSaisie": false,
-      "totalPrelevements": 29626,
+      "totalPrelevements": 28349,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
-       "Ostéopathe en SASU : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Le président est calculé comme un assimilé salarié du régime général, et cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession."
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2026, soit 8 510 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
+       "Ostéopathe en SASU : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Le président est calculé comme un assimilé salarié du régime général, et cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
       "actuel": false,
-      "beneficeGarde": 6519,
+      "beneficeGarde": 7670,
       "cotisationsSociales": 26216,
       "ecartDeFrais": {
        "postes": {
@@ -8737,7 +8786,7 @@
        "total": 2050
       },
       "horsPlafond": false,
-      "impotSocietes": 3958,
+      "impotSocietes": 2808,
       "impotSurLeRevenu": 165,
       "libelle": "EURL",
       "netApresImpots": 46008,
@@ -8747,9 +8796,9 @@
        "cotisationsRemuneration": 840.09,
        "cotisationsSurDividendes": 0,
        "dividendesNets": 0,
-       "impotSocietes": 1150.49,
+       "impotSocietes": 0,
        "remunerationNette": 0,
-       "resultatConserve": 6519.43
+       "resultatConserve": 7669.91
       },
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -8780,29 +8829,30 @@
        "aLaFin": {
         "deficitReportable": 0,
         "reserveLegale": 100,
-        "reserves": 6519.43
+        "reserves": 7669.91
        },
        "auDebut": {
         "deficitReportable": 0,
         "reserveLegale": 100,
         "reserves": 0
        },
-       "beneficeDistribuableDeLAnnee": 6519.43,
+       "beneficeDistribuableDeLAnnee": 7669.91,
        "deficitImpute": 0,
-       "distribuable": 6519.43,
+       "distribuable": 7669.91,
        "dividendesPrisSurLesReserves": 0,
        "dotationReserveLegale": 0
       },
-      "resultatConserve": 20772,
-      "resultatConserveActivite": 6519,
+      "resultatConserve": 21923,
+      "resultatConserveActivite": 7670,
       "revenusAvantPrelevements": 97119,
       "statut": "EURL",
       "telleQueSaisie": false,
-      "totalPrelevements": 30339,
+      "totalPrelevements": 29189,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2026, soit 7 670 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
        "Cotisations minimales du gérant appliquées : le revenu est trop faible, une partie des cotisations (retraite de base, indemnités journalières, invalidité-décès) est due sur une assiette minimale, soit 720 € de plus. Elles sont dues même sans revenu, et valident 3 trimestres de retraite.",
-       "Ostéopathe en EURL : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Les cotisations du gérant sont calculées avec celles de sa caisse, mais cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession."
+       "Ostéopathe en EURL : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Les cotisations du gérant sont calculées avec celles de sa caisse, mais cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
@@ -8855,8 +8905,9 @@
       "telleQueSaisie": false,
       "totalPrelevements": 30784,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
-       "Aucune relation « Titulaire » vers une personne : le bénéfice de cette entreprise n'est rattaché à aucun foyer."
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2026, soit 7 126 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
+       "Aucune relation « Titulaire » vers une personne : le bénéfice de cette entreprise n'est rattaché à aucun foyer.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
@@ -8902,8 +8953,9 @@
       "telleQueSaisie": true,
       "totalPrelevements": 30530,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
-       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer."
+       "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2026, soit 5 993 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
+       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer.",
+       "Exonération ZFU-TE appliquée sans vérifier ses conditions : moins de 50 salariés, chiffre d'affaires ou bilan de 10 M€ au plus, activité hors des secteurs exclus, clause d'emploi local à partir du deuxième salarié, plafond européen des aides de minimis ; la majoration du plafond de 5 000 € par salarié embauché n'est pas comptée. Hypothèses du calcul dans la fiche de l'activité."
       ]
      },
      {
@@ -8949,8 +9001,8 @@
       "telleQueSaisie": false,
       "totalPrelevements": 30530,
       "warnings": [
-       "Implantation en zone : indiquez le mois de création de l'activité dans sa fiche. Le régime et le taux d'exonération en dépendent ; rien n'est exonéré en attendant.",
-       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer."
+       "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer.",
+       "ZFU-TE : aucune exonération d'impôt avec le versement libératoire, qui porte sur le chiffre d'affaires et non sur un bénéfice. Pour en bénéficier, renoncez au versement libératoire jusqu'à fin janvier 2032."
       ]
      },
      {
@@ -9002,6 +9054,7 @@
       "totalPrelevements": 32063,
       "warnings": [
        "Conditions de la société de portage à leur valeur typique (frais de gestion, plancher mensuel des frais de gestion, plafond mensuel des frais de gestion, frais fixes mensuels, contrat, versement mobilité, réduction générale reversée, mutuelle) : à remplacer par celles de la vôtre.",
+       "ZFU-TE : aucune exonération d'impôt en portage salarial, qui verse un salaire et n'a pas de bénéfice à exonérer.",
        "Le salarié porté relève du régime général, sans la caisse de sa profession libérale ; ses prestations sont facturées à des entreprises clientes (code du travail, art. L1254-1) : vérifiez que votre profession et votre clientèle s'y prêtent.",
        "La vente de marchandises n'est pas permise en portage salarial, qui ne porte que sur des prestations de services (code du travail, art. L1254-1) : ce chiffre d'affaires de vente est écarté du calcul.",
        "Salaire de base de 1 239 € par mois en moyenne, sous le minimum conventionnel d'un temps plein (2 256 € ; 2 779 € pour le niveau expert). La convention le compte au jour ou à l'heure travaillés, que le simulateur ne connaît pas : vérifiez-le avec votre société de portage.",

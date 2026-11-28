@@ -135,9 +135,14 @@ test("au clavier : déplier la section, cocher la case, régler la part", async 
   await expect(fenetre.getByRole("switch", { name: CASE })).toBeFocused()
   await page.keyboard.press("Space")
   await expect(fenetre.getByRole("switch", { name: CASE })).toBeChecked()
-  // Après la case : le lien vers la carte officielle, puis la part du chiffre d'affaires, que les flèches règlent.
+  // Après la case : le lien vers la carte officielle, le mois et l'année de l'installation dans la zone, puis la part
+  // du chiffre d'affaires, que les flèches règlent.
   await page.keyboard.press("Tab")
   await expect(fenetre.getByRole("link", { name: "Vérifier une adresse sur la carte officielle" })).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(fenetre.getByRole("combobox", { name: "Mois d'installation dans la zone" })).toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(fenetre.getByRole("combobox", { name: "Année d'installation dans la zone" })).toBeFocused()
   await page.keyboard.press("Tab")
   const part = fenetre.getByRole("spinbutton", { name: "Part du chiffre d'affaires réalisée dans la zone (%)" })
   await expect(part).toBeFocused()

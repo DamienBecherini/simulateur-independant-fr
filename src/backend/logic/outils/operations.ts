@@ -4,7 +4,7 @@
 // proposition, avec un message qui dit quelle opération et pourquoi.
 
 import { z } from "zod"
-import { CAPITAL_SOCIAL_PAR_DEFAUT, estEntrepriseOuMicro, grilleVide, MODES_REPARTITION, POSTES_FRAIS, RelationshipSchema, SessionStateSchema, STATUTS_FRAIS, STATUTS_JURIDIQUES, STATUTS_SOCIETE, type Avatar, type Comparateur, type Entity, type FinancialFlow, type MonthlyGridData, type Person, type ReglagesComparateur, type SessionState } from "../../../types.js"
+import { CAPITAL_SOCIAL_PAR_DEFAUT, estEntrepriseOuMicro, grilleVide, MODES_REPARTITION, POSTES_FRAIS, RelationshipSchema, SessionStateSchema, STATUTS_FRAIS, STATUTS_JURIDIQUES, STATUTS_SOCIETE, type Avatar, type Company, type Comparateur, type Entity, type FinancialFlow, type MonthlyGridData, type Person, type ReglagesComparateur, type SessionState } from "../../../types.js"
 import { anneesDeLaSession, NOMBRE_MAX_ANNEES, peutSupprimerAnnee, supprimerAnnee, transformerLesGrilles } from "../annees.js"
 import { avecLePlafondEpargneRetraite } from "../epargne-retraite.js"
 import { professionDe, professionsConnues } from "../professions.js"
@@ -40,7 +40,12 @@ export const ReglagesActeurSchema = z.strictObject({
     .optional()
     .describe("EI, EURL, micro : profession réglementée (regles_de_l_annee)."),
   partConventionnee: z.number().min(0).max(1).optional().describe("Part conventionnée (CARPIMKO), 0 à 1."),
-  partEnZone: z.number().min(0).max(1).optional().describe("Activité : part du chiffre d'affaires réalisée en zone ZFU-TE ou QPV, 0 à 1 (0 : hors zone).")
+  partEnZone: z.number().min(0).max(1).optional().describe("Activité : part du chiffre d'affaires réalisée en zone ZFU-TE ou QPV, 0 à 1 (0 : hors zone)."),
+  installationEnZone: z
+    .string()
+    .regex(/^(\d{4}-(0[1-9]|1[0-2]))?$/, `Installation dans la zone : « AAAA-MM », par exemple ${ANNEE_COURANTE}-03, ou "" (dès la création).`)
+    .optional()
+    .describe('Activité en zone : mois d\'installation dans la zone s\'il suit la création, « AAAA-MM » ; "" : dès la création.')
 })
 type ReglagesActeur = z.infer<typeof ReglagesActeurSchema>
 
@@ -60,7 +65,8 @@ const REGLAGE_PAR_GENRE: Record<keyof ReglagesActeur, GenreDActeur[]> = {
   horsPlafondAnneePrecedente: ["micro-entreprise"],
   profession: [...STATUTS_A_PROFESSION, "micro-entreprise"],
   partConventionnee: [...STATUTS_A_PROFESSION, "micro-entreprise"],
-  partEnZone: [...STATUTS_JURIDIQUES, "micro-entreprise"]
+  partEnZone: [...STATUTS_JURIDIQUES, "micro-entreprise"],
+  installationEnZone: [...STATUTS_JURIDIQUES, "micro-entreprise"]
 }
 
 /**
@@ -153,29 +159,36 @@ function sansValeursAbsentes<T extends object>(objet: T): Partial<T> {
   return Object.fromEntries(Object.entries(objet).filter(([, valeur]) => valeur !== undefined)) as Partial<T>
 }
 
-/**
- * Les réglages d'un acteur sous les noms des champs de la session : `partsFiscales` y devient `fiscalParts`, et
- * `partEnZone` l'implantation en zone de l'activité (ADR 017).
- */
-type ChampsReglables = Omit<ReglagesActeur, "partsFiscales" | "partEnZone"> & { fiscalParts?: number; implantationEnZone?: { partDuChiffreDAffaires?: number } }
+type ImplantationEnZone = NonNullable<Company["implantationEnZone"]>
 
 /**
- * L'implantation en zone que dit `partEnZone` : rien à changer s'il n'est pas proposé ; à 0, l'activité n'est plus en
- * zone (le champ est retiré) ; à 1, seule la case est enregistrée, comme dans la fiche de l'activité.
+ * Les réglages d'un acteur sous les noms des champs de la session : `partsFiscales` y devient `fiscalParts`, et
+ * `partEnZone` et `installationEnZone` l'implantation en zone de l'activité (ADR 017).
  */
-function implantationProposee(partEnZone: number | undefined): Pick<ChampsReglables, "implantationEnZone"> {
-  if (partEnZone === undefined) return {}
+type ChampsReglables = Omit<ReglagesActeur, "partsFiscales" | "partEnZone" | "installationEnZone"> & { fiscalParts?: number; implantationEnZone?: ImplantationEnZone }
+
+/**
+ * L'implantation en zone que disent `partEnZone` et `installationEnZone`, à partir de celle de l'acteur : rien à changer
+ * si aucun n'est proposé ; un réglage proposé seul garde l'autre tel qu'il est. À 0, l'activité n'est plus en zone (le
+ * champ est retiré). Une part de 1 et une installation dès la création ne s'enregistrent pas, comme dans la fiche.
+ */
+function implantationProposee(existante: ImplantationEnZone | undefined, partEnZone: number | undefined, installationEnZone: string | undefined): Pick<ChampsReglables, "implantationEnZone"> {
+  if (partEnZone === undefined && installationEnZone === undefined) return {}
   if (partEnZone === 0) return { implantationEnZone: undefined }
-  return { implantationEnZone: partEnZone < 1 ? { partDuChiffreDAffaires: partEnZone } : {} }
+  const part = partEnZone === undefined ? existante?.partDuChiffreDAffaires : partEnZone
+  const installation = installationEnZone === undefined ? existante?.installation : installationEnZone
+  return { implantationEnZone: sansValeursAbsentes({ partDuChiffreDAffaires: part !== undefined && part < 1 ? part : undefined, installation: installation || undefined }) }
 }
 
 /**
- * Les réglages proposés, sous les noms des champs de la session. Typés champ par champ : un acteur construit avec eux
- * est vérifié par le compilateur, sans conversion forcée ; `verifierReglages` garantit qu'ils conviennent à son genre.
+ * Les réglages proposés, sous les noms des champs de la session, d'après l'acteur qu'ils modifient (aucun pour un
+ * nouvel acteur). Typés champ par champ : un acteur construit avec eux est vérifié par le compilateur, sans conversion
+ * forcée ; `verifierReglages` garantit qu'ils conviennent à son genre.
  */
-function champsDeLActeur(reglages: ReglagesActeur): ChampsReglables {
-  const { partsFiscales, partEnZone, ...reste } = reglages
-  return { ...sansValeursAbsentes({ fiscalParts: partsFiscales, ...reste }), ...implantationProposee(partEnZone) }
+function champsDeLActeur(reglages: ReglagesActeur, acteur?: Entity): ChampsReglables {
+  const { partsFiscales, partEnZone, installationEnZone, ...reste } = reglages
+  const existante = acteur && estEntrepriseOuMicro(acteur) ? acteur.implantationEnZone : undefined
+  return { ...sansValeursAbsentes({ fiscalParts: partsFiscales, ...reste }), ...implantationProposee(existante, partEnZone, installationEnZone) }
 }
 
 function ajouterActeur(c: Chantier, op: OperationDe<"ajouter_acteur">): void {
@@ -210,7 +223,7 @@ function modifierActeur(c: Chantier, op: OperationDe<"modifier_acteur">): void {
   if (acteur.locked) throw new ErreurOutil(`« ${acteur.name} » est verrouillé par l'utilisateur : il ne peut pas être modifié par une proposition.`)
   if (op.nom === undefined && Object.keys(sansValeursAbsentes(op.reglages)).length === 0) throw new ErreurOutil("Rien à modifier : indiquez un nom ou des réglages.")
   verifierReglages(genreDe(acteur), op.reglages)
-  const modifie: Entity = avecLAnneeDuPlafond(c, { ...acteur, ...(op.nom ? { name: op.nom } : {}), ...champsDeLActeur(op.reglages) }, op.reglages)
+  const modifie: Entity = avecLAnneeDuPlafond(c, { ...acteur, ...(op.nom ? { name: op.nom } : {}), ...champsDeLActeur(op.reglages, acteur) }, op.reglages)
   verifierProfession(modifie)
   c.session = { ...c.session, entities: c.session.entities.map(e => (e.id === acteur.id ? modifie : e)) }
 }

@@ -200,4 +200,53 @@ Restent ouverts ; tant qu'ils le sont, ils figurent dans les `hypotheses` des r�
 
 - **ZFU-TE : confirmé, l'hypothèse est retirée des règles.** L'article L131-6 du code de la sécurité sociale (rédaction de la LFSS 2024, applicable depuis le 1er janvier 2025) renvoie à l'assiette de l'article L136-3, faite des produits diminués des charges (articles 36 à 40 et 93 du CGI) : le bénéfice s'y entend avant les exonérations de l'article 44. La notice Urssaf de la déclaration de revenus 2026 des indépendants le dit : « Les exonérations fiscales ne sont pas admises en déduction socialement », et cite parmi elles la zone franche urbaine (article 44 octies A). Le webinaire Urssaf-DGFiP du 7 avril 2026 précise que la règle n'a pas changé avec la nouvelle assiette.
 - **QPV : l'hypothèse reste, reformulée.** Le mécanisme de l'article L136-3 conduit au même résultat, mais ni le code de la sécurité sociale, ni l'article 42 de la loi n° 2026-103, ni la notice Urssaf 2026 ne citent l'article 44 octies B. La phrase montrée à l'utilisateur le dit ; elle se retirera quand la notice Urssaf 2027 (revenus 2026) l'aura cité.
-- **Sources** : [L131-6](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048683707) et [L136-3](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051284498) (Légifrance, versions en vigueur au 22 novembre 2026) ; [notice explicative de la déclaration de revenus 2026 des indépendants](https://www.urssaf.fr/files/live/sites/urssaffr/files/outils-documentation/formulaires-modeles/independant-notice-revenus-2026.pdf) (Urssaf, rubrique ZA) ; [webinaire Urssaf-DGFiP du 7 avril 2026](https://www.urssaf.fr/files/live/sites/urssaffr/files/autres/2026-04-07-urssaf-dgfip-webinaire-reforme-assiette-ti-pam.pdf).
+- **Sources (cotisations)** : [L131-6](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048683707) et [L136-3](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051284498) (Légifrance, versions en vigueur au 22 novembre 2026) ; [notice explicative de la déclaration de revenus 2026 des indépendants](https://www.urssaf.fr/files/live/sites/urssaffr/files/outils-documentation/formulaires-modeles/independant-notice-revenus-2026.pdf) (Urssaf, rubrique ZA) ; [webinaire Urssaf-DGFiP du 7 avril 2026](https://www.urssaf.fr/files/live/sites/urssaffr/files/autres/2026-04-07-urssaf-dgfip-webinaire-reforme-assiette-ti-pam.pdf).
+
+## Addendum (2026-11-29) : installation dans la zone après la création
+
+**Contexte.** L'auteur de l'issue 1 signale le 28 novembre qu'une entreprise peut s'installer dans la zone après sa création, par exemple en déménageant. La décision 1 déduisait tout de la date de création, et les transferts étaient hors périmètre (décision 6). Pour une entreprise qui a déménagé, le calcul était donc faux.
+
+**Ce que disent les textes** (consultés le 2026-11-29) :
+
+- **ZFU-TE.** L'article 44 octies A, I (version en vigueur depuis le 16 février 2025) vise les contribuables qui, « entre le 1er janvier 2006 et le 31 décembre 2025, créent des activités ». L'exonération court « jusqu'au terme du cinquante-neuvième mois suivant celui du début de leur activité dans l'une de ces zones ».
+  - « La création d'une activité dans la ZFU provenant du transfert d'une activité précédemment exercée en dehors de cette zone est admise au bénéfice du régime » (BOI-BIC-CHAMP-80-10-20-20 du 25 juin 2014, § 10). Les transferts en bénéficient « dans les mêmes conditions que les créations d'activités » (BOI-BIC-CHAMP-80-10-20-10, § 350).
+  - La période d'exonération « démarre le premier jour du mois du début d'activité dans la zone » (BOI-BIC-CHAMP-80-10-30 du 2 juillet 2025, § 150). L'exemple du § 280 décrit une entreprise transférée en ZFU-TE en 2015, au plafond de 50 000 €.
+  - **Exclusions** (article 44 octies A, I, cinquième alinéa) :
+    - pas d'exonération si le contribuable a bénéficié, dans les cinq années précédentes, des articles 44 sexies, 44 quindecies, 44 quindecies A, 44 sexdecies ou 44 septdecies, ou de la prime d'aménagement du territoire ;
+    - une activité venue d'une autre zone ne garde que la durée qui lui restait (BOI-BIC-CHAMP-80-10-20-20, § 90 ; BOI-BIC-CHAMP-80-10-30, § 170).
+- **QPV.** L'article 44 octies B, I, A ne vise que les contribuables qui « créent ou reprennent des activités » dans un quartier prioritaire. Le délai part du mois de la création ou de la reprise.
+  - Le IV n'exclut que les transferts d'activités « précédemment exercées dans les quartiers prioritaires », et les activités qui ont eu, dans les cinq années précédentes, un régime des articles 44 sexies, 44 sexies A, 44 octies A ou 44 duodecies à 44 septdecies.
+  - A contrario, et comme pour la ZFU-TE, un transfert depuis l'extérieur de tout quartier vaut création. C'est une déduction : aucun texte ne le dit en toutes lettres, et le BOFiP n'a toujours rien publié sur ce régime au 29 novembre 2026.
+  - Le VIII impose de reverser l'impôt exonéré à qui quitte le quartier moins de cinq ans après la dernière exonération.
+  - La circulaire de la DGCL du 27 mars 2026 (NOR VLOB2607471C, § 1.2.5 et annexe 2) reprend ces règles.
+
+**Décision (Damien, sur maquette, 2026-11-29).**
+
+1. **Champ « Installée dans la zone »** (mois et année) dans la section « Aides liées au lieu d'implantation », réglé par défaut sur « Dès la création ». Les années proposées commencent à l'année de création.
+2. **Format.** Champ facultatif `implantationEnZone.installation`, « AAAA-MM », sans nouvelle version du format. Absent, rien ne change. Une installation antérieure ou égale à la création est ignorée : la création l'emporte. Une installation sans date de création suffit à dater l'exonération.
+3. **Calcul** (`debutDansLaZone`, `exonerationDeZoneDeLAnnee`). Le début d'activité dans la zone est l'installation si elle suit la création, sinon la création. Ce mois choisit le régime : les champs `creationDepuis` et `creationJusquA` des règles gardent leur nom, mais bornent désormais ce mois. Il fait aussi partir le calendrier.
+   - Les mois d'activité d'avant l'installation comptent pour 0 dans la moyenne de l'année.
+   - Le plafond de l'année d'installation suit les mois passés dans la zone. C'est un choix de modélisation, comme le prorata de l'année de création.
+4. **Exclusions non vérifiées.** Chaque régime porte une `hypotheseDeLInstallation`, montrée seulement pour une activité installée après sa création, dans la fiche, les résultats et les outils pour l'IA. Pour la ZFU-TE, elle donne les exclusions des cinq années et la durée restante. Pour le QPV, elle donne en plus la déduction a contrario et le reversement.
+5. **Ailleurs.**
+   - Le rapport Markdown donne le mois d'installation.
+   - Les outils pour l'IA ont le réglage `installationEnZone` (`""` : dès la création). `proposer_modification` le fusionne avec la part du chiffre d'affaires au lieu de la remplacer, et `decrire_simulation` le restitue.
+   - `regles_de_l_annee` donne l'hypothèse de chaque régime.
+
+**Hors périmètre, inchangé :** les reprises (date du changement de direction), la durée restante d'une activité venue d'une autre zone, le reversement en cas de départ du quartier. Ils sont signalés, pas calculés.
+
+**Cas de référence ajoutés** (`exoneration-de-zone.reference.test.ts`, « installation dans la zone après la création ») :
+
+1. Une SASU créée en 2012 et installée en ZFU-TE en septembre 2023 est exonérée en 2026, au plafond, avec 1 500 € d'IS. Par sa seule création, elle paierait 10 750 €.
+2. La même en 2028 : huit mois à 100 % et quatre à 60 %, soit 26 000 € exonérés sur 30 000 €.
+3. Une installation en juillet 2025 : 50 % exonérés, plafond de 25 000 € (six mois dans la zone).
+4. Une SASU créée en 2020 et installée en QPV en avril 2026 : régime QPV, 75 % exonérés, avec l'hypothèse des transferts.
+5. L'année d'avant l'installation, rien n'est exonéré.
+
+**Sources :**
+
+- Article 44 octies A du CGI, version en vigueur depuis le 16 février 2025 (Légifrance)
+- [Article 44 octies B du CGI](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000053521035) (Légifrance)
+- BOI-BIC-CHAMP-80-10-20-10 et BOI-BIC-CHAMP-80-10-20-20 du 25 juin 2014 (BOFiP)
+- [BOI-BIC-CHAMP-80-10-30](https://bofip.impots.gouv.fr/bofip/5903-PGP.html/identifiant=BOI-BIC-CHAMP-80-10-30-20250702) (BOFiP, 2 juillet 2025)
+- Circulaire DGCL du 27 mars 2026, NOR VLOB2607471C.

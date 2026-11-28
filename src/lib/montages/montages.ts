@@ -311,7 +311,7 @@ const sasuEnZoneFrancheUrbaine: MontageType = {
     "Le comparateur applique l'exonération à chaque statut : en entreprise individuelle ou en micro-entreprise, le bénéfice exonéré sort de l'impôt sur le revenu, pas des cotisations sociales."
   ],
   conditions: [
-    `Régime ZFU-TE : activité créée ou implantée dans la zone au plus tard en ${moisDesRegles(ZFU_TE.creationJusquA)}. Une activité créée dans un quartier prioritaire à partir de ${moisDesRegles(QPV.creationDepuis)} relève du régime QPV, sans plafond annuel, réservé aux activités commerciales, artisanales et aux professions de santé : le simulateur choisit le régime d'après la date de création.`,
+    `Régime ZFU-TE : activité créée ou implantée dans la zone au plus tard en ${moisDesRegles(ZFU_TE.creationJusquA)}. Une activité créée ou installée dans un quartier prioritaire à partir de ${moisDesRegles(QPV.creationDepuis)} relève du régime QPV, sans plafond annuel, réservé aux activités commerciales, artisanales et aux professions de santé : le simulateur choisit le régime d'après la date de création, ou celle de l'installation dans la zone quand elle la suit (fiche de l'activité).`,
     `Conditions que le simulateur ne vérifie pas : ${ZFU_TE.conditionsNonVerifiees}.`,
     "L'adresse de l'activité se vérifie sur la carte officielle des quartiers prioritaires et des zones franches urbaines.",
     TAUX_REDUIT_IS

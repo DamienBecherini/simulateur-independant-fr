@@ -49,7 +49,8 @@ function reglagesDuPortage(acteur: Portage): Reglages {
 
 /** Implantation en zone (ADR 017) : seulement quand l'activité y est déclarée, sous le nom du réglage qui la propose. */
 function reglageDeLaZone({ implantationEnZone: zone }: Company | MicroEntreprise): Reglages {
-  return zone ? { partEnZone: zone.partDuChiffreDAffaires ?? 1 } : {}
+  if (!zone) return {}
+  return { partEnZone: zone.partDuChiffreDAffaires ?? 1, ...(zone.installation ? { installationEnZone: zone.installation } : {}) }
 }
 
 /** Réglages communs aux activités, puis ceux d'une société ou d'une micro-entreprise ; ceux d'une activité en portage. */
@@ -208,8 +209,8 @@ function reglesCles(r: ReglesFiscales): z.infer<typeof RegleSchema>[] {
     { sujet: "Micro-entreprise : versement libératoire (taux sur le chiffre d'affaires, plafond de revenu fiscal de référence par part)", valeurs: { plafondRfrParPart: micro.versementLiberatoire.plafondRfrParPart, ...valeurs(micro.versementLiberatoire.taux) }, source: source(micro.versementLiberatoire) },
     { sujet: "Franchise en base de TVA (seuils de chiffre d'affaires)", valeurs: valeurs(r.TVA), source: source(r.TVA) },
     {
-      sujet: "Exonération d'impôt sur les bénéfices en zone franche urbaine (ZFU-TE) ou en quartier prioritaire (QPV), réglage partEnZone : régime selon la date de création, mois d'exonération totale puis parts exonérées par périodes de douze mois, plafond annuel du bénéfice exonéré (null : aucun), conditions que le simulateur ne vérifie pas et hypothèses du calcul",
-      valeurs: { regimes: r.exonerationsDeZone.regimes.map(({ id, nom, creationDepuis, creationJusquA, moisExonerationTotale, partsExonereesEnsuite, plafondAnnuel, conditionsNonVerifiees, liberauxHorsSanteExclus, hypotheses }) => ({ id, nom, creationDepuis, creationJusquA, moisExonerationTotale, partsExonereesEnsuite, plafondAnnuel, conditionsNonVerifiees, liberauxHorsSanteExclus, hypotheses: hypotheses.map(hypothese => hypothese.texte) })) },
+      sujet: "Exonération d'impôt sur les bénéfices en zone franche urbaine (ZFU-TE) ou en quartier prioritaire (QPV), réglages partEnZone et installationEnZone : régime selon le mois du début d'activité dans la zone (creationDepuis à creationJusquA : la création, ou l'installation dans la zone si elle la suit), mois d'exonération totale puis parts exonérées par périodes de douze mois, plafond annuel du bénéfice exonéré (null : aucun), conditions que le simulateur ne vérifie pas, hypothèses du calcul, et celle d'une installation après la création",
+      valeurs: { regimes: r.exonerationsDeZone.regimes.map(({ id, nom, creationDepuis, creationJusquA, moisExonerationTotale, partsExonereesEnsuite, plafondAnnuel, conditionsNonVerifiees, liberauxHorsSanteExclus, hypotheses, hypotheseDeLInstallation }) => ({ id, nom, creationDepuis, creationJusquA, moisExonerationTotale, partsExonereesEnsuite, plafondAnnuel, conditionsNonVerifiees, liberauxHorsSanteExclus, hypotheses: hypotheses.map(hypothese => hypothese.texte), hypotheseDeLInstallation })) },
       source: source(r.exonerationsDeZone)
     },
     ...reglesDesLiberaux(r.liberauxReglementes)

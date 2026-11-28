@@ -249,7 +249,8 @@ interface HypotheseDeZone {
 
 /**
  * Un régime d'exonération d'impôt sur les bénéfices en zone (ZFU-TE, QPV : voir l'ADR 017). Il s'applique aux activités
- * créées dans sa fenêtre : exonération totale les premiers mois, comptés depuis le mois de création, puis une part
+ * dont le début d'activité dans la zone tombe dans sa fenêtre : la création, ou l'installation dans la zone quand elle
+ * suit la création (addendum du 2026-11-29). Exonération totale les premiers mois, comptés depuis ce mois, puis une part
  * exonérée par période de douze mois.
  */
 export interface RegimeDeZone {
@@ -258,7 +259,10 @@ export interface RegimeDeZone {
   nom: string
   /** Texte officiel du régime : la carte de l'activité y renvoie, sous ses conditions. */
   source: string
-  /** Premier et dernier mois de création ouvrant droit au régime, « AAAA-MM ». */
+  /**
+   * Premier et dernier mois de début d'activité dans la zone ouvrant droit au régime, « AAAA-MM ». Le nom date d'avant
+   * l'installation après la création ; il est gardé, les outils pour l'IA le rendent tel quel.
+   */
   creationDepuis: string
   creationJusquA: string
   moisExonerationTotale: number
@@ -272,6 +276,11 @@ export interface RegimeDeZone {
   liberauxHorsSanteExclus: boolean
   /** Ce que le calcul suppose sans texte officiel pour le confirmer : montré à l'utilisateur qui active le dispositif. */
   hypotheses: HypotheseDeZone[]
+  /**
+   * Hypothèse de plus, montrée seulement pour une activité installée dans la zone après sa création : les exclusions des
+   * transferts que le simulateur ne vérifie pas, et, en QPV, ce que le texte ne dit pas en toutes lettres.
+   */
+  hypotheseDeLInstallation: string
 }
 
 /**

@@ -145,14 +145,20 @@ const PartConventionneeSchema = z.number().min(0).max(1).optional().catch(undefi
 
 /**
  * Activité implantée en zone franche urbaine (ZFU-TE) ou en quartier prioritaire (QPV) : son bénéfice est exonéré
- * d'impôt, en tout ou partie, pendant ses premières années (voir l'ADR 017). La présence du champ vaut la case cochée ;
- * le régime et le taux de l'année se déduisent de la date de création, jamais enregistrés. Facultatif : absent, rien ne
- * change. Une valeur mal formée est écartée seule, sans faire perdre l'activité.
+ * d'impôt, en tout ou partie, pendant ses premières années dans la zone (voir l'ADR 017). La présence du champ vaut la
+ * case cochée ; le régime et le taux de l'année se déduisent du début d'activité dans la zone (la date de création, ou
+ * `installation`), jamais enregistrés. Facultatif : absent, rien ne change. Une valeur mal formée est écartée seule, sans
+ * faire perdre l'activité.
  */
 const ImplantationEnZoneSchema = z
   .object({
     /** Part du chiffre d'affaires hors taxes réalisée dans la zone (0 à 1). Absente ou hors limites : 1. */
-    partDuChiffreDAffaires: z.number().min(0).max(1).optional().catch(undefined)
+    partDuChiffreDAffaires: z.number().min(0).max(1).optional().catch(undefined),
+    /**
+     * Mois d'installation dans la zone, « AAAA-MM », quand l'activité s'y est installée après sa création (transfert,
+     * déménagement : ADR 017, addendum du 2026-11-29). Absent : dès la création. Antérieur à la création, il est ignoré.
+     */
+    installation: DateDeCreationSchema
   })
   .optional()
   .catch(undefined)
