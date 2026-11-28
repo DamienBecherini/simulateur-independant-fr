@@ -1,6 +1,6 @@
 // src/web/api-navigateur.ts
 // Pont de la démo web : il remplace le process principal d'Electron (src/backend/main.ts). Le moteur tourne
-// dans la page, et la session, les sauvegardes et les préférences sont stockées dans le navigateur (stockage-navigateur.ts).
+// dans le navigateur (dans un worker, voir calculs/), et la session, les sauvegardes et les préférences sont stockées dans le navigateur (stockage-navigateur.ts).
 // L'interface ne voit aucune différence : elle appelle toujours window.api.
 
 import type { EventPayloadMapping } from "@/globals"
@@ -12,6 +12,8 @@ import { FORMAT_VERSION_ACTUEL } from "@/backend/logic/migrations"
 import { calculsDuPont } from "@/backend/logic/calculs-du-pont"
 import { adresseExterneAutorisee } from "@/lib/adresses-des-retours"
 import { VERSION_DE_L_APPLICATION } from "@/lib/version"
+import { calculsDansLaPage } from "./calculs/calculs-delegues"
+import type { CalculsAsynchrones } from "./calculs/protocole"
 import { sessionExemple } from "./session-exemple"
 import { CLES, demanderUnStockagePersistant, ecrire, lire, lireAvecEtat, mettreDeCote } from "./stockage-navigateur"
 
@@ -83,7 +85,8 @@ function phraseDeLaCopie(copie: string | null, sansCopie: string): string {
   return copie === null ? sansCopie : `Une copie, telle quelle, a été gardée sous la clé « ${copie} » du stockage du navigateur.`
 }
 
-export function creerApiNavigateur(): EventPayloadMapping {
+/** `calculs` : faits dans la page par défaut (tests) ; la racine de composition les confie à un worker. */
+export function creerApiNavigateur(calculs: CalculsAsynchrones = calculsDansLaPage(calculsDuPont)): EventPayloadMapping {
   const abonnes = new Set<(payload: NotificationPayload) => void>()
   // Les messages du chargement partent avant que l'interface soit abonnée : ils attendent le premier abonné.
   const enAttente: NotificationPayload[] = []
@@ -121,12 +124,13 @@ export function creerApiNavigateur(): EventPayloadMapping {
     saveCurrentSession: async session => enregistrerSession(session),
     saveCurrentSessionSync: session => enregistrerSession(session),
 
-    // Calculs communs avec l'application de bureau (calculs-du-pont.ts) : la session reçue y est revalidée.
-    simulerLesAnnees: async session => calculsDuPont.simulerLesAnnees(session),
-    compareStatuts: async (session, options, annee) => calculsDuPont.compareStatuts(session, options, annee),
-    optimiserRemuneration: async (session, options, statut, annee) => calculsDuPont.optimiserRemuneration(session, options, statut, annee),
-    chiffreDAffairesPourUnNet: async (session, options, netVise, annee) => calculsDuPont.chiffreDAffairesPourUnNet(session, options, netVise, annee),
-    comparerStrategies: async (session, activityId) => calculsDuPont.comparerStrategies(session, activityId),
+    // Calculs communs avec l'application de bureau (calculs-du-pont.ts) : la session reçue y est revalidée. Dans la démo
+    // publiée, ils tournent dans un worker (calculs/calculs-delegues.ts, voir main.tsx).
+    simulerLesAnnees: session => calculs.simulerLesAnnees(session),
+    compareStatuts: (session, options, annee) => calculs.compareStatuts(session, options, annee),
+    optimiserRemuneration: (session, options, statut, annee) => calculs.optimiserRemuneration(session, options, statut, annee),
+    chiffreDAffairesPourUnNet: (session, options, netVise, annee) => calculs.chiffreDAffairesPourUnNet(session, options, netVise, annee),
+    comparerStrategies: (session, activityId) => calculs.comparerStrategies(session, activityId),
 
     // Des sauvegardes illisibles sont mises de côté avant que la prochaine sauvegarde ne les remplace.
     getSaveSlots: async () => {

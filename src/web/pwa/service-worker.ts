@@ -1,7 +1,8 @@
 // src/web/pwa/service-worker.ts
 // Service worker de la démo web, compilé par esbuild en dist-web/sw.js (vite-plugin-demo-installable.ts), qui y
 // inscrit la liste des fichiers publiés et la version du cache. Il garde toute la démo (page, scripts, styles, polices,
-// icônes) pour l'ouvrir hors ligne : le moteur de calcul tourne dans la page, rien d'autre n'est nécessaire.
+// icônes, worker de calcul) pour l'ouvrir hors ligne : le moteur de calcul tourne dans le navigateur, rien d'autre
+// n'est nécessaire.
 //
 // Mise à jour : à chaque publication, sw.js change, le navigateur installe la nouvelle version à côté de l'ancienne,
 // qui reste en service jusqu'à la fermeture de toutes les fenêtres de la démo, ou jusqu'au clic sur « Recharger » de

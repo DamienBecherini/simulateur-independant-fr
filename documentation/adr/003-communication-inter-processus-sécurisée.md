@@ -38,7 +38,7 @@ Le principe tient ; quelques précisions sur ce qui est réellement écrit :
 - Le process principal pousse aussi des événements vers l'interface (`show-notification`, propositions en attente des clients d'IA, ADR 011).
 - Les liens externes sont refusés dans l'application et ouverts dans le navigateur du système (`setWindowOpenHandler`, https seulement).
 - « Le Renderer est sandboxé » repose sur les valeurs par défaut d'Electron (`contextIsolation`, `sandbox`, `nodeIntegration` ne sont pas écrits dans `webPreferences`). La relecture d'octobre 2026 (P7, branche `electron-durci`) prévoit de les écrire explicitement et de bloquer la navigation.
-- La démo web fournit le même `window.api` sans IPC (`src/web/api-navigateur.ts`).
+- La démo web fournit le même `window.api` sans IPC (`src/web/api-navigateur.ts`). Depuis le 2026-11-28, ses calculs (`calculsDuPont`) tournent dans un worker du navigateur (`src/web/calculs/`), qui joue pour la page le rôle du process principal : la page ne se fige plus pendant un calcul long. Les messages passent par copie structurée, comme l'IPC ; une erreur n'en garde que son nom et son message. Sans worker, ou s'il tombe en panne, les calculs se font dans la page.
 
 ## Mise à jour (2026-10-10) : fenêtres durcies, entrées vérifiées
 

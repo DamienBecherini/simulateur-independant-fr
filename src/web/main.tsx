@@ -5,7 +5,9 @@
 // de bureau.
 
 import { afficherLInterface } from "@/ui/demarrage"
+import { calculsDuPont } from "@/backend/logic/calculs-du-pont"
 import { creerApiNavigateur } from "./api-navigateur"
+import { calculsDelegues } from "./calculs/calculs-delegues"
 import { PLATEFORME_WEB } from "./plateforme-web"
 import { suivreLInstallation } from "./pwa/installation"
 import { enregistrerLeServiceWorker, proposerParUneNotification } from "./pwa/enregistrement"
@@ -22,8 +24,15 @@ function rendreLaDemoInstallable() {
   else window.addEventListener("load", enregistrer, { once: true })
 }
 
+/**
+ * Les calculs tournent dans un worker, pour que la page reste fluide pendant les calculs longs (calcul à l'envers,
+ * optimiseur) ; sans worker, dans la page (calculs-delegues.ts). Vite reconnaît `new Worker(new URL(…))` et compile
+ * travailleur.ts à part ; le service worker le garde avec le reste de la démo.
+ */
+const creerLeTravailleur = () => (typeof Worker === "undefined" ? null : new Worker(new URL("./calculs/travailleur.ts", import.meta.url), { type: "module", name: "calculs" }))
+
 // Avant tout : le navigateur peut annoncer tôt que la démo est installable.
 suivreLInstallation()
-window.api = creerApiNavigateur()
+window.api = creerApiNavigateur(calculsDelegues(creerLeTravailleur, calculsDuPont))
 afficherLInterface(PLATEFORME_WEB)
 rendreLaDemoInstallable()
