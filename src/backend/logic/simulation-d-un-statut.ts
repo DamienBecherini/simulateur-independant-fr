@@ -3,6 +3,7 @@
 import { estSocieteIS, type ComparaisonOptions, type DonneesDeLAnnee, type FinancialFlow, type ScenarioStatut, type SimulationReport, type StatutCompare, type StatutSociete } from "../../types.js"
 import { scenarioDeLaColonne, type ColonneEtudiee, type SimulationDeLaColonne } from "./colonne-du-comparateur.js"
 import { convertirLActivite, estMicro, statutActuel, type Activite } from "./conversion-de-statut.js"
+import { avecLEpargneRetraiteDuReglage } from "./epargne-retraite-du-comparateur.js"
 import { ecartDeFrais } from "./frais-de-fonctionnement.js"
 import { montantBaremeKilometrique } from "./frais-kilometriques.js"
 import { moisAvantLaCreation } from "./annee-de-creation.js"
@@ -108,9 +109,13 @@ function remunerationEtPart(colonne: ColonneEtudiee, statut: StatutSociete): { r
   return { remunerationNette: colonne.options.remunerationNette, part: mode === "personnalisee" ? Math.min(1, Math.max(0, partDistribuee)) : 1 }
 }
 
-/** Simule la colonne avec ces dividendes. */
+/**
+ * Simule la colonne avec ces dividendes, et le réglage d'épargne retraite du comparateur appliqué au dirigeant. Les
+ * recherches de rémunération d'une société (`beneficeAvantDividendes`) n'en tiennent pas compte : le versement ne
+ * change ni les cotisations ni le bénéfice de la société (ADR 021).
+ */
 function simulerAvec(colonne: ColonneEtudiee, statut: StatutCompare, dividendes: number | null): SimulationDeLaColonne {
-  const session = sessionConvertie(colonne, statut, dividendes)
+  const session = avecLEpargneRetraiteDuReglage(sessionConvertie(colonne, statut, dividendes), colonne.source.id, colonne.options.epargneRetraite, colonne)
   return { report: runMetaSimulation(session, colonne.regles, colonne.contexte), session, dividendes }
 }
 

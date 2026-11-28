@@ -1,9 +1,10 @@
 // src/backend/logic/colonne-du-comparateur.ts
 
-import { estSocieteIS, type ComparaisonOptions, type ConditionsPortageRetenues, type DetailPortage, type DonneesDeLAnnee, type MicroEntreprise, type ModeRepartition, type PartageDuBenefice, type RaisonDeNonRetenue, type RaisonPortageNonRetenu, type RemunerationPlafonnee, type ScenarioStatut, type SimulationReport, type StatutCompare } from "../../types.js"
+import { estSocieteIS, type ComparaisonOptions, type EpargneRetraiteDuComparateur, type ConditionsPortageRetenues, type DetailPortage, type DonneesDeLAnnee, type MicroEntreprise, type ModeRepartition, type PartageDuBenefice, type RaisonDeNonRetenue, type RaisonPortageNonRetenu, type RemunerationPlafonnee, type ScenarioStatut, type SimulationReport, type StatutCompare } from "../../types.js"
 import { depassePlafondMicro } from "./calculsAE.js"
 import { estMicro, statutActuel, type Activite } from "./conversion-de-statut.js"
 import { acreDeLAnnee, chiffreAffairesDeLaMicro, chiffreAffairesReuni, microsReunies, prorataDeLEntreprise } from "./dispositifs.js"
+import { epargneRetraiteDeLaColonne } from "./epargne-retraite-du-comparateur.js"
 import { noteDuPortageEnZone } from "./exoneration-de-zone.js"
 import { ecartDeFrais } from "./frais-de-fonctionnement.js"
 import { beneficeGarde, perteDeLaSociete } from "./net-compare.js"
@@ -74,18 +75,26 @@ export function libelleDuStatut(statut: StatutCompare): string {
  * bénéfice ne suit pas la grille : la rémunération et les dividendes y sont alors ceux du partage choisi.
  */
 export function estTelleQueSaisie(statut: StatutCompare, source: Activite, options: ComparaisonOptions): boolean {
-  return statut === statutActuel(source) && (!estSocieteIS(statut) || options.repartition.mode === "grille")
+  return statut === statutActuel(source) && (!estSocieteIS(statut) || options.repartition.mode === "grille") && (options.epargneRetraite ?? "simulation") === "simulation"
+}
+
+/** Ce que dit le titre du statut actuel quand le réglage d'épargne retraite n'est pas celui de la simulation. */
+const EPARGNE_DE_LA_COLONNE: Record<Exclude<EpargneRetraiteDuComparateur, "simulation">, string> = {
+  aucun: "sans épargne retraite",
+  maximum: "épargne retraite au maximum"
 }
 
 /**
- * Titre de la colonne : le statut, et pour le statut actuel simulé avec un autre partage que la grille, ce partage. Au
- * meilleur net, la colonne est simulée à la rémunération retenue (partage « dividendes ») : son titre se lit avec les
- * réglages du comparateur.
+ * Titre de la colonne : le statut, et pour le statut actuel qui n'est plus la situation saisie, pourquoi : un autre
+ * partage du bénéfice que la grille, d'autres versements d'épargne retraite. Au meilleur net, la colonne est simulée à
+ * la rémunération retenue (partage « dividendes ») : son titre se lit avec les réglages du comparateur.
  */
 export function libelleDeLaColonne(statut: StatutCompare, source: Activite, options: ComparaisonOptions): string {
+  if (statut !== statutActuel(source)) return LIBELLES[statut]
   const { mode } = options.repartition
-  if (mode === "grille" || statut !== statutActuel(source) || !estSocieteIS(statut)) return LIBELLES[statut]
-  return `${LIBELLES[statut]}, ${PARTAGE_DE_LA_COLONNE[mode]}`
+  const epargne = options.epargneRetraite ?? "simulation"
+  const precisions = [mode !== "grille" && estSocieteIS(statut) ? PARTAGE_DE_LA_COLONNE[mode] : null, epargne === "simulation" ? null : EPARGNE_DE_LA_COLONNE[epargne]].filter(precision => precision !== null)
+  return [LIBELLES[statut], ...precisions].join(", ")
 }
 
 type ActiviteDuRapport =SimulationReport["activities"][number] | undefined
@@ -261,6 +270,7 @@ export function scenarioDeLaColonne({ source, options, regles, contexte }: Colon
   const { notes: notesDuPortage, ...portage } = colonneDuPortage(statut, { source, regles }, contexte.annee ?? regles.annee, simulation, activite)
   const { resultatConserveActivite, ...details } = detailsDeLActivite(activite, [...notes, ...notesDuPortage, ...noteDuPlafond(statut, simulation.remunerationPlafonnee)])
   const nonCouverte = remunerationNonCouverte(activite?.partage) ? { remunerationNonCouverte: true as const } : {}
+  const epargneRetraite = epargneRetraiteDeLaColonne(simulation.report, simulation.session, source.id)
   return {
     statut,
     nonRetenue: raisonDeNonRetenue({ statut, horsPlafond, ...ferme, ...portage, ...nonCouverte }, professionDe(source, regles)),
@@ -279,6 +289,7 @@ export function scenarioDeLaColonne({ source, options, regles, contexte }: Colon
     ...nonCouverte,
     ...(perteConservee(statut, activite) >= 0.5 ? { perteConservee: perteConservee(statut, activite) } : {}),
     ...(beneficeGarde(resultatConserveActivite) === undefined ? {} : { beneficeGarde: resultatConserveActivite }),
+    ...(epargneRetraite ? { epargneRetraite } : {}),
     ...details
   }
 }

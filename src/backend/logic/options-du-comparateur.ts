@@ -161,7 +161,8 @@ export function defaultComparisonOptions(session: DonneesDeLAnnee, activityId: s
 /**
  * Réglages du comparateur pour une activité et l'année affichée : ceux que l'utilisateur a choisis, et pour les autres
  * les valeurs par défaut tirées de la grille de l'année. La rémunération saisie vaut pour son année seulement ;
- * le mode de partage, la part BNC, les frais de fonctionnement et les conditions du portage valent pour toutes les années.
+ * le mode de partage, la part BNC, les frais de fonctionnement, les conditions du portage et le réglage d'épargne
+ * retraite valent pour toutes les années.
  */
 export function optionsDuComparateur(vue: SimulationAnnuelle, activityId: string, reglages: ReglagesComparateur | undefined): ComparaisonOptions {
   const defaut = defaultComparisonOptions(vue, activityId)
@@ -172,7 +173,8 @@ export function optionsDuComparateur(vue: SimulationAnnuelle, activityId: string
     repartition: avecLaRetraiteParDefaut(reglages.repartition ?? defaut.repartition),
     partBncPrestations: reglages.partBncPrestations ?? defaut.partBncPrestations,
     fraisFonctionnement: reglages.fraisFonctionnement ?? defaut.fraisFonctionnement,
-    ...(reglages.portage ? { portage: reglages.portage } : {})
+    ...(reglages.portage ? { portage: reglages.portage } : {}),
+    ...(reglages.epargneRetraite && reglages.epargneRetraite !== "simulation" ? { epargneRetraite: reglages.epargneRetraite } : {})
   }
   return avecLaRemunerationDeLaGrille(options, vue)
 }

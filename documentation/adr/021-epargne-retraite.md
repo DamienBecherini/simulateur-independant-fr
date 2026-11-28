@@ -100,6 +100,16 @@ Un réglage à trois valeurs s'applique à toutes les colonnes :
 
 L'épargne versée s'affiche à part sous le net. Le classement reste fait sur le net, épargne comprise. L'optimiseur applique le réglage à chaque point, sans nouvelle dimension de recherche.
 
+**Précisé avec Damien le 2026-11-28, avant la mise en œuvre :**
+
+- **Les versements du dirigeant seuls.** « Aucun versement » et « maximum déductible » remplacent les versements de l'année de la personne qui dirige l'activité comparée, ou en est titulaire. Ceux des autres membres du foyer restent comme saisis : le comparateur compare le statut d'une activité, pas l'épargne du foyer. Une activité qu'aucune personne ne dirige ne change rien.
+- **Le maximum d'un couple prend aussi ce qui reste du plafond du conjoint**, comme le moteur, qui suppose la case 6QR cochée. Ce reste se compte après les versements du conjoint lui-même.
+- **« Combien facturer pour un net visé ? » applique le même réglage** que le tableau au-dessus de lui.
+- **Mise en œuvre du maximum.**
+  - La colonne est d'abord simulée avec un versement assez grand pour tout dépasser. Le maximum est ce que le moteur en déduit : plafonds du dirigeant, reste du conjoint, et part déduite du bénéfice ou de la rémunération. La colonne est ensuite simulée avec ce versement.
+  - Le maximum vaut zéro quand le foyer n'a aucun revenu au barème : la micro-entreprise au versement libératoire sans autre revenu, par exemple. Un versement dont une partie seulement réduit l'impôt reste au maximum déductible, et l'avertissement habituel le dit.
+  - Le bénéfice d'une société ne dépend pas du versement, puisque les cotisations ne changent pas. Les recherches de rémunération de la société (`beneficeAvantDividendes`) restent donc sans le réglage.
+
 ## Hypothèses
 
 1. **Reste du plafond saisi.** On ne connaît qu'un total, pas l'année d'origine de chaque reliquat. Ce qui n'est pas utilisé la première année n'est pas reporté sur les années suivantes de la session.

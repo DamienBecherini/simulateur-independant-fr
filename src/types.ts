@@ -360,6 +360,13 @@ const AnneeSimuleeSchema = z.object({
 /** Modes de partage du bénéfice d'une société à l'IS dans le comparateur (voir `ModeRepartition`). */
 export const MODES_REPARTITION = ["meilleurNet", "dividendes", "remuneration", "personnalisee", "grille"] as const
 
+/**
+ * Versements d'épargne retraite du dirigeant de l'activité comparée, dans chaque colonne du comparateur (ADR 021,
+ * livraison 3) : ceux de la simulation, aucun, ou le maximum que son statut permet de déduire.
+ */
+export const EPARGNE_RETRAITE_DU_COMPARATEUR = ["simulation", "aucun", "maximum"] as const
+export type EpargneRetraiteDuComparateur = (typeof EPARGNE_RETRAITE_DU_COMPARATEUR)[number]
+
 export const RepartitionBeneficeSchema = z.object({
   mode: z.enum(MODES_REPARTITION),
   /** Répartition personnalisée : part du bénéfice distribuable versée en dividendes (0 à 1), le reste étant conservé. */
@@ -403,6 +410,8 @@ export const ReglagesComparateurSchema = z.object({
   statutEtudie: z.enum(STATUTS_SOCIETE).optional(),
   /** « Sur toutes les années » : part du bénéfice distribuable gardée chaque année, puis distribuée la dernière (0 à 1). */
   partMiseEnReserve: z.number().min(0).max(1).optional(),
+  /** Versements d'épargne retraite du dirigeant dans les colonnes ; absent : ceux de la simulation. */
+  epargneRetraite: z.enum(EPARGNE_RETRAITE_DU_COMPARATEUR).optional(),
   /**
    * Conditions de la société de portage de la colonne « Portage salarial » (voir l'ADR 016) : seules celles que
    * l'utilisateur a changées ; les autres prennent leur valeur typique. Valables pour toutes les années.
@@ -1233,6 +1242,24 @@ export interface ComparaisonOptions {
   fraisFonctionnement?: FraisFonctionnement
   /** Conditions de la société de portage de la colonne « Portage salarial » ; absentes, les valeurs typiques. */
   portage?: ConditionsPortage
+  /** Versements d'épargne retraite du dirigeant dans chaque colonne ; absent : ceux de la simulation. */
+  epargneRetraite?: EpargneRetraiteDuComparateur
+}
+
+/**
+ * Épargne retraite du dirigeant de l'activité comparée dans une colonne : ce qu'il verse dans l'année et où cela se
+ * déduit. Absente quand il ne verse rien.
+ */
+export interface EpargneRetraiteDeLaColonne {
+  verse: number
+  /** Déduit du revenu global sur ses propres plafonds. */
+  surSesPlafonds: number
+  /** Déduit du revenu global sur ce qui reste du plafond de son conjoint (mise en commun, case 6QR). */
+  surLePlafondDuConjoint: number
+  /** Déduit du bénéfice ou de la rémunération (article 154 bis), en EI et en EURL. */
+  duRevenuProfessionnel?: { montant: number; cadre: DeductionDuRevenuProfessionnel["cadre"] }
+  /** Impôt que les versements d'épargne retraite du foyer font économiser. */
+  impotEconomise: number
 }
 
 /**
@@ -1367,6 +1394,8 @@ export interface ScenarioStatut {
   resultatConserve: number
   /** Avertissements de l'activité dans ce statut (plafond micro dépassé, société déficitaire…). */
   warnings: string[]
+  /** Épargne retraite du dirigeant dans la colonne, selon le réglage du comparateur ; absente sans versement. */
+  epargneRetraite?: EpargneRetraiteDeLaColonne
   /** SASU et EURL : partage du bénéfice de l'activité entre rémunération, prélèvements, dividendes et réserves. */
   partage?: PartageDuBenefice
   /** SASU et EURL : réserves de l'activité, du 1er janvier au 31 décembre (voir l'ADR 014). */

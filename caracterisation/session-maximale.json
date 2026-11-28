@@ -2705,7 +2705,7 @@
       "horsPlafond": false,
       "impotSocietes": 23,
       "impotSurLeRevenu": 135,
-      "libelle": "SASU, rémunération optimisée",
+      "libelle": "SASU, rémunération optimisée, sans épargne retraite",
       "netApresImpots": 48254,
       "nonRetenue": null,
       "partage": {
@@ -3109,6 +3109,12 @@
        },
        "total": -20
       },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 31,
+       "surSesPlafonds": 4399,
+       "verse": 4430
+      },
       "horsPlafond": false,
       "impotSocietes": 2153,
       "impotSurLeRevenu": 135,
@@ -3187,10 +3193,16 @@
        "postes": {},
        "total": 0
       },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 31,
+       "surSesPlafonds": 4399,
+       "verse": 4430
+      },
       "horsPlafond": false,
       "impotSocietes": 2153,
       "impotSurLeRevenu": 135,
-      "libelle": "EURL, répartition sur mesure",
+      "libelle": "EURL, répartition sur mesure, épargne retraite au maximum",
       "netApresImpots": 40054,
       "nonRetenue": null,
       "partage": {
@@ -3270,6 +3282,16 @@
        },
        "total": -850
       },
+      "epargneRetraite": {
+       "duRevenuProfessionnel": {
+        "cadre": "benefice",
+        "montant": 4637
+       },
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 31,
+       "surSesPlafonds": 4399,
+       "verse": 9067
+      },
       "horsPlafond": false,
       "impotSocietes": 2153,
       "impotSurLeRevenu": 135,
@@ -3324,6 +3346,12 @@
        },
        "total": -2070
       },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 31,
+       "surSesPlafonds": 4399,
+       "verse": 4430
+      },
       "horsPlafond": false,
       "impotSocietes": 2153,
       "impotSurLeRevenu": 135,
@@ -3374,6 +3402,12 @@
         "logiciel": -50
        },
        "total": -2070
+      },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 31,
+       "surSesPlafonds": 4399,
+       "verse": 4430
       },
       "horsPlafond": false,
       "impotSocietes": 2153,
@@ -3427,6 +3461,12 @@
         "logiciel": -150
        },
        "total": -2900
+      },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 31,
+       "surSesPlafonds": 4399,
+       "verse": 4430
       },
       "horsPlafond": false,
       "impotSocietes": 2153,
@@ -3811,6 +3851,12 @@
        },
        "total": 2050
       },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1620,
+       "verse": 1620
+      },
       "horsPlafond": false,
       "impotSocietes": 2178,
       "impotSurLeRevenu": 0,
@@ -3889,6 +3935,12 @@
         "logiciel": 50
        },
        "total": 2050
+      },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1620,
+       "verse": 1620
       },
       "horsPlafond": false,
       "impotSocietes": 2169,
@@ -3969,6 +4021,12 @@
        },
        "total": 1200
       },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1620,
+       "verse": 1620
+      },
       "horsPlafond": false,
       "impotSocietes": 2153,
       "impotSurLeRevenu": 0,
@@ -4017,6 +4075,12 @@
        "postes": {},
        "total": 0
       },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1620,
+       "verse": 1620
+      },
       "horsPlafond": false,
       "impotSocietes": 2153,
       "impotSurLeRevenu": 0,
@@ -4062,6 +4126,12 @@
       "ecartDeFrais": {
        "postes": {},
        "total": 0
+      },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1620,
+       "verse": 1620
       },
       "horsPlafond": false,
       "impotSocietes": 2153,
@@ -4112,6 +4182,12 @@
         "logiciel": -100
        },
        "total": -550
+      },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1620,
+       "verse": 1620
       },
       "horsPlafond": false,
       "impotSocietes": 2153,
@@ -4795,7 +4871,7 @@
       "horsPlafond": false,
       "impotSocietes": 13,
       "impotSurLeRevenu": 150,
-      "libelle": "SASU, rémunération optimisée",
+      "libelle": "SASU, rémunération optimisée, sans épargne retraite",
       "netApresImpots": 49830,
       "nonRetenue": null,
       "partage": {
@@ -5199,6 +5275,16 @@
        },
        "total": -20
       },
+      "epargneRetraite": {
+       "duRevenuProfessionnel": {
+        "cadre": "benefice",
+        "montant": 3533
+       },
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 2837,
+       "surSesPlafonds": 9036,
+       "verse": 15406
+      },
       "horsPlafond": false,
       "impotSocietes": 2481,
       "impotSurLeRevenu": 150,
@@ -5272,10 +5358,20 @@
        "postes": {},
        "total": 0
       },
+      "epargneRetraite": {
+       "duRevenuProfessionnel": {
+        "cadre": "benefice",
+        "montant": 3533
+       },
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 2837,
+       "surSesPlafonds": 9036,
+       "verse": 15406
+      },
       "horsPlafond": false,
       "impotSocietes": 2481,
       "impotSurLeRevenu": 150,
-      "libelle": "EURL, répartition sur mesure",
+      "libelle": "EURL, répartition sur mesure, épargne retraite au maximum",
       "netApresImpots": 40330,
       "nonRetenue": null,
       "partage": {
@@ -5350,6 +5446,16 @@
        },
        "total": -850
       },
+      "epargneRetraite": {
+       "duRevenuProfessionnel": {
+        "cadre": "benefice",
+        "montant": 4710
+       },
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 2837,
+       "surSesPlafonds": 9036,
+       "verse": 16583
+      },
       "horsPlafond": false,
       "impotSocietes": 2481,
       "impotSurLeRevenu": 150,
@@ -5404,6 +5510,16 @@
        },
        "total": -2070
       },
+      "epargneRetraite": {
+       "duRevenuProfessionnel": {
+        "cadre": "benefice",
+        "montant": 3533
+       },
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 2837,
+       "surSesPlafonds": 9036,
+       "verse": 15406
+      },
       "horsPlafond": false,
       "impotSocietes": 2481,
       "impotSurLeRevenu": 150,
@@ -5454,6 +5570,16 @@
         "logiciel": -50
        },
        "total": -2070
+      },
+      "epargneRetraite": {
+       "duRevenuProfessionnel": {
+        "cadre": "benefice",
+        "montant": 3533
+       },
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 2837,
+       "surSesPlafonds": 9036,
+       "verse": 15406
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
@@ -5507,6 +5633,16 @@
         "logiciel": -150
        },
        "total": -2900
+      },
+      "epargneRetraite": {
+       "duRevenuProfessionnel": {
+        "cadre": "benefice",
+        "montant": 3533
+       },
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 2837,
+       "surSesPlafonds": 9036,
+       "verse": 15406
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
@@ -5908,6 +6044,12 @@
        },
        "total": 2050
       },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1800,
+       "verse": 1800
+      },
       "horsPlafond": false,
       "impotSocietes": 2482,
       "impotSurLeRevenu": 0,
@@ -5986,6 +6128,12 @@
         "logiciel": 50
        },
        "total": 2050
+      },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1800,
+       "verse": 1800
       },
       "horsPlafond": false,
       "impotSocietes": 2494,
@@ -6066,6 +6214,12 @@
        },
        "total": 1200
       },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1800,
+       "verse": 1800
+      },
       "horsPlafond": false,
       "impotSocietes": 2481,
       "impotSurLeRevenu": 0,
@@ -6114,6 +6268,12 @@
        "postes": {},
        "total": 0
       },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1800,
+       "verse": 1800
+      },
       "horsPlafond": false,
       "impotSocietes": 2481,
       "impotSurLeRevenu": 0,
@@ -6159,6 +6319,12 @@
       "ecartDeFrais": {
        "postes": {},
        "total": 0
+      },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1800,
+       "verse": 1800
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
@@ -6209,6 +6375,12 @@
         "logiciel": -100
        },
        "total": -550
+      },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1800,
+       "verse": 1800
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
@@ -6892,7 +7064,7 @@
       "horsPlafond": false,
       "impotSocietes": 26,
       "impotSurLeRevenu": 165,
-      "libelle": "SASU, rémunération optimisée",
+      "libelle": "SASU, rémunération optimisée, sans épargne retraite",
       "netApresImpots": 56708,
       "nonRetenue": null,
       "partage": {
@@ -7295,6 +7467,16 @@
        },
        "total": -20
       },
+      "epargneRetraite": {
+       "duRevenuProfessionnel": {
+        "cadre": "benefice",
+        "montant": 4806
+       },
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 5567,
+       "surSesPlafonds": 13746,
+       "verse": 24119
+      },
       "horsPlafond": false,
       "impotSocietes": 2808,
       "impotSurLeRevenu": 165,
@@ -7373,10 +7555,20 @@
        "postes": {},
        "total": 0
       },
+      "epargneRetraite": {
+       "duRevenuProfessionnel": {
+        "cadre": "benefice",
+        "montant": 4806
+       },
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 5567,
+       "surSesPlafonds": 13746,
+       "verse": 24119
+      },
       "horsPlafond": false,
       "impotSocietes": 2808,
       "impotSurLeRevenu": 165,
-      "libelle": "EURL, répartition sur mesure",
+      "libelle": "EURL, répartition sur mesure, épargne retraite au maximum",
       "netApresImpots": 46008,
       "nonRetenue": null,
       "partage": {
@@ -7456,6 +7648,16 @@
        },
        "total": -850
       },
+      "epargneRetraite": {
+       "duRevenuProfessionnel": {
+        "cadre": "benefice",
+        "montant": 4806
+       },
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 5567,
+       "surSesPlafonds": 13746,
+       "verse": 24119
+      },
       "horsPlafond": false,
       "impotSocietes": 2808,
       "impotSurLeRevenu": 165,
@@ -7510,6 +7712,16 @@
        },
        "total": -2070
       },
+      "epargneRetraite": {
+       "duRevenuProfessionnel": {
+        "cadre": "benefice",
+        "montant": 4806
+       },
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 5567,
+       "surSesPlafonds": 13746,
+       "verse": 24119
+      },
       "horsPlafond": false,
       "impotSocietes": 2808,
       "impotSurLeRevenu": 165,
@@ -7560,6 +7772,16 @@
         "logiciel": -50
        },
        "total": -2070
+      },
+      "epargneRetraite": {
+       "duRevenuProfessionnel": {
+        "cadre": "benefice",
+        "montant": 4806
+       },
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 5567,
+       "surSesPlafonds": 13746,
+       "verse": 24119
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
@@ -7612,6 +7834,16 @@
         "logiciel": -150
        },
        "total": -2900
+      },
+      "epargneRetraite": {
+       "duRevenuProfessionnel": {
+        "cadre": "benefice",
+        "montant": 4806
+       },
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 5567,
+       "surSesPlafonds": 13746,
+       "verse": 24119
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
@@ -8001,6 +8233,12 @@
        },
        "total": 2050
       },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1980,
+       "verse": 1980
+      },
       "horsPlafond": false,
       "impotSocietes": 2810,
       "impotSurLeRevenu": 0,
@@ -8079,6 +8317,12 @@
         "logiciel": 50
        },
        "total": 2050
+      },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1980,
+       "verse": 1980
       },
       "horsPlafond": false,
       "impotSocietes": 2819,
@@ -8159,6 +8403,12 @@
        },
        "total": 1200
       },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1980,
+       "verse": 1980
+      },
       "horsPlafond": false,
       "impotSocietes": 2808,
       "impotSurLeRevenu": 0,
@@ -8207,6 +8457,12 @@
        "postes": {},
        "total": 0
       },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1980,
+       "verse": 1980
+      },
       "horsPlafond": false,
       "impotSocietes": 2808,
       "impotSurLeRevenu": 0,
@@ -8254,6 +8510,12 @@
       "ecartDeFrais": {
        "postes": {},
        "total": 0
+      },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1980,
+       "verse": 1980
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
@@ -8306,6 +8568,12 @@
         "logiciel": -100
        },
        "total": -550
+      },
+      "epargneRetraite": {
+       "impotEconomise": 0,
+       "surLePlafondDuConjoint": 0,
+       "surSesPlafonds": 1980,
+       "verse": 1980
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
