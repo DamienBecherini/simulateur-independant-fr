@@ -190,3 +190,17 @@ Taille, mesurée le 14 octobre 2026 : catalogue 30 143 caractères (plafond 31 0
 - **« L'IA propose, l'utilisateur valide » a une exception choisie par l'utilisateur** : il peut laisser l'IA modifier directement la simulation, jamais pour une suppression. Voir l'[ADR 011](./011-serveur-mcp-local-et-boite-aux-propositions.md), addendums du 2026-10-14 et du 2026-11-19.
 - **`comparer_statuts` suit l'[ADR 019](./019-ce-que-le-comparateur-compare.md)** : les écarts se mesurent au net comparé (perte restée dans la société déduite), et chaque colonne rend aussi `remunerationDemandee`, `remunerationNonCouverte` et `perteConservee`. Au meilleur net, une société peut rester `telleQueSaisie` quand l'arbitrage s'écarte de la saisie de moins de 100 € (ADR 009, addendum du 2026-11-22). Les résultats donnent aussi `limiteDeRemuneration` et, en zone franche, le bénéfice exonéré ([ADR 017](./017-exoneration-d-impot-sur-les-benefices-en-zone.md)).
 - **Taille du catalogue, mesurée le 2026-11-22 (0.14.0)** : 30 857 caractères pour le catalogue (plafond 31 000) et 32 970 pour la liste publiée par le serveur (plafond 33 000), soit 143 et 30 caractères de marge. Les descriptions les plus longues ont été resserrées sans rien perdre de leurs règles (`comparer_statuts`, `optimiser_remuneration`, `proposer_flux`, `simuler`, le rappel commun des propositions, `suiteDe`, `activiteId`) : 30 107 et 32 220 caractères, soit 893 et 780 de marge (2,9 % et 2,4 %). Les plafonds ne changent pas ; une description allongée se compense toujours ailleurs, ou un plafond se relève par une décision écrite ici.
+
+## Addendum (2026-11-28) : bornes internes retirées du schéma publié
+
+Mesuré le 2026-11-28 (après la 0.15.0 et l'épargne retraite) : 30 680 caractères pour le catalogue et 32 793 pour la liste publiée par le serveur, soit 320 et 207 de marge. La livraison 3 de l'épargne retraite ([ADR 021](./021-epargne-retraite.md)) ajoutera un réglage au comparateur. Les descriptions ont déjà été resserrées trois fois ; ce qui pesait encore, ce sont des bornes que le modèle n'a pas besoin de lire.
+
+- **Décision.** `schemaJson` (`outils/catalogue.ts`) retire du schéma publié trois sortes de bornes, que Zod vérifie toujours à l'exécution :
+  - le texte non vide (`minLength: 1`) ;
+  - la longueur maximale d'un identifiant (120) et d'une empreinte (64), que le modèle recopie ;
+  - les années de 1900 à 2200 (`LIMITES.anneeMinimale` et `anneeMaximale`), garde-fou contre une année absurde.
+
+  Une valeur hors borne reçoit le message d'erreur de Zod, qui la nomme, et le modèle corrige son appel.
+- **Bornes qui restent publiées,** parce qu'elles guident le modèle : la longueur d'un libellé (80) et d'un nom (60), qu'il écrit d'après un document ; le montant maximal, qui signale une erreur d'unité ; les mois de 1 à 12 ; les parts de 0 à 1 ; les montants positifs ; les tailles des listes. `additionalProperties: false` reste aussi, car les fournisseurs en mode strict l'exigent.
+- **Taille.** 29 696 caractères pour le catalogue et 31 809 pour la liste publiée par le serveur, soit environ 1 300 et 1 190 de marge (4,2 % et 3,6 %). Les plafonds ne changent pas.
+- **Test.** `outils/catalogue.test.ts` vérifie que ces bornes ne sont pas publiées, et que Zod refuse toujours une année, un identifiant ou une empreinte hors borne.

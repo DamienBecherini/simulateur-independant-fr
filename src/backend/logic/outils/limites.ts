@@ -24,6 +24,9 @@ export const LIMITES = {
   longueurNom: 60,
   /** Identifiant d'un acteur, d'une relation ou d'une empreinte. */
   longueurIdentifiant: 120,
+  /** Années acceptées par les outils : de quoi refuser une année absurde (2O26, 20260), pas une borne du simulateur. */
+  anneeMinimale: 1900,
+  anneeMaximale: 2200,
   /** Lignes rendues par une liste de flux. */
   lignesListees: 500
 } as const
@@ -67,7 +70,7 @@ export const MontantSchema = z
   .min(0, "Montant négatif : le sens du flux vient de son type (une dépense est un type de flux), le montant est toujours positif.")
   .max(LIMITES.montantMaximal, `Montant supérieur à ${LIMITES.montantMaximal.toLocaleString("fr-FR")} € : vérifiez l'unité (euros, pas centimes) et le séparateur décimal.`)
 
-export const AnneeSchema = z.number().int().min(1900).max(2200).describe(`Année civile, par exemple ${ANNEE_COURANTE}.`)
+export const AnneeSchema = z.number().int().min(LIMITES.anneeMinimale).max(LIMITES.anneeMaximale).describe(`Année civile, par exemple ${ANNEE_COURANTE}.`)
 
 /** Mois du calendrier, de 1 (janvier) à 12 (décembre) ; la grille de la session les range de 0 à 11. */
 const MoisSchema = z.number().int().min(1, "Mois : de 1 (janvier) à 12 (décembre).").max(12, "Mois : de 1 (janvier) à 12 (décembre).")

@@ -54,9 +54,34 @@ describe("catalogue des outils", () => {
       expect(JSON.parse(JSON.stringify(outil.inputSchema))).toEqual(outil.inputSchema)
     }
     // Le catalogue entier est envoyé au modèle à chaque échange : il doit rester léger (55 Ko avec les schémas de
-    // sortie, 31 Ko sans eux ; 30,1 Ko à la 0.14.0 après un resserrement, environ 900 caractères de marge : toute
-    // description allongée doit être compensée, voir l'ADR 010).
+    // sortie, 31 Ko sans eux ; 30,1 Ko à la 0.14.0 après un resserrement ; 29,7 Ko le 28 novembre 2026 sans les bornes
+    // internes, environ 1 300 caractères de marge : toute description allongée doit être compensée, voir l'ADR 010).
     expect(JSON.stringify(catalogue.map(({ nom, description, inputSchema }) => ({ nom, description, inputSchema }))).length).toBeLessThan(31_000)
+  })
+
+  it("ne publie pas les bornes internes, que Zod vérifie toujours à l'exécution", () => {
+    const publie = JSON.stringify(catalogueDesOutils().map(o => o.inputSchema))
+    expect(publie).not.toContain('"minLength"')
+    expect(publie).not.toContain('"maxLength":120')
+    expect(publie).not.toContain('"maxLength":64')
+    expect(publie).not.toContain('"minimum":1900')
+    expect(publie).not.toContain('"maximum":2200')
+    // Les longueurs d'un libellé et d'un nom restent publiées : le modèle les écrit d'après un document.
+    expect(publie).toContain('"maxLength":80')
+    expect(publie).toContain('"maxLength":60')
+
+    const supprimer = OUTILS.find(o => o.nom === "proposer_suppression")!.parametres
+    const annee = (valeur: number) => supprimer.safeParse({ suppressions: [{ cible: "annee", annee: valeur }] }).success
+    expect(annee(2026)).toBe(true)
+    expect(annee(1899)).toBe(false)
+    expect(annee(2201)).toBe(false)
+    const acteur = (acteurId: string) => supprimer.safeParse({ suppressions: [{ cible: "acteur", acteurId }] }).success
+    expect(acteur("person-1")).toBe(true)
+    expect(acteur("")).toBe(false)
+    expect(acteur("a".repeat(121))).toBe(false)
+    const empreinteSession = (valeur: string) => OUTILS.find(o => o.nom === "proposer_relation")!.parametres.safeParse({ deId: "a", versId: "b", typeRelation: "Associé", suiteDe: { empreinteSession: valeur, operations: [] } }).success
+    expect(empreinteSession("a".repeat(64))).toBe(true)
+    expect(empreinteSession("a".repeat(65))).toBe(false)
   })
 
   it("garde dans les schémas compacts les contraintes que le modèle doit connaître", () => {

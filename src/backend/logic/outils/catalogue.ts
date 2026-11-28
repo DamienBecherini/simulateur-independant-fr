@@ -11,6 +11,7 @@
 import { z } from "zod"
 import type { SessionState } from "../../../types.js"
 import { ErreurOutil } from "./commun.js"
+import { LIMITES } from "./limites.js"
 import { chiffreAffairesPourNetVise, comparerStatuts, optimiserRemuneration } from "./comparaison.js"
 import { decrireSimulation, listerFlux, reglesDeLAnneeOutil } from "./lecture.js"
 import { ParametresInvalides, type Outil } from "./outil.js"
@@ -49,7 +50,34 @@ function schemaJson(schema: z.ZodType): JsonSchema {
   // La version du format (« $schema ») est retirée : MCP et les fournisseurs attendent l'objet seul.
   const json = z.toJSONSchema(schema, { io: "input", unrepresentable: "any" }) as JsonSchema
   delete json.$schema
+  sansLesBornesInternes(json)
   return json
+}
+
+/** Les seules longueurs maximales publiées : celles des textes que le modèle écrit d'après un document. */
+const LONGUEURS_PUBLIEES = new Set<unknown>([LIMITES.longueurLibelle, LIMITES.longueurNom])
+
+/**
+ * Retire du schéma publié les bornes que Zod vérifie à l'exécution, mais dont le modèle n'a pas besoin pour bien
+ * appeler un outil : un texte non vide, la longueur d'un identifiant ou d'une empreinte, qu'il recopie, et les années
+ * de 1900 à 2200. Le catalogue est envoyé à chaque échange ; ces bornes en faisaient près de 1 000 caractères (ADR 010,
+ * addendum du 2026-11-28). Une valeur hors borne reçoit le message d'erreur de Zod, qui la nomme. Restent publiées les
+ * bornes qui guident le modèle : la longueur d'un libellé et d'un nom, le montant maximal (qui signale une erreur
+ * d'unité), les mois de 1 à 12, les parts de 0 à 1, les montants positifs, les tailles des listes.
+ */
+function sansLesBornesInternes(noeud: unknown): void {
+  if (Array.isArray(noeud)) return noeud.forEach(sansLesBornesInternes)
+  if (noeud === null || typeof noeud !== "object") return
+  const schema = noeud as JsonSchema
+  if (schema.type === "string") {
+    if (schema.minLength === 1) delete schema.minLength
+    if (schema.maxLength !== undefined && !LONGUEURS_PUBLIEES.has(schema.maxLength)) delete schema.maxLength
+  }
+  if (schema.type === "integer" && schema.minimum === LIMITES.anneeMinimale && schema.maximum === LIMITES.anneeMaximale) {
+    delete schema.minimum
+    delete schema.maximum
+  }
+  Object.values(schema).forEach(sansLesBornesInternes)
 }
 
 export interface DescriptionOutil {
