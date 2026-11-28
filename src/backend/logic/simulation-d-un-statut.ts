@@ -115,8 +115,8 @@ function remunerationEtPart(colonne: ColonneEtudiee, statut: StatutSociete): { r
  * change ni les cotisations ni le bénéfice de la société (ADR 021).
  */
 function simulerAvec(colonne: ColonneEtudiee, statut: StatutCompare, dividendes: number | null): SimulationDeLaColonne {
-  const session = avecLEpargneRetraiteDuReglage(sessionConvertie(colonne, statut, dividendes), colonne.source.id, colonne.options.epargneRetraite, colonne)
-  return { report: runMetaSimulation(session, colonne.regles, colonne.contexte), session, dividendes }
+  const { donnees: session, contexte } = avecLEpargneRetraiteDuReglage(sessionConvertie(colonne, statut, dividendes), colonne.contexte, colonne.source.id, colonne.options.epargneRetraite)
+  return { report: runMetaSimulation(session, colonne.regles, contexte), session, dividendes }
 }
 
 /**

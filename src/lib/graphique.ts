@@ -1,6 +1,8 @@
 // src/lib/graphique.ts
 // Petits outils des graphiques en SVG : graduations lisibles et passage des valeurs aux pixels.
 
+import { nombre as nombreFrancais } from "@/backend/logic/format"
+
 /**
  * Garde-fou : au-delà, la liste s'arrête. Avec un intervalle normal il y a environ `nombre` graduations ; ce plafond ne
  * sert que si le pas ne fait plus avancer les valeurs (pas trop petit devant les bornes, à la limite de la précision).
@@ -47,7 +49,7 @@ export function indiceLePlusProche(valeurs: number[], cible: number): number {
 /** Montant court pour un axe : « 0 € », « 500 € », « 20 k€ », « 1,5 k€ ». */
 export function montantCourt(montant: number): string {
   if (Math.abs(montant) < 1000) return `${Math.round(montant)} €`
-  return `${(montant / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} k€`
+  return `${nombreFrancais(montant / 1000, 1)} k€`
 }
 
 /** Position horizontale d'une infobulle : à droite du trait de survol s'il y a la place, sinon à gauche, toujours dans le cadre. */

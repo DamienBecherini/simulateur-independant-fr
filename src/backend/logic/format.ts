@@ -18,9 +18,32 @@ export function deNom(nom: string, apostrophe = "'"): string {
   return /^[aeiouâéèêîôû]/i.test(nom) ? `d${apostrophe}${nom}` : `de ${nom}`
 }
 
+/**
+ * Les formats de nombre, construits une fois : `toLocaleString("fr-FR", …)` en construit un à chaque appel, et les
+ * notes que le moteur écrit à chaque simulation en appelaient des milliers, la moitié du temps d'un calcul à l'envers
+ * (mesuré le 28 novembre 2026). Même résultat, au caractère près.
+ */
+const NOMBRE_ENTIER = new Intl.NumberFormat("fr-FR")
+const NOMBRES_DECIMAUX = new Map<number, Intl.NumberFormat>()
+
+/**
+ * Le nombre au séparateur de milliers français, arrondi à `decimales` chiffres après la virgule au plus : ce que donne
+ * `valeur.toLocaleString("fr-FR", { maximumFractionDigits: decimales })`, sans reconstruire le format à chaque appel.
+ * Pour tout nombre écrit souvent (cellules de la grille, graphiques, notes du moteur).
+ */
+export function nombre(valeur: number, decimales?: number): string {
+  if (decimales === undefined) return NOMBRE_ENTIER.format(valeur)
+  let format = NOMBRES_DECIMAUX.get(decimales)
+  if (!format) {
+    format = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: decimales })
+    NOMBRES_DECIMAUX.set(decimales, format)
+  }
+  return format.format(valeur)
+}
+
 /** Montant arrondi à l'euro, séparateur de milliers français : « 12 345 € ». Jamais « -0 € ». */
 export function euros(montant: number): string {
-  return `${(Math.round(montant) || 0).toLocaleString("fr-FR")}${ESPACE_INSECABLE}€`
+  return `${nombre(Math.round(montant) || 0)}${ESPACE_INSECABLE}€`
 }
 
 /**
@@ -47,5 +70,5 @@ export function pourcent(taux: number): string {
 
 /** Un nombre déjà exprimé en pourcents (25,6 ; 80), arrondi à `decimales` chiffres au plus : « 25,6 % ». */
 export function pourcentDeNombre(valeur: number, decimales = 0): string {
-  return `${valeur.toLocaleString("fr-FR", { maximumFractionDigits: decimales })}${ESPACE_INSECABLE}%`
+  return `${nombre(valeur, decimales)}${ESPACE_INSECABLE}%`
 }

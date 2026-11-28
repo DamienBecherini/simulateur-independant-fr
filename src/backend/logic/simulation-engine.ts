@@ -13,7 +13,7 @@ import { ecrireMois } from "./dispositifs.js"
 import { SIMULATION_PAR_STATUT } from "./simulation-au-reel.js"
 import { simulerMicroEntreprise } from "./simulation-micro.js"
 import { simulerPortage } from "./simulation-portage.js"
-import { calculerFoyer, deductionsDuRevenuProfessionnel, resultatPersonne } from "./impot-du-foyer.js"
+import { calculerFoyer, deductionsDuRevenuProfessionnel, resultatPersonne, versementMaximalDeductible } from "./impot-du-foyer.js"
 import { calculerBilan } from "./bilan-de-la-simulation.js"
 import type { DeductionDuRevenuProfessionnel } from "../../types.js"
 
@@ -63,6 +63,24 @@ function simulerLesActivites(ctx: Contexte): ActivityResult[] {
   return ctx.session.entities.filter((e): e is Company | MicroEntreprise | Portage => e.type !== "person").map(activite => arrondirActivite(simulerActivite(ctx, activite)))
 }
 
+/**
+ * Un versement qui dépasse tout plafond et toute limite de l'article 154 bis : imputé une fois, il fait dire au moteur ce
+ * qu'il déduirait au plus. Dix millions d'euros, comme le plus grand montant qu'un outil accepte.
+ */
+const VERSEMENT_SANS_LIMITE = 10_000_000
+
+/**
+ * Réglage « maximum déductible » du comparateur : après le premier calcul des activités, dont dépendent les limites, le
+ * versement de l'année de la personne devient le plus qu'elle peut déduire (`versementMaximalDeductible`). Les versements
+ * ne changent pas le calcul des activités : la suite du calcul part de ce versement comme d'un versement saisi.
+ */
+function fixerLeVersementMaximal(ctx: Contexte, personId: string): void {
+  const totaux = ctx.flux.get(personId) ?? {}
+  ctx.flux.set(personId, { ...totaux, versement_per: VERSEMENT_SANS_LIMITE })
+  const maximum = Math.round(versementMaximalDeductible(ctx, personId, VERSEMENT_SANS_LIMITE))
+  ctx.flux.set(personId, { ...totaux, versement_per: maximum })
+}
+
 export function runMetaSimulation(session: DonneesDeLAnnee, regles: ReglesFiscales, contexte: ContexteDeLAnnee = {}): SimulationReport {
   const foyersFiscaux = buildFoyers(session, regles.IR.partsParEnfant)
   const flux = aggregateAnnualFlowsByEntity(session)
@@ -74,6 +92,7 @@ export function runMetaSimulation(session: DonneesDeLAnnee, regles: ReglesFiscal
   // Les activités d'abord : elles alimentent les revenus des personnes, dont dépend l'impôt des foyers.
   const sansDeduction = nouveauContexte(new Map())
   const calculees = simulerLesActivites(sansDeduction)
+  if (contexte.versementMaximal) fixerLeVersementMaximal(sansDeduction, contexte.versementMaximal)
   // Puis, s'il y a lieu, une seconde fois avec ce qui se déduit du bénéfice ou de la rémunération (voir plus haut).
   const deductions = deductionsDuRevenuProfessionnel(sansDeduction)
   const ctx = deductions.size > 0 ? nouveauContexte(deductions) : sansDeduction

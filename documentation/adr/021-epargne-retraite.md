@@ -106,7 +106,7 @@ L'épargne versée s'affiche à part sous le net. Le classement reste fait sur l
 - **Le maximum d'un couple prend aussi ce qui reste du plafond du conjoint**, comme le moteur, qui suppose la case 6QR cochée. Ce reste se compte après les versements du conjoint lui-même.
 - **« Combien facturer pour un net visé ? » applique le même réglage** que le tableau au-dessus de lui.
 - **Mise en œuvre du maximum.**
-  - La colonne est d'abord simulée avec un versement assez grand pour tout dépasser. Le maximum est ce que le moteur en déduit : plafonds du dirigeant, reste du conjoint, et part déduite du bénéfice ou de la rémunération. La colonne est ensuite simulée avec ce versement.
+  - Le maximum est ce que le moteur déduirait d'un versement assez grand pour tout dépasser : plafonds du dirigeant, reste du conjoint, et part déduite du bénéfice ou de la rémunération. Le moteur le calcule pendant la simulation de la colonne (voir « Réalisation de la livraison 3 »).
   - Le maximum vaut zéro quand le foyer n'a aucun revenu au barème : la micro-entreprise au versement libératoire sans autre revenu, par exemple. Un versement dont une partie seulement réduit l'impôt reste au maximum déductible, et l'avertissement habituel le dit.
   - Le bénéfice d'une société ne dépend pas du versement, puisque les cotisations ne changent pas. Les recherches de rémunération de la société (`beneficeAvantDividendes`) restent donc sans le réglage.
 
@@ -184,14 +184,15 @@ Ce que le code a précisé, au-delà de la décision et des précisions du même
   - Une ligne « Épargne retraite versée », quand une colonne en a : à l'écran, elle dit où l'épargne se déduit et l'impôt économisé par le foyer. Les exports ajoutent la ligne de l'impôt économisé, et le réglage parmi les réglages utilisés.
   - Les outils des IA : `comparer_statuts` (paramètre et réglage rendus, épargne de chaque colonne) et `proposer_reglages_comparateur`. Le catalogue passe de 29 696 à 30 134 caractères, sous son plafond de 31 000.
 - **Enregistrement.** Le réglage est enregistré pour chaque activité, et vaut pour toutes les années (`ReglagesComparateur.epargneRetraite`). Pas de nouveau numéro de format (ADR 005) : une version précédente ignore ce champ.
-- **Temps de calcul, mesurés sur le même poste.** Au maximum, chaque simulation de colonne en demande deux, et chacune calcule deux fois les activités quand une part se déduit du bénéfice ou de la rémunération.
+- **Le maximum dans le moteur.** La première version simulait chaque colonne deux fois : un essai avec un versement qui dépasse tout, puis la colonne avec ce que le moteur en déduisait. Le calcul à l'envers de la session maximale passait ainsi de 1,0 à 4,6 s. Le moteur calcule désormais le maximum lui-même (`versementMaximal` du contexte, `versementMaximalDeductible` dans `impot-du-foyer.ts`). Après le premier calcul des activités, dont dépendent les limites, il impute un versement sans limite, en retient ce qui se déduit, et continue avec ce versement comme avec un versement saisi : une seule simulation, et les mêmes montants (cas de référence et caractérisation inchangés).
+- **Temps de calcul, mesurés sur le même poste le 2026-11-28,** avec aussi les formats de nombre construits une fois (`format.ts`) : les notes de l'exonération en zone et de l'ACRE, écrites à chaque simulation, en reconstruisaient des milliers, la moitié du temps d'un calcul à l'envers de la session maximale.
 
-  | Session | Comparateur, sans le maximum | Comparateur, au maximum | Calcul à l'envers, sans le maximum | Calcul à l'envers, au maximum |
-  |---|---|---|---|---|
-  | Situations types | 7-16 ms | 13-16 ms | 67-102 ms | 119-171 ms |
-  | Session maximale (dix acteurs, trois années) | 3-5 ms | 7 ms | 1,0 s | 4,6 s |
+  | Calcul à l'envers, au meilleur net | Comme dans la simulation | Au maximum |
+  |---|---|---|
+  | Situations types | 64-99 ms | 76-111 ms |
+  | Session maximale (dix acteurs, trois années) | 1,0 s → 0,4 s | 4,6 s → 1,0 s |
 
-  Le cas lourd est à alléger si un utilisateur s'en plaint. Le maximum d'une étape de la dichotomie est une piste, puisqu'il change peu d'une étape à l'autre.
+  Le comparateur reste sous 20 ms. Ce qui reste du calcul à l'envers vient de sa structure : chaque essai d'un chiffre d'affaires relance la recherche du meilleur net, environ 300 simulations, et chaque point en demande deux (audit de qualité, constat C4).
 - **Tests.**
   - Cas de référence dérivés à la main : `epargne-retraite-du-comparateur.reference.test.ts`. Entrepreneur individuel à 60 000 € de bénéfice : 12 501 € au maximum, 7 354 € d'impôt. Couple marié : 16 211 €. La micro-entreprise au versement libératoire ne verse rien.
   - Outils des IA : `outils-ia-epargne-retraite.test.ts`, kinésithérapeute de la situation type, 9 516 € au maximum.

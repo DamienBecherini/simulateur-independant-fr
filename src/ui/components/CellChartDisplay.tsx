@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils"
 import { useAffichageResume } from "../hooks/useAffichage"
 import { ArrowUp, ArrowDown } from "lucide-react"
+import { nombre } from "@/backend/logic/format"
 import { deNom, fondDuSegment, type SegmentDeFlux } from "@/lib/grille-mensuelle"
 
 interface CellChartDisplayProps {
@@ -66,7 +67,7 @@ export function CellChartDisplay({ gains, expenses, totalGains, totalExpenses, a
       <div className="flex flex-col min-w-[68px] flex-1 items-start print:min-w-0 print:pt-3">
         {renderBarGroup(gains, "left")}
         <div className={cn("flex items-center gap-1 p-1 rounded whitespace-nowrap mt-1 text-sm font-mono print:mt-0.5 print:gap-0.5 print:px-0.5 print:py-0 print:font-sans print:text-[8.5pt] print:tabular-nums print:[&>svg]:size-2", totalGains > 0 ? cn(readOnly ? GAINS_DU_TOTAL : GAINS, "bg-green-500/10") : attenue)}>
-          <ArrowUp size={12} /> {totalGains.toLocaleString("fr-FR", { maximumFractionDigits: 0 })}
+          <ArrowUp size={12} /> {nombre(totalGains, 0)}
         </div>
       </div>
 
@@ -74,7 +75,7 @@ export function CellChartDisplay({ gains, expenses, totalGains, totalExpenses, a
       <div className={cn("flex flex-col min-w-[68px] flex-1 items-start print:min-w-0 print:pt-3", totalExpenses === 0 && "print:hidden")}>
         {renderBarGroup(expenses, "left")}
         <div className={cn("flex items-center gap-1 p-1 rounded whitespace-nowrap mt-1 text-sm font-mono print:mt-0.5 print:gap-0.5 print:px-0.5 print:py-0 print:font-sans print:text-[8.5pt] print:tabular-nums print:[&>svg]:size-2", totalExpenses > 0 ? "text-red-800 dark:text-red-300 bg-red-500/10" : attenue)}>
-          <ArrowDown size={12} /> {totalExpenses.toLocaleString("fr-FR", { maximumFractionDigits: 0 })}
+          <ArrowDown size={12} /> {nombre(totalExpenses, 0)}
         </div>
       </div>
     </div>

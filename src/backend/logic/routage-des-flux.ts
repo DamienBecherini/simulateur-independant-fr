@@ -267,4 +267,9 @@ export interface ContexteDeLAnnee {
    * (`limiteDeRemuneration` du résultat) : pour les résultats de l'année, pas pour les colonnes du comparateur.
    */
   limitesDeRemuneration?: true
+  /**
+   * Comparateur, réglage « maximum déductible » (ADR 021, livraison 3) : cette personne verse sur son plan d'épargne
+   * retraite le plus qu'elle peut déduire cette année, à la place de ses versements saisis.
+   */
+  versementMaximal?: string
 }

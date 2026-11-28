@@ -2,6 +2,7 @@
 
 import { brutPourUnNet, calculerCotisationsSalarie } from "@/backend/logic/cotisationsSalarie"
 import type { ReglesFiscales } from "@/backend/logic/regles"
+import { nombre } from "@/backend/logic/format"
 
 const roundToCents = (amount: number) => Math.round(amount * 100) / 100
 
@@ -53,5 +54,5 @@ export function parsePercent(input: string): number | null {
 
 /** Formate un ratio pour un champ de saisie : « 78 » ou « 78,5 ». */
 export function formatPercent(ratio: number): string {
-  return (ratio * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })
+  return nombre(ratio * 100, 1)
 }

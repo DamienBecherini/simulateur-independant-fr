@@ -1,5 +1,7 @@
 // src/lib/amount-utils.ts
 
+import { nombre } from "@/backend/logic/format"
+
 /**
  * Analyse un montant saisi par l'utilisateur.
  * Accepte la virgule ou le point décimal, les espaces de séparation des milliers et le symbole €.
@@ -15,5 +17,5 @@ export function parseAmount(input: string): number | null {
 
 /** Formate un montant pour un champ de saisie : séparateur de milliers et virgule décimale. */
 export function formatAmount(amount: number): string {
-  return amount.toLocaleString("fr-FR", { maximumFractionDigits: 20 })
+  return nombre(amount, 20)
 }

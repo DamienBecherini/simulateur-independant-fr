@@ -176,6 +176,23 @@ export function deductionsDuRevenuProfessionnel(ctx: Contexte): Map<string, Dedu
   return deductions
 }
 
+/**
+ * Le plus grand versement d'épargne retraite qu'une personne peut déduire cette année, pour le réglage « maximum
+ * déductible » du comparateur (ADR 021, livraison 3) : ce que prennent ses plafonds du revenu global et le reste de ceux
+ * de son conjoint, plus ce qui se déduit de son bénéfice ou de sa rémunération. D'après le premier calcul des activités
+ * (`ctx`), où elle verse `sansLimite`, un montant qui dépasse tout. Rien quand le foyer n'a aucun revenu au barème : un
+ * versement n'y réduirait aucun impôt.
+ */
+export function versementMaximalDeductible(ctx: Contexte, personId: string, sansLimite: number): number {
+  const foyer = ctx.foyers.find(f => f.declarantIds.includes(personId) || f.enfantIds.includes(personId))
+  if (!foyer) return 0
+  const revenus = revenusDuFoyer(ctx, foyer)
+  if (revenus.baseBareme <= 0 && revenus.dividendes <= 0) return 0
+  const excedent = excedentsSurLesPlafonds(versantsDuFoyer(ctx, foyer), anneeSimulee(ctx), ctx.regles).get(personId) ?? 0
+  const deduction = deductionDuRevenuProfessionnel(excedent, candidatsDe(ctx, personId), ctx.regles.IR.epargneRetraite.deductionDuRevenuProfessionnel)
+  return sansLimite - excedent + (deduction?.montant ?? 0)
+}
+
 /** Les bénéfices et rémunérations dont une personne peut déduire, avec le revenu de leur limite, d'après le calcul des activités de `ctx`. */
 function candidatsDe(ctx: Contexte, personId: string): RevenuDeductible[] {
   return ctx.revenusProfessionnelsDeductibles.filter(revenu => revenu.personId === personId).map(revenu => ({ ...revenu, revenuDeLaLimite: revenuDeLaLimite(ctx, revenu, revenu.revenuAvantDeduction) }))

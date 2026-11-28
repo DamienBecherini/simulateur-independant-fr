@@ -5,6 +5,7 @@
 // que l'échec d'un test se lise seul.
 
 import { expect, type Locator, type Page } from "@playwright/test"
+import { attendreLaFinDesAnimations } from "../../e2e/support/animations"
 
 /** Taille minimale d'un texte à l'écran, en pixels réels : celle du plus petit texte de l'interface au zoom par défaut. */
 const TAILLE_MINIMALE = 12
@@ -25,6 +26,9 @@ const TAILLE_MINIMALE = 12
  * Les textes réservés aux lecteurs d'écran (sr-only, élément rogné à rien) et les éléments masqués sont ignorés.
  */
 export async function defautsDeLisibilite(page: Page, racine?: Locator): Promise<string[]> {
+  // Un bloc à hauteur animée (HauteurAnimee) coupe son contenu pendant sa transition, quand un calcul qui arrive le fait
+  // grandir : le relevé se fait une fois l'écran immobile.
+  await attendreLaFinDesAnimations(page)
   const cible = racine ?? page.locator("body")
   return cible.evaluate((element, tailleMinimale) => {
     const zoom = Number.parseFloat(getComputedStyle(document.body).zoom) || 1
