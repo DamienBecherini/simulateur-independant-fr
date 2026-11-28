@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils"
 import { ligneAlternee } from "../lignes-alternees"
 import type { ComparaisonOptions, OptimisationRemuneration, PartageDuBenefice, ReservesDeLaSociete, ScenarioStatut, StatutSociete } from "@/types"
 import { clavierDuCurseur, gestesDuCurseur, montantAuPointeur, type Glissement as GlissementDuCurseur } from "../curseur"
+import { PastilleDuCalcul } from "./CalculEnCours"
 import { PoigneeDeCurseur } from "./Curseur"
 import { euros, pourcentDeNombre } from "@/backend/logic/format"
 
@@ -192,6 +193,8 @@ interface RepartitionProps {
   scenario: ScenarioStatut | undefined
   /** Arbitrage rémunération / dividendes de ce statut : rémunération maximale et meilleurs nets. */
   optimisation: OptimisationRemuneration | null
+  /** La colonne ou l'arbitrage tourne depuis un moment : « Calcul en cours… » près du titre. */
+  lent?: boolean
   options: ComparaisonOptions
   onChange: (options: ComparaisonOptions) => void
 }
@@ -255,7 +258,7 @@ function useApercu(partage: PartageDuBenefice | undefined, options: ComparaisonO
  * Partage du bénéfice de l'activité dans un statut de société. En répartition personnalisée, la barre se règle :
  * l'aperçu suit le pointeur, et le comparateur recalcule au relâchement.
  */
-export function RepartitionDuBenefice({ activityName, statut, scenario, optimisation, options, onChange }: RepartitionProps) {
+export function RepartitionDuBenefice({ activityName, statut, scenario, optimisation, lent = false, options, onChange }: RepartitionProps) {
   const { personnalisee, optimisationReglable, remunerationMaximale } = reglageDeLaBarre(options, optimisation, statut)
   const { glissement, setGlissement, remuneration, part, affiche, estimation } = useApercu(scenario?.partage, options, remunerationMaximale)
 
@@ -265,9 +268,13 @@ export function RepartitionDuBenefice({ activityName, statut, scenario, optimisa
     <section aria-labelledby="repartition-titre" className="space-y-3 rounded-lg border border-slate-200 bg-background p-4 dark:border-slate-700">
       <div>
         <div>
-          <h5 id="repartition-titre" className="text-lg font-semibold text-slate-800 dark:text-slate-100">
-            Partage du bénéfice en {statut}
-          </h5>
+          {/* La barre n'est pas grisée pendant un calcul lent : elle se règle, et son aperçu suit déjà le pointeur. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h5 id="repartition-titre" className="text-lg font-semibold text-slate-800 dark:text-slate-100">
+              Partage du bénéfice en {statut}
+            </h5>
+            <PastilleDuCalcul lent={lent} />
+          </div>
           <p className="text-sm text-slate-600 dark:text-slate-300">
             {libellesRepartition[options.repartition.mode]}{options.repartition.mode === "meilleurNet" ? ` : la rémunération optimale en ${statut}, tout le reste en dividendes` : ""}. Le bénéfice de « {activityName} » avant rémunération (chiffre d'affaires moins charges et frais), partagé exactement entre ces postes ; l'impôt sur le revenu et les prélèvements sociaux du foyer viennent ensuite.
           </p>

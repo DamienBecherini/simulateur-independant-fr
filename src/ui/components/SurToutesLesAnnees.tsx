@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { ligneAlternee } from "../lignes-alternees"
 import type { ResultatDUneStrategie, SessionState, StrategiesDUnStatut } from "@/types"
 import { useCalculDiffere } from "../hooks/useCalculDiffere"
+import { PastilleDuCalcul, ResultatDuCalcul } from "./CalculEnCours"
 import { ChampNumerique } from "./ChampNumerique"
 import { ZoneDefilante } from "./ZoneDefilante"
 import { euros } from "@/backend/logic/format"
@@ -102,7 +103,7 @@ interface SurToutesLesAnneesProps {
 /** Rien tant que la session ne compte qu'une année. */
 export function SurToutesLesAnnees({ session, activityId, activityName, partMiseEnReserve, onPartMiseEnReserve }: SurToutesLesAnneesProps) {
   const plusieursAnnees = session.annees.length >= 2
-  const { resultat, erreur } = useStrategies(session, activityId, plusieursAnnees)
+  const { resultat, erreur, lent } = useStrategies(session, activityId, plusieursAnnees)
   const idPart = useId()
   if (!plusieursAnnees) return null
   const annees = resultat?.annees ?? []
@@ -111,9 +112,12 @@ export function SurToutesLesAnnees({ session, activityId, activityName, partMise
   return (
     <section aria-labelledby="toutes-les-annees-titre" className="space-y-4 rounded-lg border border-slate-200 p-4 dark:border-slate-700">
       <div>
-        <h4 id="toutes-les-annees-titre" className="text-lg font-semibold text-slate-800 dark:text-slate-100">
-          Sur toutes les années
-        </h4>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h4 id="toutes-les-annees-titre" className="text-lg font-semibold text-slate-800 dark:text-slate-100">
+            Sur toutes les années
+          </h4>
+          <PastilleDuCalcul lent={lent} />
+        </div>
         <p className="text-sm text-slate-600 dark:text-slate-300">
           Distribuer le bénéfice de « {activityName} » chaque année, ou en garder une part en réserve pour la distribuer plus tard ? Trois façons de faire, en SASU et en EURL, comparées sur le net de tous les foyers cumulé {periode}.
         </p>
@@ -123,7 +127,15 @@ export function SurToutesLesAnnees({ session, activityId, activityName, partMise
         <ChampNumerique id={idPart} className="w-28" min="0" max="100" step="5" quoi="la part gardée chaque année" value={Math.round(partMiseEnReserve * 100)} onChange={e => onPartMiseEnReserve(Math.min(100, Math.max(0, Number.parseFloat(e.target.value) || 0)) / 100)} />
       </div>
       {erreur ? <p className="text-sm text-red-800 dark:text-red-200">{erreur}</p> : null}
-      {resultat ? resultat.statuts.map(statut => <TableauDuStatut key={statut.statut} statut={statut} />) : <p className="text-sm text-slate-600 dark:text-slate-300">Calcul en cours…</p>}
+      {resultat ? (
+        <ResultatDuCalcul lent={lent} className="space-y-4">
+          {resultat.statuts.map(statut => (
+            <TableauDuStatut key={statut.statut} statut={statut} />
+          ))}
+        </ResultatDuCalcul>
+      ) : (
+        <p className="text-sm text-slate-600 dark:text-slate-300">Calcul en cours…</p>
+      )}
       <div className="space-y-1 text-sm text-slate-600 dark:text-slate-300">
         <p>
           Hypothèses : l'avenir est celui que décrivent les années de la session, avec leurs grilles ; une année au-delà des dernières règles connues reprend celles-ci, sans revalorisation. Chaque année garde la rémunération saisie dans le comparateur pour elle (sinon celle de sa grille) et, hors du statut actuel, l'écart de frais de fonctionnement du comparateur avec lui. « Garder puis distribuer » et « Lisser » distribuent aussi les réserves du début de la simulation.

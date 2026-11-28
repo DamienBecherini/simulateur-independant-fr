@@ -10,6 +10,7 @@ import { ECART_NEGLIGEABLE, PART_MISE_EN_RESERVE_PAR_DEFAUT } from "@/backend/lo
 import { cn } from "@/lib/utils"
 import { exporterComparaisonCsv } from "../exports-texte"
 import { BoutonExportCsv } from "./BoutonExportCsv"
+import { PastilleDuCalcul, ResultatDuCalcul } from "./CalculEnCours"
 import { CombienFacturer } from "./CombienFacturer"
 import { ProtectionDesStatuts } from "./ProtectionDesStatuts"
 import { ChoixDuStatut, RemunerationOptimizer } from "./RemunerationOptimizer"
@@ -487,8 +488,8 @@ function ComparisonResults({ result, activityName, onExporter, children }: { res
 /** Recalcule la comparaison peu après chaque modification de la session ou des réglages. */
 function useComparison(session: SessionState, options: ComparaisonOptions, annee: number) {
   const comparer = useCallback(() => window.api.compareStatuts(session, options, annee), [session, options, annee])
-  const { resultat: result, erreur: error } = useCalculDiffere(comparer, { echec: "La comparaison a échoué." })
-  return { result, error }
+  const { resultat: result, erreur: error, lent } = useCalculDiffere(comparer, { echec: "La comparaison a échoué." })
+  return { result, error, lent }
 }
 
 /** Message d'échec de la comparaison ; rien quand elle a réussi. */
@@ -501,7 +502,8 @@ function ErreurDuCalcul({ erreur }: { erreur: string | null }) {
  * Statut de société étudié pour l'activité comparée (son statut s'il en est un, la SASU sinon) et son arbitrage
  * rémunération / dividendes : partagés entre la barre de partage du bénéfice et la section « Rémunération ou dividendes ? ».
  */
-function useArbitrage(session: SessionState, options: ComparaisonOptions, annee: number, selected: ActiviteComparable | undefined, result: ComparaisonResult | null, choix: { statutEtudie: StatutSociete | undefined; setStatutEtudie: (statut: StatutSociete) => void }) {
+function useArbitrage(session: SessionState, options: ComparaisonOptions, annee: number, selected: ActiviteComparable | undefined, comparaison: { result: ComparaisonResult | null; lent: boolean }, choix: { statutEtudie: StatutSociete | undefined; setStatutEtudie: (statut: StatutSociete) => void }) {
+  const { result } = comparaison
   const statutInitial: StatutSociete = selected?.type === "company" && estSocieteIS(selected.legalStatus) ? selected.legalStatus : "SASU"
   // Le statut choisi est enregistré avec les réglages de l'activité ; sans choix, c'est celui de l'activité.
   const statut = choix.statutEtudie ?? statutInitial
@@ -509,7 +511,7 @@ function useArbitrage(session: SessionState, options: ComparaisonOptions, annee:
   const auMeilleurNet = options.repartition.mode === "meilleurNet"
   const calcule = useOptimisation(session, options, statut, annee, !!selected && !auMeilleurNet)
   const resultat = auMeilleurNet ? (result?.optimisations?.[statut] ?? null) : calcule.resultat
-  return { statut, setStatut: choix.setStatutEtudie, resultat, erreur: auMeilleurNet ? null : calcule.erreur }
+  return { statut, setStatut: choix.setStatutEtudie, resultat, erreur: auMeilleurNet ? null : calcule.erreur, lent: auMeilleurNet ? comparaison.lent : calcule.lent }
 }
 
 const scenarioDuStatut = (result: ComparaisonResult | null, statut: StatutSociete) => result?.scenarios.find(s => s.statut === statut)
@@ -542,7 +544,7 @@ function OptimiseurDeLActivite({ session, annee, selected, options, arbitrage, r
   if (!selected) return null
   // Au meilleur net, la rémunération marquée est celle que le comparateur a retenue pour ce statut.
   const remunerationAppliquee = scenarioDuStatut(result, arbitrage.statut)?.remunerationOptimale?.remunerationNette ?? options.remunerationNette
-  return <RemunerationOptimizer session={session} annee={annee} options={options} remunerationAppliquee={remunerationAppliquee} activityName={selected.name} statut={arbitrage.statut} resultat={arbitrage.resultat} erreur={arbitrage.erreur} onAppliquer={remunerationNette => onChange(appliquerRemuneration(options, remunerationNette, arbitrage.resultat))} />
+  return <RemunerationOptimizer session={session} annee={annee} options={options} remunerationAppliquee={remunerationAppliquee} activityName={selected.name} statut={arbitrage.statut} resultat={arbitrage.resultat} erreur={arbitrage.erreur} lent={arbitrage.lent} onAppliquer={remunerationNette => onChange(appliquerRemuneration(options, remunerationNette, arbitrage.resultat))} />
 }
 
 /**
@@ -627,6 +629,8 @@ interface EtapesProps {
   options: ComparaisonOptions
   result: ComparaisonResult | null
   error: string | null
+  /** La comparaison tourne depuis un moment : « Calcul en cours… » à l'étape du résultat, tableau précédent grisé. */
+  lent: boolean
   arbitrage: ReturnType<typeof useArbitrage>
   plafonds: PlafondsDeRemuneration
   onSelect: (activityId: string) => void
@@ -688,18 +692,20 @@ function RappelDeLActivite({ activities, selected }: { activities: ActiviteCompa
  * Étape 2 : le résultat. Les avertissements du calcul, le tableau (ou les cartes), ses notes, le calcul à l'envers, la
  * réponse à « mariage ou Pacs ? », puis les années, qui ne portent que sur l'activité comparée.
  */
-function EtapeDuResultat({ session, vue, activities, selected, options, result, error, couples, personName, partMiseEnReserve, onPartMiseEnReserve }: EtapesProps & { couples: ComparaisonCouple[]; personName: (id: string) => string; partMiseEnReserve: number; onPartMiseEnReserve: (part: number) => void }) {
+function EtapeDuResultat({ session, vue, activities, selected, options, result, error, lent, couples, personName, partMiseEnReserve, onPartMiseEnReserve }: EtapesProps & { couples: ComparaisonCouple[]; personName: (id: string) => string; partMiseEnReserve: number; onPartMiseEnReserve: (part: number) => void }) {
   return (
-    <EtapeDuComparateur numero={2} titre={`Résultat ${vue.annee} : net dans la poche selon le statut`} id="comparateur-etape-resultat" genre="resultat">
+    <EtapeDuComparateur numero={2} titre={`Résultat ${vue.annee} : net dans la poche selon le statut`} id="comparateur-etape-resultat" genre="resultat" aCote={<PastilleDuCalcul lent={lent} />}>
       <RappelDeLActivite activities={activities} selected={selected} />
       <WarningList warnings={avertissementsSansLeVerdict(result?.warnings ?? [])} />
       <ErreurDuCalcul erreur={error} />
       <CommentLireLeTableau />
       {result ? (
-        <ComparisonResults result={result} activityName={selected.name} onExporter={() => exporterComparaisonCsv(vue, result, options, selected.name)}>
-          {/* Le calcul à l'envers du tableau : les mêmes colonnes, pour un net visé plutôt que pour le chiffre d'affaires saisi. */}
-          <CombienFacturer session={session} annee={vue.annee} options={options} activite={selected} />
-        </ComparisonResults>
+        <ResultatDuCalcul lent={lent} className="space-y-3">
+          <ComparisonResults result={result} activityName={selected.name} onExporter={() => exporterComparaisonCsv(vue, result, options, selected.name)}>
+            {/* Le calcul à l'envers du tableau : les mêmes colonnes, pour un net visé plutôt que pour le chiffre d'affaires saisi. */}
+            <CombienFacturer session={session} annee={vue.annee} options={options} activite={selected} />
+          </ComparisonResults>
+        </ResultatDuCalcul>
       ) : null}
       {couples.length > 0 ? <CoupleComparison couples={couples} personName={personName} Titre="h4" /> : null}
       <SurToutesLesAnnees session={session} activityId={selected.id} activityName={selected.name} partMiseEnReserve={partMiseEnReserve} onPartMiseEnReserve={onPartMiseEnReserve} />
@@ -712,7 +718,7 @@ function EtapeDuResultat({ session, vue, activities, selected, options, result, 
  * rémunération, « Rémunération ou dividendes ? » (cartes et courbe, dont le bouton applique une rémunération), et la
  * barre du partage. Pour une activité qui n'est pas une société, le titre la suppose en société.
  */
-function EtapeDeLaSociete({ session, vue, selected, options, result, arbitrage, plafonds, onChange }: EtapesProps) {
+function EtapeDeLaSociete({ session, vue, selected, options, result, lent, arbitrage, plafonds, onChange }: EtapesProps) {
   const societe = estUneSocieteIS(selected)
   return (
     <EtapeDuComparateur numero={3} titre={societe ? "Optimiser la société : SASU et EURL" : "Et en société ? Régler la SASU et l'EURL"} id={ANCRES.reglageDeLaSociete} genre="reglage" aCote={<ColonnesTouchees societe>colonnes SASU, EURL</ColonnesTouchees>}>
@@ -725,7 +731,7 @@ function EtapeDeLaSociete({ session, vue, selected, options, result, arbitrage, 
         <OptimiseurDeLActivite session={session} annee={vue.annee} selected={selected} options={options} arbitrage={arbitrage} result={result} onChange={onChange} />
         {/* Affichage « Résumé » : le partage du bénéfice n'est déplié d'office qu'en répartition personnalisée, où il sert à régler. */}
         <ReplieEnResume titre={`Partage du bénéfice en ${arbitrage.statut} (barre réglable)`} id="comparateur-partage" className="text-sm" replie={options.repartition.mode !== "personnalisee"}>
-          <RepartitionDuBenefice activityName={selected.name} statut={arbitrage.statut} scenario={scenarioDuStatut(result, arbitrage.statut)} optimisation={arbitrage.resultat} options={options} onChange={onChange} />
+          <RepartitionDuBenefice activityName={selected.name} statut={arbitrage.statut} scenario={scenarioDuStatut(result, arbitrage.statut)} optimisation={arbitrage.resultat} lent={lent || arbitrage.lent} options={options} onChange={onChange} />
         </ReplieEnResume>
       </ApprofondirUneSociete>
     </EtapeDuComparateur>
@@ -733,13 +739,17 @@ function EtapeDeLaSociete({ session, vue, selected, options, result, arbitrage, 
 }
 
 /** Titre du comparateur et verdict. */
-function EnTeteDuComparateur({ result, activite }: { result: ComparaisonResult | null; activite: string | undefined }) {
+function EnTeteDuComparateur({ result, activite, lent = false }: { result: ComparaisonResult | null; activite: string | undefined; lent?: boolean }) {
   return (
     <>
-      {/* Le titre peut recevoir le focus quand un lien mène au comparateur. */}
-      <h2 id={ANCRES.titreDuComparateur} tabIndex={-1} className="text-2xl font-semibold text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-slate-100">
-        Comparateur de statuts
-      </h2>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        {/* Le titre peut recevoir le focus quand un lien mène au comparateur. */}
+        <h2 id={ANCRES.titreDuComparateur} tabIndex={-1} className="text-2xl font-semibold text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-slate-100">
+          Comparateur de statuts
+        </h2>
+        {/* Avec une activité, la pastille est à l'étape du résultat ; sans, seuls des couples sont comparés, sous ce titre. */}
+        {activite === undefined ? <PastilleDuCalcul lent={lent} /> : null}
+      </div>
       <VerdictDuComparateur result={result} activite={activite} />
     </>
   )
@@ -786,8 +796,8 @@ export function ComparatorPanel({ session, annee, onComparateurChange, onCompara
   const activities = comparableActivities(vue)
   const { selected, effectiveOptions, statutEtudie, setOptions, setStatutEtudie, selectActivity, partMiseEnReserve, setPartMiseEnReserve } = useReglages(vue, session.comparateur, onComparateurChange)
 
-  const { result, error } = useComparison(session, effectiveOptions, vue.annee)
-  const arbitrage = useArbitrage(session, effectiveOptions, vue.annee, selected, result, { statutEtudie, setStatutEtudie })
+  const { result, error, lent } = useComparison(session, effectiveOptions, vue.annee)
+  const arbitrage = useArbitrage(session, effectiveOptions, vue.annee, selected, { result, lent }, { statutEtudie, setStatutEtudie })
   const plafonds = usePlafonds(session, effectiveOptions, vue.annee, selected, result, arbitrage)
   const couples = result?.couples ?? []
   useSignalerLaComparaison(onComparaison, selected, result, arbitrage)
@@ -799,15 +809,19 @@ export function ComparatorPanel({ session, annee, onComparateurChange, onCompara
     // Seuls des couples sont comparés : ni activité à régler, ni étapes.
     return (
       <section className="mt-12 space-y-4" aria-labelledby={ANCRES.titreDuComparateur}>
-        <EnTeteDuComparateur result={result} activite={undefined} />
+        <EnTeteDuComparateur result={result} activite={undefined} lent={lent} />
         <ErreurDuCalcul erreur={error} />
-        {result ? <ComparisonResults result={result} activityName="" onExporter={() => exporterComparaisonCsv(vue, result, effectiveOptions, "")} /> : null}
+        {result ? (
+          <ResultatDuCalcul lent={lent} className="space-y-4">
+            <ComparisonResults result={result} activityName="" onExporter={() => exporterComparaisonCsv(vue, result, effectiveOptions, "")} />
+          </ResultatDuCalcul>
+        ) : null}
         <CoupleComparison couples={couples} personName={personName} />
       </section>
     )
   }
 
-  const etapes: EtapesProps = { session, vue, activities, selected, options: effectiveOptions, result, error, arbitrage, plafonds, onSelect: selectActivity, onChange: setOptions }
+  const etapes: EtapesProps = { session, vue, activities, selected, options: effectiveOptions, result, error, lent, arbitrage, plafonds, onSelect: selectActivity, onChange: setOptions }
   return (
     <section className="mt-12 space-y-5" aria-labelledby={ANCRES.titreDuComparateur}>
       <EnTeteDuComparateur result={result} activite={selected.name} />

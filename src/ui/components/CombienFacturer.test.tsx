@@ -105,6 +105,25 @@ describe("CombienFacturer", () => {
     expect(screen.getByText("Une note du calcul.")).toBeInTheDocument()
   })
 
+  it("garde le tableau du net précédent, grisé, pendant le calcul d'un nouveau net visé", async () => {
+    let terminer: (valeur: ChiffreDAffairesPourUnNet) => void = () => {}
+    vi.mocked(window.api.chiffreDAffairesPourUnNet).mockResolvedValueOnce(resultat).mockImplementationOnce(() => new Promise(resolve => (terminer = resolve)))
+    afficher()
+    fireEvent.change(champ(), { target: { value: "30000" } })
+    const tableau = await screen.findByRole("table")
+    expect(tableau.closest("[aria-busy]")).toHaveAttribute("aria-busy", "false")
+
+    fireEvent.change(champ(), { target: { value: "45000" } })
+    expect(screen.getByRole("table")).toBe(tableau)
+    expect(tableau.closest("[aria-busy]")).toHaveAttribute("aria-busy", "true")
+    expect(screen.getByText("Calcul en cours…")).toHaveAttribute("aria-live", "polite")
+
+    await vi.waitFor(() => expect(window.api.chiffreDAffairesPourUnNet).toHaveBeenCalledTimes(2))
+    terminer({ ...resultat, netVise: 45000 })
+    await vi.waitFor(() => expect(screen.getByRole("table").closest("[aria-busy]")).toHaveAttribute("aria-busy", "false"))
+    expect(screen.getByText(/Pour 45\s000\s€ nets par an/)).toBeInTheDocument()
+  })
+
   it("dit l'échec du calcul", async () => {
     vi.mocked(window.api.chiffreDAffairesPourUnNet).mockRejectedValue(new Error("chiffreDAffairesPourUnNet : paramètres invalides."))
     afficher()

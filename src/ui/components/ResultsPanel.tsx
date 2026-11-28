@@ -14,6 +14,7 @@ import { cleDeLActivite, cleDuFoyer, porteurDeLaPremiereAlerte } from "@/lib/res
 import { blocEpargneRetraite, ligneDEpargneRetraiteDeLActivite, mentionDeLEpargneDansLeNet, precisionDuRevenuFiscalDeReference, resteApresDepenses, type BlocEpargneRetraite } from "@/lib/epargne-retraite"
 import { TITRE_DE_LA_MISE_EN_COMMUN } from "@/backend/logic/epargne-retraite"
 import { AlerteCourte } from "./AlerteCourte"
+import { PastilleDuCalcul, ResultatDuCalcul } from "./CalculEnCours"
 import { useAffichageResume } from "../hooks/useAffichage"
 import { classeDuDetail, useDetailDesCartes } from "../hooks/useDetailsDesCartes"
 import { BoutonDuDetailDesCartes, FournisseurDesDetails } from "./DetailsDesCartes"
@@ -30,6 +31,8 @@ type ResultsPanelProps = {
   apresLeBilan?: ReactNode
   /** Raccourci « Ajouter un conjoint » sur la carte d'un foyer d'une seule personne ; absent, aucun bouton. */
   conjoint?: AjoutDuConjoint
+  /** La simulation tourne depuis un moment : « Calcul en cours… » près du titre, résultats précédents grisés. */
+  lent?: boolean
 }
 
 /** Part de ce que l'activité verse aux personnes par rapport à son chiffre d'affaires (ex. « 62 % du CA »). */
@@ -612,13 +615,16 @@ function HypothesesEtLimites() {
 }
 
 /** Titre des résultats, année et règles appliquées, et avertissements propres à l'année (règles reprises d'une autre année). */
-function EnTeteDesResultats({ report }: { report: SimulationReport | null }) {
+function EnTeteDesResultats({ report, lent }: { report: SimulationReport | null; lent: boolean }) {
   return (
     <>
       <div>
-        <h2 id={ANCRES.titreDesResultats} className="text-2xl font-semibold text-slate-800 dark:text-slate-100">
-          Résultats de simulation
-        </h2>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 id={ANCRES.titreDesResultats} className="text-2xl font-semibold text-slate-800 dark:text-slate-100">
+            Résultats de simulation
+          </h2>
+          <PastilleDuCalcul lent={lent} />
+        </div>
         <p className="text-sm text-slate-600 dark:text-slate-400">
           Recalculés à chaque modification{report ? `, année ${report.annee} avec les règles fiscales ${report.anneeDesRegles}` : ""}. Estimations simplifiées, non validées par un expert-comptable.
         </p>
@@ -709,7 +715,7 @@ function CartesClassiques({ report, sharedCompanies, conjoint }: CartesProps) {
   )
 }
 
-export function ResultsPanel({ report, error, apresLeBilan, conjoint }: ResultsPanelProps) {
+export function ResultsPanel({ report, error, apresLeBilan, conjoint, lent = false }: ResultsPanelProps) {
   // L'affichage classique a deux grilles de cartes, l'affichage « Résumé » une seule.
   const Cartes = useAffichageResume() ? CartesDuResume : CartesClassiques
   // Sociétés dont les revenus se partagent entre plusieurs personnes : seule situation où la répartition à parts égales s'applique.
@@ -717,24 +723,26 @@ export function ResultsPanel({ report, error, apresLeBilan, conjoint }: ResultsP
 
   return (
     <section className="mt-12 space-y-6">
-      <EnTeteDesResultats report={report} />
+      <EnTeteDesResultats report={report} lent={lent} />
 
       {error ? <p className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{error}</p> : null}
 
-      {report && report.foyers.length + report.activities.length === 0 ? <p className="text-sm text-slate-600 dark:text-slate-400">Ajoutez une personne ou une activité pour voir les résultats.</p> : null}
+      <ResultatDuCalcul lent={lent} className="space-y-6">
+        {report && report.foyers.length + report.activities.length === 0 ? <p className="text-sm text-slate-600 dark:text-slate-400">Ajoutez une personne ou une activité pour voir les résultats.</p> : null}
 
-      {report && report.foyers.length + report.activities.length > 0 ? <BilanCard report={report} /> : null}
+        {report && report.foyers.length + report.activities.length > 0 ? <BilanCard report={report} /> : null}
 
-      {apresLeBilan}
+        {apresLeBilan}
 
-      {/* Le détail des cartes s'ouvre et se ferme pour toutes à la fois, foyers et activités. */}
-      {report ? (
-        <FournisseurDesDetails>
-          <PremiereAlerteContext.Provider value={porteurDeLaPremiereAlerte(report)}>
-            <Cartes report={report} sharedCompanies={sharedCompanies} conjoint={conjoint} />
-          </PremiereAlerteContext.Provider>
-        </FournisseurDesDetails>
-      ) : null}
+        {/* Le détail des cartes s'ouvre et se ferme pour toutes à la fois, foyers et activités. */}
+        {report ? (
+          <FournisseurDesDetails>
+            <PremiereAlerteContext.Provider value={porteurDeLaPremiereAlerte(report)}>
+              <Cartes report={report} sharedCompanies={sharedCompanies} conjoint={conjoint} />
+            </PremiereAlerteContext.Provider>
+          </FournisseurDesDetails>
+        ) : null}
+      </ResultatDuCalcul>
     </section>
   )
 }

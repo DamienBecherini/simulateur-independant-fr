@@ -92,7 +92,7 @@ function App() {
   )
   const vue = useMemo(() => vueDeLAnnee(currentSession, annee), [currentSession, annee])
   // La simulation de toutes les années, recalculée peu après chaque modification de la session.
-  const { simulation, simulationError, report: simulationReport, erreurDeLAnnee } = useSimulationDesAnnees(currentSession, annee)
+  const { simulation, simulationError, report: simulationReport, erreurDeLAnnee, lent: simulationLente } = useSimulationDesAnnees(currentSession, annee)
 
   // Affichage de la page choisi pendant la bêta : une préférence de l'utilisateur, pas une donnée de la simulation.
   const affichage = affichageApplicable(userPreferences.affichage)
@@ -218,7 +218,7 @@ function App() {
 
           <VueDeLaPage vue="resultats">
             {/* Dans l'affichage « Résumé », la synthèse des années remonte sous le bilan, avant les cartes détaillées. */}
-            <ResultsPanel report={simulationReport} error={erreurDeLAnnee} apresLeBilan={resume ? <SyntheseDesAnnees simulation={simulation} annee={annee} /> : null} conjoint={conjoint} />
+            <ResultsPanel report={simulationReport} error={erreurDeLAnnee} lent={simulationLente} apresLeBilan={resume ? <SyntheseDesAnnees simulation={simulation} annee={annee} /> : null} conjoint={conjoint} />
 
             {resume ? null : <SyntheseDesAnnees simulation={simulation} annee={annee} />}
           </VueDeLaPage>

@@ -8,6 +8,12 @@ import { useEffect, useState } from "react"
 /** Délai d'inactivité avant de relancer le calcul, en millisecondes. */
 export const DELAI_DU_CALCUL = 300
 
+/**
+ * Durée d'un calcul au-delà de laquelle il est dit lent (`lent`), et l'indicateur « Calcul en cours… » montré, en
+ * millisecondes. La plupart des calculs prennent moins de 100 ms : en dessous, un indicateur clignoterait à chaque frappe.
+ */
+export const DELAI_DE_L_INDICATEUR = 300
+
 interface OptionsDuCalcul {
   /** Message affiché quand le calcul échoue sans message (une valeur levée qui n'est pas une `Error`). */
   echec: string
@@ -23,6 +29,11 @@ interface OptionsDuCalcul {
 interface EtatDuCalcul<T> {
   resultat: T | null
   erreur: string | null
+  /**
+   * Un calcul tourne depuis plus de `DELAI_DE_L_INDICATEUR` ms : la zone montre « Calcul en cours… » et grise le
+   * résultat précédent. Il le reste quand une modification relance le calcul, jusqu'à la réponse du dernier.
+   */
+  lent: boolean
 }
 
 /**
@@ -30,25 +41,31 @@ interface EtatDuCalcul<T> {
  * (`useCallback`) avec ses entrées, que la règle des dépendances de React vérifie chez lui.
  */
 export function useCalculDiffere<T>(calcul: () => Promise<T>, { echec, actif = true, effacerEnCasDEchec = false }: OptionsDuCalcul): EtatDuCalcul<T> {
-  const [etat, setEtat] = useState<EtatDuCalcul<T>>({ resultat: null, erreur: null })
+  const [etat, setEtat] = useState<EtatDuCalcul<T>>({ resultat: null, erreur: null, lent: false })
 
   useEffect(() => {
     if (!actif) return
     let annule = false
+    let indicateur: ReturnType<typeof setTimeout> | undefined
     const minuterie = setTimeout(async () => {
+      indicateur = setTimeout(() => setEtat(precedent => (precedent.lent ? precedent : { ...precedent, lent: true })), DELAI_DE_L_INDICATEUR)
       try {
         const resultat = await calcul()
-        if (!annule) setEtat({ resultat, erreur: null })
+        if (!annule) setEtat({ resultat, erreur: null, lent: false })
       } catch (e) {
         const erreur = e instanceof Error ? e.message : echec
-        if (!annule) setEtat(precedent => ({ resultat: effacerEnCasDEchec ? null : precedent.resultat, erreur }))
+        if (!annule) setEtat(precedent => ({ resultat: effacerEnCasDEchec ? null : precedent.resultat, erreur, lent: false }))
+      } finally {
+        clearTimeout(indicateur)
       }
     }, DELAI_DU_CALCUL)
     return () => {
       annule = true
       clearTimeout(minuterie)
+      clearTimeout(indicateur)
     }
   }, [calcul, actif, echec, effacerEnCasDEchec])
 
-  return etat
+  // Inactif, plus rien ne tourne pour lui : un calcul lent abandonné en route ne laisse pas l'indicateur affiché.
+  return actif ? etat : { ...etat, lent: false }
 }

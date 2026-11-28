@@ -12,6 +12,7 @@ import { STATUTS_SOCIETE, type ComparaisonOptions, type OptimisationRemuneration
 import { exporterCourbeCsv } from "../exports-texte"
 import { vueDeLAnnee } from "@/backend/logic/annees"
 import { BoutonExportCsv } from "./BoutonExportCsv"
+import { PastilleDuCalcul, ResultatDuCalcul } from "./CalculEnCours"
 import { Depliable } from "./Depliable"
 import { ZoneDefilante } from "./ZoneDefilante"
 import { euros } from "@/backend/logic/format"
@@ -358,6 +359,8 @@ interface RemunerationOptimizerProps {
   statut: StatutSociete
   resultat: OptimisationRemuneration | null
   erreur: string | null
+  /** L'arbitrage tourne depuis un moment : « Calcul en cours… » près du titre, courbe précédente grisée. */
+  lent?: boolean
   onAppliquer: (remunerationNette: number) => void
 }
 
@@ -372,16 +375,19 @@ function useDernierArbitrage(resultat: OptimisationRemuneration | null, statut: 
   return { affiche, aJour: affiche?.statut === statut }
 }
 
-export function RemunerationOptimizer({ session, annee, options, remunerationAppliquee = options.remunerationNette, activityName, statut, resultat, erreur, onAppliquer }: RemunerationOptimizerProps) {
+export function RemunerationOptimizer({ session, annee, options, remunerationAppliquee = options.remunerationNette, activityName, statut, resultat, erreur, lent = false, onAppliquer }: RemunerationOptimizerProps) {
   const { affiche, aJour } = useDernierArbitrage(resultat, statut)
 
   return (
     <section className="space-y-4 rounded-lg border border-slate-200 bg-background p-4 dark:border-slate-700" aria-labelledby={ANCRES.titreDeLOptimisation}>
       <div>
-        {/* La barre de résumé mène à ce titre (« Rémunération optimale ») : il peut recevoir le focus. */}
-        <h5 id={ANCRES.titreDeLOptimisation} tabIndex={-1} className="text-lg font-semibold text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-slate-100">
-          Rémunération ou dividendes ?
-        </h5>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {/* La barre de résumé mène à ce titre (« Rémunération optimale ») : il peut recevoir le focus. */}
+          <h5 id={ANCRES.titreDeLOptimisation} tabIndex={-1} className="text-lg font-semibold text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-slate-100">
+            Rémunération ou dividendes ?
+          </h5>
+          <PastilleDuCalcul lent={lent} />
+        </div>
         <p className="text-sm text-slate-600 dark:text-slate-300">
           « {activityName} » en {statut}, en {annee} : chaque rémunération nette, le reste du bénéfice étant versé en dividendes. Le trait vertical marque la rémunération du comparateur.
         </p>
@@ -390,12 +396,13 @@ export function RemunerationOptimizer({ session, annee, options, remunerationApp
       {erreur ? <p className="text-sm text-red-700 dark:text-red-300">{erreur}</p> : null}
       {affiche && aJour && affiche.warnings.length > 0 ? <p className="text-sm text-slate-600 dark:text-slate-300">{affiche.warnings.join(" ")}</p> : null}
       {affiche && affiche.points.length > 0 ? (
-        <div aria-busy={!aJour} inert={!aJour} className={cn("space-y-4 motion-safe:transition-opacity", !aJour && "opacity-40")}>
+        // Un arbitrage d'un autre statut ne s'applique pas (inert) ; celui du statut, en cours de recalcul, reste utilisable.
+        <ResultatDuCalcul lent={!aJour || lent} inert={!aJour} className="space-y-4">
           {/* Au meilleur net, un bouton ne change que la colonne de son statut (ses 4 trimestres) ; sinon, la rémunération des deux. */}
           <Resume resultat={affiche} remunerationActuelle={remunerationAppliquee} cible={options.repartition.mode === "meilleurNet" ? `à la colonne ${affiche.statut}` : "au comparateur"} onAppliquer={onAppliquer} />
           <Courbe resultat={affiche} remunerationActuelle={remunerationAppliquee} />
           <TableDesValeurs resultat={affiche} onExporter={() => exporterCourbeCsv(vueDeLAnnee(session, annee), affiche, activityName)} />
-        </div>
+        </ResultatDuCalcul>
       ) : null}
     </section>
   )

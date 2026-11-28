@@ -18,7 +18,7 @@ function resultatsDeLAnnee(simulation: SimulationPluriannuelle | null, erreurDeL
  */
 export function useSimulationDesAnnees(session: SessionState, annee: number) {
   const simuler = useCallback(() => window.api.simulerLesAnnees(session), [session])
-  const { resultat: simulation, erreur: simulationError } = useCalculDiffere(simuler, { echec: "La simulation a échoué.", effacerEnCasDEchec: true })
+  const { resultat: simulation, erreur: simulationError, lent } = useCalculDiffere(simuler, { echec: "La simulation a échoué.", effacerEnCasDEchec: true })
   const { report, erreur: erreurDeLAnnee } = resultatsDeLAnnee(simulation, simulationError, annee)
-  return { simulation, simulationError, report, erreurDeLAnnee }
+  return { simulation, simulationError, report, erreurDeLAnnee, lent }
 }

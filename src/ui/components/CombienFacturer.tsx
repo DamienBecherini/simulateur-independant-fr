@@ -4,6 +4,7 @@
 // Sur téléphone, une carte par statut au lieu du tableau ; dans l'affichage « Résumé », une section à déplier.
 
 import { useCallback, useId, useState } from "react"
+import { LoaderCircle } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { ecartAvecLeChiffreDAffairesSaisi, lireLeNetVise, netDejaAtteint, parMois, phraseDuCalculALEnvers, raisonHorsDePortee } from "@/lib/combien-facturer"
 import { ecartSigne, euros } from "@/backend/logic/format"
@@ -12,6 +13,7 @@ import { ligneAlternee } from "../lignes-alternees"
 import type { ChiffreDAffairesDUnStatut, ChiffreDAffairesPourUnNet, ComparaisonOptions, Entity, SessionState } from "@/types"
 import { useAffichageResume } from "../hooks/useAffichage"
 import { useCalculDiffere } from "../hooks/useCalculDiffere"
+import { PASTILLE, ResultatDuCalcul } from "./CalculEnCours"
 import { ChampNumerique } from "./ChampNumerique"
 import { Depliable } from "./Depliable"
 import { ZoneDefilante } from "./ZoneDefilante"
@@ -150,8 +152,10 @@ function ResultatsDuCalcul({ resultat, activityName }: { resultat: ChiffreDAffai
 /** Ce que la zone d'état annonce : la réponse, « Calcul en cours… », ou rien sans net visé ou après un échec (dit à part). */
 function etatDuCalcul(netVise: number | null, resultat: ChiffreDAffairesPourUnNet | null, erreur: string | null): string {
   if (netVise === null || erreur) return ""
-  return resultat ? phraseDuCalculALEnvers(resultat) : "Calcul en cours…"
+  return resultat ? phraseDuCalculALEnvers(resultat) : EN_COURS
 }
+
+const EN_COURS = "Calcul en cours…"
 
 interface CombienFacturerProps {
   session: SessionState
@@ -199,9 +203,12 @@ function CalculALEnvers(props: CombienFacturerProps) {
 function ContenuDuCalcul({ session, annee, options, activityName }: CombienFacturerProps) {
   const [saisie, setSaisie] = useState("")
   const netVise = lireLeNetVise(saisie)
-  const { resultat, erreur } = useCalculALEnvers(session, options, netVise, annee)
-  // Un résultat d'un autre net visé (calcul en cours après une frappe) n'est pas montré.
+  const { resultat, erreur, lent } = useCalculALEnvers(session, options, netVise, annee)
+  // Un résultat d'un autre net visé (calcul en cours après une frappe) reste à sa place, grisé, pour que la page ne
+  // saute pas ; la phrase de réponse, elle, n'est que celle du net visé saisi.
   const aJour = resultat !== null && netVise !== null && resultat.netVise === netVise ? resultat : null
+  const affiche = netVise !== null ? resultat : null
+  const enCours = etatDuCalcul(netVise, aJour, erreur) === EN_COURS
   const idChamp = useId()
   const idAide = useId()
   return (
@@ -216,10 +223,16 @@ function ContenuDuCalcul({ session, annee, options, activityName }: CombienFactu
       </p>
       {erreur && netVise !== null ? <p className="text-sm text-red-800 dark:text-red-200">{erreur}</p> : null}
       {/* Zone annoncée sans rôle « status » : celui-ci reste au verdict du comparateur, plus haut. */}
-      <p aria-live="polite" aria-atomic="true" className="text-sm font-medium text-slate-800 dark:text-slate-100">
+      {/* « Calcul en cours… » prend l'allure de la pastille des autres zones (CalculEnCours.tsx). */}
+      <p aria-live="polite" aria-atomic="true" className={cn("text-sm font-medium text-slate-800 dark:text-slate-100", enCours && PASTILLE)}>
+        {enCours ? <LoaderCircle aria-hidden="true" className="size-3.5 shrink-0 motion-safe:animate-spin" /> : null}
         {etatDuCalcul(netVise, aJour, erreur)}
       </p>
-      {aJour ? <ResultatsDuCalcul resultat={aJour} activityName={activityName} /> : null}
+      {affiche ? (
+        <ResultatDuCalcul lent={lent || affiche !== aJour} className="space-y-3">
+          <ResultatsDuCalcul resultat={affiche} activityName={activityName} />
+        </ResultatDuCalcul>
+      ) : null}
     </>
   )
 }
