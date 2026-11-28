@@ -5,7 +5,7 @@
 import type { ComparaisonOptions, ComparaisonResult, FoyerFiscalResult, OptimisationRemuneration, PointRemuneration, ScenarioStatut, SimulationAnnuelle, SimulationPluriannuelle, SimulationReport } from "@/types"
 import { documentCsv, montant, type CelluleCsv } from "./csv"
 import { dispositifsDesAnnees, exonerationsDeZone, fluxParActeur, fraisProfessionnelsDesPersonnes, issueDuVersementLiberatoire, libelleDeduction, libelleRetenue, libelleVoiture, MOIS, lignesDesCotisations, natureActeur, nomDeLActeur, nomDuFoyer, origineDuRfr, reservesDeLAnnee, reservesDesAnnees, rfrDesAnnees } from "./export-commun"
-import { conditionsDuPortageEnPhrase, libellesRepartition, posteFraisLabels, quatreTrimestresExiges, statutsFrais } from "./comparateur-options"
+import { conditionsDuPortageEnPhrase, libellesEpargneRetraite, libellesRepartition, posteFraisLabels, quatreTrimestresExiges, statutsFrais } from "./comparateur-options"
 import { numeroterNotes } from "./notes"
 import { netDeLaSituationSaisie, raisonDeNonRetenue } from "./resume"
 import { statutEtProfession } from "./professions"
@@ -255,6 +255,7 @@ export function reglagesDuComparateur(options: ComparaisonOptions, nomActivite: 
     ["Bénéfice de la société (SASU, EURL)", libellesRepartition[options.repartition.mode]],
     ...lignesDeRemuneration(options, scenarios),
     ...(options.repartition.mode === "personnalisee" ? [["Part du bénéfice distribuable versée en dividendes (%)", Math.round(options.repartition.partDistribuee * 100)] as [string, CelluleCsv]] : []),
+    ["Épargne retraite (PER)", libellesEpargneRetraite[options.epargneRetraite ?? "simulation"]],
     ["Part des prestations en BNC en micro (%)", options.partBncPrestations * 100],
     ...totalFrais,
     ["Portage salarial : conditions de la société de portage", enTexteBrut(conditionsDuPortageEnPhrase(options.portage))]

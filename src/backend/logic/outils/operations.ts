@@ -11,7 +11,7 @@ import { professionDe, professionsConnues } from "../professions.js"
 import { ANNEE_COURANTE, reglesDesAnneesConnues } from "../regles.js"
 import { STATUTS_A_PROFESSION } from "../statuts.js"
 import { anneeDeLaSession, enumerer, ErreurOutil, genreDe, GENRES_CREABLES, RELATIONS_REQUISES, trouverActeur, TYPES_DE_FLUX, verifierNouvelleRelation, verifierTypePermis, type GenreCreable, type GenreDActeur } from "./commun.js"
-import { AnneeSchema, IdentifiantSchema, LibelleSchema, ListeDeMoisSchema, MontantSchema, NomSchema } from "./limites.js"
+import { AnneeSchema, EpargneRetraiteDuComparateurSchema, IdentifiantSchema, LibelleSchema, ListeDeMoisSchema, MontantSchema, NomSchema } from "./limites.js"
 
 // ===================================================================================
 // == SCHÉMAS
@@ -87,6 +87,7 @@ export const ReglagesComparateurProposesSchema = z.strictObject({
   avecRetraite: z.boolean().optional().describe("Mode meilleurNet : exiger 4 trimestres de retraite."),
   remunerationNette: MontantSchema.optional().describe("Rémunération nette annuelle saisie pour l'année indiquée, en euros."),
   partBncPrestations: z.number().min(0).max(1).optional().describe("Part BNC des prestations si l'activité devient une micro-entreprise, de 0 à 1."),
+  epargneRetraite: EpargneRetraiteDuComparateurSchema.optional(),
   fraisFonctionnement: FraisProposesSchema.optional().describe("Frais de fonctionnement annuels par statut et par poste, en euros, tous requis."),
   statutEtudie: z.enum(STATUTS_SOCIETE).optional().describe("Statut étudié dans « Rémunération ou dividendes ? ».")
 })

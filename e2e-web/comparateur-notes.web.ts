@@ -66,7 +66,10 @@ test("un clic sur une pastille du tableau ouvre sa note dans une bulle ; un clic
   expect(Math.abs(place.ecart - 6)).toBeLessThanOrEqual(1)
   // La page n'a pas bougé : on lit la note sans quitter le tableau.
   await expect(pastille).toBeInViewport()
-  await auditer(page, "comparateur, bulle d'une note ouverte")
+  // Sans la règle de taille des cibles : la page a défilé jusqu'au tableau, et un contrôle à moitié caché sous la barre
+  // de résumé, collée en haut de l'écran, serait compté comme une cible trop petite (les choix d'épargne retraite de
+  // l'étape 1, dans Firefox). Les audits page en haut la vérifient.
+  await auditer(page, "comparateur, bulle d'une note ouverte", undefined, { sansLesRegles: ["target-size"] })
 
   // Clic ailleurs dans la page.
   await tableau(page).getByRole("rowheader", { name: /^Net dans la poche/ }).click()

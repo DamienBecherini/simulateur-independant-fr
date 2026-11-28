@@ -309,6 +309,7 @@ describe("csvComparaison", () => {
       "Activité comparée;Ma SASU",
       "Bénéfice de la société (SASU, EURL);Rémunération saisie, le reste en dividendes",
       "Rémunération nette annuelle (SASU, EURL);20000,00",
+      "Épargne retraite (PER);versements du dirigeant comme dans la simulation",
       "Part des prestations en BNC en micro (%);50",
       "Frais de fonctionnement supposés (pour l'écart entre statuts), SASU;2900,00",
       "Frais de fonctionnement supposés (pour l'écart entre statuts), EURL;2900,00",
@@ -452,7 +453,7 @@ describe("reglagesDuComparateur", () => {
   })
 
   it("omet les frais quand le comparateur n'en ajoute pas", () => {
-    expect(reglagesDuComparateur({ ...optionsExemple(), fraisFonctionnement: undefined }, "X")).toHaveLength(5)
+    expect(reglagesDuComparateur({ ...optionsExemple(), fraisFonctionnement: undefined }, "X")).toHaveLength(6)
   })
 })
 

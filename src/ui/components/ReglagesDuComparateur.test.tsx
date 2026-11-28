@@ -52,6 +52,22 @@ describe("modes de partage du bénéfice", () => {
   })
 })
 
+describe("épargne retraite des colonnes (ADR 021, livraison 3)", () => {
+  it("part des versements de la simulation, dit ceux du dirigeant, et enregistre le choix pour l'activité", async () => {
+    const enregistre = vi.fn()
+    render(<ComparateurDeTest annee={2026} session={session()} onComparateur={enregistre} />)
+    const simulation = await screen.findByRole("radio", { name: /^Comme dans la simulation/ })
+    expect(simulation).toBeChecked()
+    expect(simulation.closest("label")).toHaveTextContent("Comme dans la simulation (aucun versement saisi)")
+    expect(screen.getByRole("group", { name: /^Épargne retraite \(PER\)/ })).toHaveAccessibleDescription(/ceux des autres membres du foyer restent comme saisis/)
+
+    await userEvent.click(screen.getByRole("radio", { name: "Maximum déductible, statut par statut" }))
+    const reglages = Object.values(enregistre.mock.lastCall?.[0]?.reglagesParActivite ?? {})
+    expect(reglages).toEqual([expect.objectContaining({ epargneRetraite: "maximum" })])
+    expect(screen.getByRole("group", { name: /^Épargne retraite \(PER\)/ })).toHaveAccessibleDescription(/Chaque colonne verse ce que son statut permet de déduire/)
+  })
+})
+
 describe("curseur de la rémunération saisie", () => {
   it("va de 0 au plus haut des plafonds sans déficit, et dit sous le curseur celui de chaque société", async () => {
     avecPlafonds()

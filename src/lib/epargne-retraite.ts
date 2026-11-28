@@ -3,9 +3,10 @@
 // « Épargne retraite (PER) », la mention sous le net et la précision du revenu fiscal de référence. Les montants
 // viennent du moteur ; ce module ne fait que les nommer.
 
-import type { DeductionDuRevenuProfessionnel, EpargneRetraiteDeLaPersonne, FoyerFiscalResult, Person, PlafondReporte, SimulationReport } from "@/types"
+import type { DeductionDuRevenuProfessionnel, DonneesDeLAnnee, EpargneRetraiteDeLaColonne, EpargneRetraiteDeLaPersonne, FoyerFiscalResult, Person, PlafondReporte, SimulationReport } from "@/types"
 import { anneeDuPlafondASaisir, baseDuPlafondCalculeEnClair, consigneDeLaMiseEnCommun, deductionDeTouteLaRemuneration, DU_REVENU_PROFESSIONNEL, duRevenuProfessionnelEnClair, effetSurLePlafondCalculeEnClair, limiteDuRevenuProfessionnelEnClair, origineDuPlafondEnClair, plafondMinimalDeLAnnee } from "@/backend/logic/epargne-retraite"
 import { deNom, euros, pourcent } from "@/backend/logic/format"
+import { personnesDeLActivite } from "@/backend/logic/conversion-de-statut"
 import { premiereAnneeSimulable } from "@/backend/logic/regles"
 import { reglesDeLAnneeAffichee } from "./regles-affichees"
 
@@ -247,4 +248,25 @@ function precisionDeLEpargneRetraite(foyer: Pick<FoyerFiscalResult, "deductionEp
   const duRevenuGlobal = foyer.deductionEpargneRetraite ? (deductions.length > 0 ? "versement PER déduit du revenu global, puis rajouté" : "versement PER déduit, puis rajouté") : null
   const duRevenuProfessionnel = deductions.length > 0 ? `versement PER déduit ${duRevenuProfessionnelEnClair(deductions)}, non rajouté` : null
   return [duRevenuGlobal, duRevenuProfessionnel].filter(Boolean).join(" ; ") || null
+}
+
+// --- Comparateur (livraison 3) ---
+
+/** Ce que le dirigeant de l'activité verse dans l'année sur un plan d'épargne retraite, d'après la grille ; 0 sans dirigeant. */
+export function versementsDuDirigeant(donnees: DonneesDeLAnnee, activiteId: string): number {
+  const dirigeant = personnesDeLActivite(donnees, activiteId).principale
+  if (!dirigeant) return 0
+  return donnees.monthlyData.reduce((total, mois) => total + mois.flows.filter(flux => flux.entityId === dirigeant && flux.type === "versement_per").reduce((somme, flux) => somme + flux.amount, 0), 0)
+}
+
+/**
+ * Où se déduit l'épargne retraite du dirigeant dans une colonne, et ce qu'elle fait économiser : « 4 710 € du revenu,
+ * 7 791 € du bénéfice ; impôt économisé : 3 750 € ».
+ */
+export function precisionDeLEpargneDeLaColonne(epargne: EpargneRetraiteDeLaColonne): string {
+  const duRevenu = epargne.surSesPlafonds + epargne.surLePlafondDuConjoint
+  const conjoint = epargne.surLePlafondDuConjoint > 0 ? ` (dont ${euros(epargne.surLePlafondDuConjoint)} sur le plafond du conjoint)` : ""
+  const professionnel = epargne.duRevenuProfessionnel ? `${euros(epargne.duRevenuProfessionnel.montant)} ${DU_REVENU_PROFESSIONNEL[epargne.duRevenuProfessionnel.cadre]}` : null
+  const deductions = professionnel ? `${euros(duRevenu)} du revenu${conjoint}, ${professionnel}` : `déduite du revenu${conjoint}`
+  return `${duRevenu > 0 || professionnel ? deductions : "rien de déduit"} ; impôt économisé : ${euros(epargne.impotEconomise)}`
 }

@@ -54,11 +54,17 @@ export interface LigneDuComparateur {
 const PARTOUT = ["ecran", "csv", "markdown"] as const
 const EXPORTS = ["csv", "markdown"] as const
 
+/** Une colonne au moins a-t-elle un versement d'épargne retraite du dirigeant ? */
+const avecUneEpargneRetraite = (result: ComparaisonResult) => result.scenarios.some(s => s.epargneRetraite !== undefined)
+
 const LIGNES = [
   // À l'écran, la perte et le bénéfice gardés sont écrits sous le net de la colonne ; les exports en font deux lignes.
   { id: "net", libelle: "Net dans la poche", champs: ["netApresImpots"], nature: "euros", valeur: s => s.netApresImpots, sorties: PARTOUT, fort: true },
   { id: "perte", libelle: "Perte restée dans l'activité", champs: ["perteConservee"], nature: "euros", valeur: s => s.perteConservee ?? 0, sorties: EXPORTS, si: r => r.scenarios.some(s => (s.perteConservee ?? 0) > 0) },
   { id: "beneficeGarde", libelle: "Bénéfice gardé dans l'activité, non compté dans le net", champs: ["beneficeGarde"], nature: "euros", valeur: s => s.beneficeGarde ?? 0, sorties: EXPORTS, si: r => r.scenarios.some(s => (s.beneficeGarde ?? 0) > 0) },
+  // L'épargne retraite du dirigeant (ADR 021, livraison 3) : elle reste dans le net ; l'écran dit dessous où elle se déduit.
+  { id: "epargne", libelle: "Épargne retraite versée", champs: [], nature: "euros", valeur: s => s.epargneRetraite?.verse ?? 0, sorties: PARTOUT, si: avecUneEpargneRetraite },
+  { id: "impotEconomise", libelle: "Impôt économisé grâce à l'épargne retraite", champs: [], nature: "euros", valeur: s => s.epargneRetraite?.impotEconomise ?? 0, sorties: EXPORTS, si: avecUneEpargneRetraite },
   { id: "taux", libelle: "Taux global de prélèvement", champs: [], nature: "taux", valeur: s => tauxGlobalDePrelevement(s.totalPrelevements, s.revenusAvantPrelevements), sorties: PARTOUT },
   { id: "revenus", libelle: "Revenus avant prélèvements", champs: ["revenusAvantPrelevements"], nature: "euros", valeur: s => s.revenusAvantPrelevements, sorties: EXPORTS },
   { id: "frais", libelle: "Frais de gestion par rapport au statut actuel", champs: [], nature: "frais", valeur: s => s.ecartDeFrais.total, sorties: PARTOUT },

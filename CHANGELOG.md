@@ -6,6 +6,21 @@ La section « Non publié » recueille les changements en attente de la prochain
 
 ## [Non publié]
 
+### Ajouté
+
+- **Épargne retraite (PER) dans le comparateur.** C'est la troisième livraison de l'[ADR 021](./documentation/adr/021-epargne-retraite.md). Un réglage de l'étape « Activité comparée » choisit les versements du dirigeant dans chaque colonne :
+  - **comme dans la simulation** (par défaut) ;
+  - **aucun versement** ;
+  - **maximum déductible, statut par statut** : le plafond du revenu global, plus ce qui reste au conjoint marié ou pacsé, plus, en EI et en EURL, la limite calculée sur le bénéfice ou la rémunération ; rien au versement libératoire sans autre revenu.
+
+  Les versements des autres membres du foyer ne changent pas.
+
+  Chaque colonne écrit sous son net « dont … d'épargne retraite ». Une ligne « Épargne retraite versée » dit où elle se déduit et l'impôt qu'elle fait économiser. Le classement reste fait sur le net, épargne comprise.
+
+  « Rémunération ou dividendes ? » et « Combien facturer pour un net visé ? » appliquent le même réglage. « Sur toutes les années » garde les versements de la simulation.
+
+  Le réglage s'enregistre avec ceux de l'activité. Il apparaît dans les exports CSV et Markdown, avec l'épargne et l'impôt économisé de chaque colonne, et dans les outils des IA (`comparer_statuts`, `proposer_reglages_comparateur`).
+
 ### Modifié
 
 - **Exports CSV et Markdown : le bilan et le tableau du comparateur disent les mêmes choses que l'écran, sous les mêmes noms.**

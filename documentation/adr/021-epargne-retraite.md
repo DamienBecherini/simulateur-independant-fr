@@ -1,7 +1,7 @@
 # ADR-021: Épargne retraite (PER)
 
 - **Date :** 2026-11-26
-- **Statut :** Accepté (2026-11-26). Réalisation en trois livraisons : la première (revenu global) est faite le 2026-11-26, la deuxième (bénéfice ou rémunération) le 2026-11-27, voir « Réalisation de la livraison 1 » et « … de la livraison 2 » ; la troisième (comparateur) reste à faire.
+- **Statut :** Accepté (2026-11-26). Réalisé en trois livraisons : le revenu global le 2026-11-26, le bénéfice ou la rémunération le 2026-11-27, le comparateur le 2026-11-28 (voir « Réalisation de la livraison 1 », « … 2 » et « … 3 »).
 
 ## Contexte
 
@@ -171,6 +171,32 @@ Ce que le code a précisé, au-delà de la décision :
 - **Passe de cohérence** (2026-11-28, trois relecteurs indépendants : moteur, textes, tests). Aucun montant faux ; 1 500 sessions tirées au hasard sans déduction du bénéfice donnent le même résultat qu'avant la livraison. Corrigés : l'activité retenue (hypothèse 4), les avertissements d'une déduction sans effet, l'aide du champ du plafond (vide, une année dont la précédente est simulée a son plafond calculé, pas le minimum), « toute la rémunération imposable » qu'un arrondi masquait, la précision de « Non déduit » dans un couple dont un seul a une entreprise, la limite qui ne disait pas le plafond de la sécurité sociale réduit à la durée d'activité, l'introduction du rapport, le résumé d'une proposition d'un client d'IA (il dit l'année du plafond, et celle qu'il remplace). Gardée : la consigne de la case 6QR ne chiffre pas l'impôt en plus quand le bénéfice pourrait prendre le relais. Le chiffrer comme si ces versements étaient perdus surestimerait beaucoup : 753 € au lieu de 33 € dans le cas de référence du couple, où le bénéfice prendrait 4 501 € des 4 710 € (48 209 € imposables au lieu de 48 000 €, 2 512,81 € d'impôt au lieu de 2 479,42 €) ; le vrai calcul, avec le bénéfice qui prend le relais dans sa limite, attend la livraison 3.
 - **Ce que les résultats montrent.** La carte de l'activité porte une ligne « Versement PER déduit du bénéfice » (ou « de la rémunération »), sans signe moins, comme le bénéfice exonéré en zone : elle ne change pas ce que l'activité verse. Le bloc du foyer distingue « Déduit du revenu global » et « Déduit du bénéfice » ; la précision du revenu fiscal de référence dit que seule la première part y est rajoutée. Le champ du foyer des exports s'appelle « PER déduit du revenu global » ; le CSV de l'épargne retraite gagne la part déduite du bénéfice ou de la rémunération, son activité, sa limite et la réduction du plafond calculé ; l'outil `simuler` des clients d'IA rend `versementPerDeduit` pour l'activité.
 - **Année du plafond saisi** (décision du 2026-11-26). Le champ `anneeDuPlafondEpargneRetraite` de la personne s'enregistre avec le plafond : à la saisie dans la fiche, la première année simulée de la session à ce moment-là, ou celle déjà enregistrée quand le montant est corrigé, tant qu'elle est dans la session (sinon la première année, pour qu'un plafond corrigé serve de nouveau). Vider le champ laisse l'année : retapé, même en deux temps, le montant vaut pour elle, comme le libellé l'a dit pendant la saisie ; le moteur ignore une année sans plafond. Une proposition d'un client d'IA enregistre toujours la première année, comme la description du réglage le dit (une précision de plus coûtait 54 caractères au catalogue). Le plafond saisi l'emporte sur le plafond calculé et les restes des années d'avant, puisqu'il les contient. Une année ajoutée avant la sienne retient le minimum légal, et le simulateur dit pourquoi ; une année enregistrée absente de la session ne sert à aucune, et l'aide du champ le dit. Un fichier sans année se lit comme avant. Pas de nouveau numéro de format (ADR 005, champ facultatif). Le revenu fiscal de référence saisi d'une micro-entreprise glisse de la même façon ; il n'est pas touché ici.
+
+## Réalisation de la livraison 3 (2026-11-28)
+
+Ce que le code a précisé, au-delà de la décision et des précisions du même jour (« Le comparateur et l'optimiseur ») :
+
+- **Où le réglage s'applique.** Il s'applique dans chaque colonne du comparateur, à chaque point de « Rémunération ou dividendes ? » et dans « Combien facturer pour un net visé ? » : tous passent par la simulation d'une colonne (`simulerAvec`, `simulation-d-un-statut.ts`). Le module `epargne-retraite-du-comparateur.ts` remplace les versements de l'année du dirigeant, et calcule le maximum.
+  - **Ce qu'il ne touche pas :** « Sur toutes les années », qui garde les versements de la simulation. Ses stratégies répartissent les dividendes entre les années, et un versement maximal par année y ajouterait une dimension que la décision n'a pas tranchée.
+- **Situation saisie.** Avec un autre réglage que « comme dans la simulation », la colonne du statut actuel n'est plus la situation saisie. Son titre le dit (« EI au réel, épargne retraite au maximum »), comme pour un autre partage du bénéfice. La situation saisie, versements compris, reste la référence des écarts.
+- **Ce que les colonnes montrent.**
+  - Sous le net : « dont … d'épargne retraite ».
+  - Une ligne « Épargne retraite versée », quand une colonne en a : à l'écran, elle dit où l'épargne se déduit et l'impôt économisé par le foyer. Les exports ajoutent la ligne de l'impôt économisé, et le réglage parmi les réglages utilisés.
+  - Les outils des IA : `comparer_statuts` (paramètre et réglage rendus, épargne de chaque colonne) et `proposer_reglages_comparateur`. Le catalogue passe de 29 696 à 30 134 caractères, sous son plafond de 31 000.
+- **Enregistrement.** Le réglage est enregistré pour chaque activité, et vaut pour toutes les années (`ReglagesComparateur.epargneRetraite`). Pas de nouveau numéro de format (ADR 005) : une version précédente ignore ce champ.
+- **Temps de calcul, mesurés sur le même poste.** Au maximum, chaque simulation de colonne en demande deux, et chacune calcule deux fois les activités quand une part se déduit du bénéfice ou de la rémunération.
+
+  | Session | Comparateur, sans le maximum | Comparateur, au maximum | Calcul à l'envers, sans le maximum | Calcul à l'envers, au maximum |
+  |---|---|---|---|---|
+  | Situations types | 7-16 ms | 13-16 ms | 67-102 ms | 119-171 ms |
+  | Session maximale (dix acteurs, trois années) | 3-5 ms | 7 ms | 1,0 s | 4,6 s |
+
+  Le cas lourd est à alléger si un utilisateur s'en plaint. Le maximum d'une étape de la dichotomie est une piste, puisqu'il change peu d'une étape à l'autre.
+- **Tests.**
+  - Cas de référence dérivés à la main : `epargne-retraite-du-comparateur.reference.test.ts`. Entrepreneur individuel à 60 000 € de bénéfice : 12 501 € au maximum, 7 354 € d'impôt. Couple marié : 16 211 €. La micro-entreprise au versement libératoire ne verse rien.
+  - Outils des IA : `outils-ia-epargne-retraite.test.ts`, kinésithérapeute de la situation type, 9 516 € au maximum.
+  - L'écran : `ReglagesDuComparateur.test.tsx`.
+  - La session maximale règle ses activités sur les trois valeurs ; la caractérisation n'y gagne que l'épargne des colonnes et leurs titres.
 
 ## Conséquences
 

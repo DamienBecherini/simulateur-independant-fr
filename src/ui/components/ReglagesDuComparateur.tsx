@@ -12,7 +12,7 @@ import { avecLaRetraiteEn, avecLeMode, avecRemunerationSaisie, defaultFraisFonct
 import { trimestresExiges } from "@/backend/logic/options-du-comparateur"
 import { ecartSigne, euros, pourcentDeNombre } from "@/backend/logic/format"
 import { cn } from "@/lib/utils"
-import { STATUTS_SOCIETE, type ComparaisonOptions, type ComparaisonResult, type Company, type FraisFonctionnement, type MicroEntreprise, type ModeRepartition, type PosteFrais, type ScenarioStatut, type StatutFrais, type StatutSociete } from "@/types"
+import { STATUTS_SOCIETE, type ComparaisonOptions, type ComparaisonResult, type Company, type EpargneRetraiteDuComparateur, type FraisFonctionnement, type MicroEntreprise, type ModeRepartition, type PosteFrais, type ScenarioStatut, type StatutFrais, type StatutSociete } from "@/types"
 import { CurseurDeRemuneration } from "./Curseur"
 import { Depliable } from "./Depliable"
 import { useSectionOuverte } from "../hooks/useSectionOuverte"
@@ -312,14 +312,54 @@ export interface ReglagesCommunsProps {
   result: ComparaisonResult | null
   /** La part BNC sert-elle pour l'activité comparée ? */
   bncUtile: boolean
+  /** Ce que le dirigeant de l'activité verse dans l'année sur un plan d'épargne retraite, d'après la grille. */
+  versementsDuDirigeant: number
+  annee: number
   onChange: (changes: Partial<ComparaisonOptions>) => void
+}
+
+const CHOIX_EPARGNE_RETRAITE: { valeur: EpargneRetraiteDuComparateur; libelle: string }[] = [
+  { valeur: "simulation", libelle: "Comme dans la simulation" },
+  { valeur: "aucun", libelle: "Aucun versement" },
+  { valeur: "maximum", libelle: "Maximum déductible, statut par statut" }
+]
+
+/**
+ * Les versements d'épargne retraite du dirigeant dans chaque colonne (ADR 021, livraison 3) : ceux de la simulation,
+ * aucun, ou le maximum que le statut de la colonne permet de déduire. Ceux des autres membres du foyer ne changent pas.
+ */
+function EpargneRetraiteDesColonnes({ reglage, versements, annee, onChange }: { reglage: EpargneRetraiteDuComparateur; versements: number; annee: number; onChange: (reglage: EpargneRetraiteDuComparateur) => void }) {
+  return (
+    <fieldset className="min-w-0 space-y-1.5 text-sm" aria-describedby="comparateur-epargne-retraite-aide">
+      <legend className="mb-1 font-medium">
+        Épargne retraite (PER) <ColonnesTouchees>toutes les colonnes</ColonnesTouchees>
+      </legend>
+      <div className="flex flex-wrap gap-x-6 gap-y-1">
+        {CHOIX_EPARGNE_RETRAITE.map(({ valeur, libelle }) => (
+          <label key={valeur} className="flex min-h-8 cursor-pointer items-center gap-2 pointer-coarse:min-h-11">
+            <input type="radio" name="comparateur-epargne-retraite" value={valeur} checked={valeur === reglage} onChange={() => onChange(valeur)} className="size-4 shrink-0 accent-slate-700" />
+            <span>
+              {libelle}
+              {valeur === "simulation" ? <span className="text-slate-600 dark:text-slate-400"> ({versements > 0 ? `${euros(versements)} versés en ${annee}` : "aucun versement saisi"})</span> : null}
+            </span>
+          </label>
+        ))}
+      </div>
+      <p id="comparateur-epargne-retraite-aide" className="max-w-prose text-slate-600 dark:text-slate-400">
+        {reglage === "maximum"
+          ? "Chaque colonne verse ce que son statut permet de déduire : le plafond du revenu global, plus, pour l'EI et l'EURL, la limite calculée sur le bénéfice ou la rémunération. "
+          : "Ce réglage change les versements du dirigeant de l'activité ; ceux des autres membres du foyer restent comme saisis. "}
+        L'épargne versée reste dans le net, bloquée jusqu'à la retraite ; sa sortie, imposée, n'est pas simulée.
+      </p>
+    </fieldset>
+  )
 }
 
 /**
  * Étape 1, sous la liste des activités : ce qu'elle fait, puis, repliées, les hypothèses du calcul (frais de
  * fonctionnement et part BNC, conditions de la société de portage), chacune avec la puce des colonnes qu'elle change.
  */
-export function ReglagesCommuns({ options, result, bncUtile, onChange }: ReglagesCommunsProps) {
+export function ReglagesCommuns({ options, result, bncUtile, versementsDuDirigeant, annee, onChange }: ReglagesCommunsProps) {
   // Pas un bloc insécable à l'impression : plus haut qu'une demi-page (tableau des frais, conditions du portage), il
   // partait d'un bloc à la page suivante et laissait le titre de l'étape seul sur une page presque vide.
   return (
@@ -327,6 +367,7 @@ export function ReglagesCommuns({ options, result, bncUtile, onChange }: Reglage
       <p id="comparateur-activite-aide" className="max-w-prose text-sm text-slate-600 dark:text-slate-400">
         Simulée dans chaque statut du tableau ; le reste de votre simulation ne change pas.
       </p>
+      <EpargneRetraiteDesColonnes reglage={options.epargneRetraite ?? "simulation"} versements={versementsDuDirigeant} annee={annee} onChange={epargneRetraite => onChange({ epargneRetraite })} />
       <FraisEtPartBnc options={options} bncUtile={bncUtile} cfe={cfeDeLaComparaison(result)} onChange={onChange} />
       <ConditionsDuPortage conditions={options.portage} onChange={portage => onChange({ portage })} />
     </div>

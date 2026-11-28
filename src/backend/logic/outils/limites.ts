@@ -4,6 +4,7 @@
 // caractères de contrôle, et des propositions de taille raisonnable. Tout passe ensuite par la validation de l'utilisateur.
 
 import { z } from "zod"
+import { EPARGNE_RETRAITE_DU_COMPARATEUR } from "../../../types.js"
 import { ANNEE_COURANTE } from "../regles.js"
 
 export const LIMITES = {
@@ -70,7 +71,10 @@ export const MontantSchema = z
   .min(0, "Montant négatif : le sens du flux vient de son type (une dépense est un type de flux), le montant est toujours positif.")
   .max(LIMITES.montantMaximal, `Montant supérieur à ${LIMITES.montantMaximal.toLocaleString("fr-FR")} € : vérifiez l'unité (euros, pas centimes) et le séparateur décimal.`)
 
-export const AnneeSchema = z.number().int().min(LIMITES.anneeMinimale).max(LIMITES.anneeMaximale).describe(`Année civile, par exemple ${ANNEE_COURANTE}.`)
+/** Réglage d'épargne retraite du comparateur, dans comparer_statuts et proposer_reglages_comparateur (ADR 021). */
+export const EpargneRetraiteDuComparateurSchema = z.enum(EPARGNE_RETRAITE_DU_COMPARATEUR).describe("Versements PER du dirigeant dans chaque colonne : simulation (saisis), aucun, ou maximum (ce que le statut permet de déduire).")
+
+export const AnneeSchema =z.number().int().min(LIMITES.anneeMinimale).max(LIMITES.anneeMaximale).describe(`Année civile, par exemple ${ANNEE_COURANTE}.`)
 
 /** Mois du calendrier, de 1 (janvier) à 12 (décembre) ; la grille de la session les range de 0 à 11. */
 const MoisSchema = z.number().int().min(1, "Mois : de 1 (janvier) à 12 (décembre).").max(12, "Mois : de 1 (janvier) à 12 (décembre).")

@@ -1,7 +1,7 @@
 // src/lib/comparateur-options.ts
 
 import { estEntrepriseOuMicro, STATUTS_FRAIS, STATUTS_SOCIETE } from "@/types"
-import type { ComparaisonOptions, Comparateur, Company, ConditionsPortage, ConditionsPortageRetenues, EffectifPortage, FraisFonctionnement, MicroEntreprise, ModeRepartition, OptimisationRemuneration, PosteFrais, DonneesDeLAnnee, ReglagesComparateur, RepartitionBenefice, SimulationAnnuelle, StatutCompare, StatutFrais, StatutSociete } from "@/types"
+import type { ComparaisonOptions, Comparateur, Company, EpargneRetraiteDuComparateur, ConditionsPortage, ConditionsPortageRetenues, EffectifPortage, FraisFonctionnement, MicroEntreprise, ModeRepartition, OptimisationRemuneration, PosteFrais, DonneesDeLAnnee, ReglagesComparateur, RepartitionBenefice, SimulationAnnuelle, StatutCompare, StatutFrais, StatutSociete } from "@/types"
 import { euros, pourcent } from "@/backend/logic/format"
 import { avecLaRetraiteParDefaut, conditionsPortageRetenues, exigeLesQuatreTrimestres, LIBELLES_DES_CONDITIONS_PORTAGE, optionsDuComparateur } from "@/backend/logic/options-du-comparateur"
 
@@ -72,6 +72,13 @@ export function conditionsDuPortageEnPhrase(saisies: ConditionsPortage | undefin
  * Modes de partage du bénéfice en SASU et EURL, dans l'ordre d'affichage, avec leur libellé explicite : celui des
  * exports et du partage du bénéfice, lus sans les boutons du comparateur.
  */
+/** Le réglage d'épargne retraite du comparateur, dans les réglages des exports. */
+export const libellesEpargneRetraite: Record<EpargneRetraiteDuComparateur, string> = {
+  simulation: "versements du dirigeant comme dans la simulation",
+  aucun: "aucun versement du dirigeant",
+  maximum: "maximum déductible par le dirigeant, statut par statut"
+}
+
 export const libellesRepartition: Record<ModeRepartition, string> = {
   meilleurNet: "Au meilleur net",
   dividendes: "Rémunération saisie, le reste en dividendes",
@@ -222,6 +229,7 @@ export function retenirLesReglages(reglages: ReglagesComparateur | undefined, av
   if (avant.partBncPrestations !== apres.partBncPrestations) retenus.partBncPrestations = apres.partBncPrestations
   if (!memesFrais(avant.fraisFonctionnement, apres.fraisFonctionnement)) retenus.fraisFonctionnement = apres.fraisFonctionnement
   if (JSON.stringify(avant.portage) !== JSON.stringify(apres.portage)) retenus.portage = apres.portage
+  if ((avant.epargneRetraite ?? "simulation") !== (apres.epargneRetraite ?? "simulation")) retenus.epargneRetraite = apres.epargneRetraite ?? "simulation"
   return retenus
 }
 

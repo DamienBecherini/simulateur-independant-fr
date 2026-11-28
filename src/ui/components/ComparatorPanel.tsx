@@ -28,6 +28,7 @@ import { useCalculDiffere } from "../hooks/useCalculDiffere"
 import { useSectionOuverte } from "../hooks/useSectionOuverte"
 import { ANCRES, lienVers } from "@/lib/ancres"
 import { libelleDuComparateur, lignesDuComparateurMontrees, type LigneDuComparateur } from "@/lib/lignes-du-comparateur"
+import { precisionDeLEpargneDeLaColonne, versementsDuDirigeant } from "@/lib/epargne-retraite"
 import { avertissementsSansLeVerdict, ecartAvecLaSituationSaisie, estNonRetenue, libelleDuCoutDesTrimestres, netDeLaSituationSaisie, raisonDeNonRetenue, type ResumeDeLaComparaison } from "@/lib/resume"
 import { estSocieteIS, STATUTS_SOCIETE, type ComparaisonCouple, type ComparaisonOptions, type ComparaisonResult, type Comparateur, type Company, type MicroEntreprise, type OptimisationRemuneration, type ReglagesComparateur, type ScenarioStatut, type SessionState, type SimulationAnnuelle, type StatutCompare, type StatutSociete } from "@/types"
 import { COLONNE_FIXE } from "../colonne-fixe"
@@ -108,21 +109,21 @@ const rows = (result: ComparaisonResult, activityName: string): { label: string;
     if (ligne.nature === "frais") return Math.round(montant) === 0 ? "—" : ecartSigne(montant)
     return euros(montant)
   }
-  return lignesDuComparateurMontrees("ecran", result).map(ligne => ({
-    label: libelleDuComparateur(ligne, activityName),
-    value: s => valeur(ligne, s),
-    ...(ligne.id === "net"
-      ? {
-          detail: (s: ScenarioStatut) => (
-            <>
-              <EcartDeFraisDeLaColonne scenario={s} actuel={actuel} />
-              <ResteDansLActivite scenario={s} />
-            </>
-          )
-        }
-      : {}),
-    ...(ligne.fort ? { strong: true } : {})
-  }))
+  const details: Partial<Record<string, (s: ScenarioStatut) => ReactNode>> = {
+    net: s => (
+      <>
+        {s.epargneRetraite ? <span className="block text-xs font-normal text-slate-600 dark:text-slate-400">dont {euros(s.epargneRetraite.verse)} d'épargne retraite</span> : null}
+        <EcartDeFraisDeLaColonne scenario={s} actuel={actuel} />
+        <ResteDansLActivite scenario={s} />
+      </>
+    ),
+    // Où se déduit l'épargne retraite du dirigeant, et ce qu'elle fait économiser au foyer.
+    epargne: s => (s.epargneRetraite ? <span className="block text-xs text-slate-600 dark:text-slate-400">{precisionDeLEpargneDeLaColonne(s.epargneRetraite)}</span> : null)
+  }
+  return lignesDuComparateurMontrees("ecran", result).map(ligne => {
+    const detail = details[ligne.id]
+    return { label: libelleDuComparateur(ligne, activityName), value: s => valeur(ligne, s), ...(detail ? { detail } : {}), ...(ligne.fort ? { strong: true } : {}) }
+  })
 }
 
 /** Étoiles pleines et vides, sur 5. */
@@ -654,7 +655,7 @@ function ApprofondirUneSociete({ statut, onStatut, children }: { statut: StatutS
 function EtapeDeLActivite({ vue, activities, selected, options, result, onSelect, onChange }: EtapesProps) {
   return (
     <EtapeDuComparateur numero={1} titre="Activité comparée" id="comparateur-etape-activite" genre="reglage" aCote={<ChoixDeLActivite activities={activities} selected={selected} onSelect={onSelect} />}>
-      <ReglagesCommuns options={options} result={result} bncUtile={partBncUtile(vue, selected)} onChange={changes => onChange({ ...options, ...changes })} />
+      <ReglagesCommuns options={options} result={result} bncUtile={partBncUtile(vue, selected)} versementsDuDirigeant={versementsDuDirigeant(vue, selected.id)} annee={vue.annee} onChange={changes => onChange({ ...options, ...changes })} />
     </EtapeDuComparateur>
   )
 }

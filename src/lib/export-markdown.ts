@@ -3,7 +3,7 @@
 // acteurs et relations, flux saisis, résultats, comparateur de statuts et avertissements.
 
 import { estSocieteIS, type ComparaisonOptions, type ComparaisonResult, type Company, type DeplacementsProfessionnels, type Entity, type FoyerFiscalResult, type FraisProfessionnelsResult, type MicroEntreprise, type ModeRepartition, type Person, type Relationship, type ScenarioStatut, type SimulationAnnuelle, type SimulationPluriannuelle, type SimulationReport } from "@/types"
-import { conditionsDuPortageEnPhrase, defaultFraisFonctionnement, libellesRepartition, posteFraisLabels, quatreTrimestresExiges, statutsFrais } from "./comparateur-options"
+import { conditionsDuPortageEnPhrase, defaultFraisFonctionnement, libellesEpargneRetraite, libellesRepartition, posteFraisLabels, quatreTrimestresExiges, statutsFrais } from "./comparateur-options"
 import { dateDeCreationLisible, dispositifsDesAnnees, exonerationsDeZone, fluxParActeur, fraisProfessionnelsDesPersonnes, hypothesesDesExonerationsDeZone, issueDuVersementLiberatoire, libelleDeduction, libellePuissance, libelleRetenue, libelleVoiture, MOIS, lignesDesCotisations, natureActeur, nomDeLActeur, nomDuFoyer, origineDuRfr, reservesDeLAnnee, reservesDesAnnees, rfrDesAnnees, type LigneDeFlux } from "./export-commun"
 import { epargneRetraiteDesFoyers, INTRODUCTION_DE_L_EPARGNE_RETRAITE } from "./epargne-retraite"
 import { TITRE_DE_LA_MISE_EN_COMMUN } from "@/backend/logic/epargne-retraite"
@@ -351,6 +351,7 @@ function descriptionRepartition(options: ComparaisonOptions, scenarios: Scenario
 function reglagesUtilises(options: ComparaisonOptions, scenarios: ScenarioStatut[]): string {
   return [
     `- Bénéfice de la société en SASU et EURL : ${descriptionRepartition(options, scenarios)}`,
+    `- Épargne retraite (PER) : ${libellesEpargneRetraite[options.epargneRetraite ?? "simulation"]}`,
     `- En micro-entreprise, part des prestations de services en BNC : ${pourcentage(options.partBncPrestations)} (le reste en BIC)`,
     `- Frais de fonctionnement supposés : ${options.fraisFonctionnement ? totalDesFrais(options) : "aucun"} ; la grille contient déjà les frais réels du statut actuel, chaque autre statut ne reçoit que l'écart avec lui (aucun frais supposé en portage salarial, la société de portage s'en chargeant)`,
     `- Portage salarial, conditions de la société de portage : ${enTexteBrut(conditionsDuPortageEnPhrase(options.portage))}`

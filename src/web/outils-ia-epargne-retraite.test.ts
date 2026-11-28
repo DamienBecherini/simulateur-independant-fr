@@ -125,6 +125,28 @@ describe("simuler et expliquer_resultat avec un versement PER", () => {
     })
   })
 
+  it("comparer_statuts essaie le réglage du comparateur, et proposer_reglages_comparateur l'enregistre (livraison 3)", () => {
+    interface Colonne {
+      statut: string
+      epargneRetraite: { verse: number; surSesPlafonds: number; duRevenuProfessionnel: number; cadre: string | null } | null
+    }
+    type Comparaison = { reglages: { epargneRetraite: string }; scenarios: Colonne[] }
+    const ei = (resultat: Comparaison) => resultat.scenarios.find(s => s.statut === "EI")!
+
+    // Au maximum : le minimum légal de 4 710 €, plus la limite du bénéfice, ici son minimum de 4 806 €.
+    const maximum = appeler<Comparaison>("comparer_statuts", exemple(), { activiteId: "ei-julien", epargneRetraite: "maximum" })
+    expect(maximum.reglages.epargneRetraite).toBe("maximum")
+    expect(ei(maximum).epargneRetraite).toEqual({ verse: 9516, surSesPlafonds: 4710, surLePlafondDuConjoint: 0, duRevenuProfessionnel: 4806, cadre: "benefice", impotEconomise: expect.any(Number) })
+    // Sans versement saisi, comme dans la simulation : aucune épargne dans les colonnes.
+    expect(appeler<Comparaison>("comparer_statuts", exemple(), { activiteId: "ei-julien" }).scenarios.every(s => s.epargneRetraite === null)).toBe(true)
+
+    const { proposition, resume } = appeler<ResultatProposition>("proposer_reglages_comparateur", exemple(), { activiteId: "ei-julien", reglages: { epargneRetraite: "maximum" } })
+    expect(resume[0]).toContain("epargneRetraite")
+    const apres = appliquer(exemple(), proposition)
+    expect(apres.comparateur?.reglagesParActivite["ei-julien"]?.epargneRetraite).toBe("maximum")
+    expect(ei(appeler<Comparaison>("comparer_statuts", apres, { activiteId: "ei-julien" })).epargneRetraite?.verse).toBe(9516)
+  })
+
   it("expliquer_resultat donne les plafonds d'une personne qui ne verse rien, sans lignes de versement", () => {
     const { lignes, informations } = appeler<Explication>("expliquer_resultat", exemple(), { acteurId: "p-julien" })
     const libelles = lignes.map(l => l.libelle)

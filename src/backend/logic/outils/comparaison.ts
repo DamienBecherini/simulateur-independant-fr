@@ -4,14 +4,14 @@
 // l'outil compare ce que l'utilisateur voit à l'écran, sauf réglages passés en paramètres pour essayer une variante.
 
 import { z } from "zod"
-import { estEntrepriseOuMicro, MODES_REPARTITION, RAISONS_DE_NON_RETENUE, STATUTS_SOCIETE, type ChiffreDAffairesDUnStatut, type ComparaisonOptions, type ComparaisonResult, type Entity, type PointRemuneration, type ScenarioStatut, type SessionState } from "../../../types.js"
+import { EPARGNE_RETRAITE_DU_COMPARATEUR, estEntrepriseOuMicro, MODES_REPARTITION, RAISONS_DE_NON_RETENUE, STATUTS_SOCIETE, type ChiffreDAffairesDUnStatut, type ComparaisonOptions, type ComparaisonResult, type Entity, type PointRemuneration, type ScenarioStatut, type SessionState } from "../../../types.js"
 import { vueDeLAnnee } from "../annees.js"
 import { enTexteBrut } from "../format.js"
 import { avecLaRemunerationDeLaGrille, optionsDuComparateur } from "../options-du-comparateur.js"
 import type { SituationActuelle } from "../comparateur.js"
 import { arbitrageDeLAnnee, chiffreDAffairesPourUnNetDeLAnnee, comparerStatutsDeLAnnee } from "../simulation-pluriannuelle.js"
 import { anneeDeLaSession, arrondir, ErreurOutil, nomDe, trouverActeur } from "./commun.js"
-import { AnneeSchema, IdentifiantSchema, MontantSchema } from "./limites.js"
+import { AnneeSchema, EpargneRetraiteDuComparateurSchema, IdentifiantSchema, MontantSchema } from "./limites.js"
 import { definirOutil, resultatSeul } from "./outil.js"
 import { arrondirTout } from "./resultats.js"
 
@@ -66,6 +66,10 @@ const ScenarioSchema = z.object({
   perteConservee: z.number().describe("SASU, EURL : perte de l'année restée dans la société (0 sans perte). Le meilleur statut se désigne sur netApresImpots moins cette perte."),
   protectionSociale: z.object({ etoiles: z.number(), trimestres: z.number(), resume: z.string() }),
   remunerationRetenue: z.number().nullable(),
+  epargneRetraite: z
+    .object({ verse: z.number(), surSesPlafonds: z.number(), surLePlafondDuConjoint: z.number(), duRevenuProfessionnel: z.number(), cadre: z.enum(["benefice", "remuneration"]).nullable(), impotEconomise: z.number() })
+    .nullable()
+    .describe("Versements PER du dirigeant dans la colonne, compris dans le net : où ils se déduisent, et l'impôt économisé par le foyer ; null sans versement."),
   avertissements: z.array(z.string())
 })
 
@@ -82,6 +86,12 @@ const resumeDuScenario = (s: ScenarioStatut): z.infer<typeof ScenarioSchema> => 
   perteConservee: arrondir(s.perteConservee ?? 0),
   protectionSociale: s.protectionSociale,
   remunerationRetenue: s.remunerationOptimale ? arrondir(s.remunerationOptimale.remunerationNette) : s.partage ? arrondir(s.partage.remunerationNette) : null,
+  epargneRetraite: s.epargneRetraite
+    ? {
+        ...arrondirTout({ verse: s.epargneRetraite.verse, surSesPlafonds: s.epargneRetraite.surSesPlafonds, surLePlafondDuConjoint: s.epargneRetraite.surLePlafondDuConjoint, duRevenuProfessionnel: s.epargneRetraite.duRevenuProfessionnel?.montant ?? 0, impotEconomise: s.epargneRetraite.impotEconomise }),
+        cadre: s.epargneRetraite.duRevenuProfessionnel?.cadre ?? null
+      }
+    : null,
   avertissements: s.warnings
 })
 
@@ -109,21 +119,22 @@ export const comparerStatuts = definirOutil({
     remunerationNette: MontantSchema.optional().describe("Rémunération nette annuelle du dirigeant, en euros (modes dividendes et personnalisee) ; plafonnée à ce que la société peut verser."),
     partDistribuee: z.number().min(0).max(1).optional().describe("Mode personnalisee : part du bénéfice distribuable versée en dividendes, de 0 à 1."),
     avecRetraite: z.boolean().optional().describe("Mode meilleurNet : exiger 4 trimestres de retraite."),
-    partBncPrestations: z.number().min(0).max(1).optional().describe("Part BNC des prestations si l'activité devient une micro-entreprise, de 0 à 1.")
+    partBncPrestations: z.number().min(0).max(1).optional().describe("Part BNC des prestations si l'activité devient une micro-entreprise, de 0 à 1."),
+    epargneRetraite: EpargneRetraiteDuComparateurSchema.optional()
   }),
-  resultat: z.object({ annee: z.number(), activiteId: z.string(), activite: z.string(), reglages: z.object({ mode: z.string(), remunerationNette: z.number(), partDistribuee: z.number(), avecRetraite: z.boolean(), retraiteEn: z.partialRecord(z.enum(STATUTS_SOCIETE), z.boolean()).optional().describe("Choix des 4 trimestres propre à une colonne de société, qui l'emporte sur avecRetraite."), partBncPrestations: z.number() }), meilleur: z.string().nullable(), situationNet: z.number().nullable(), sousLaSituationNet: SousLaSituationSchema.nullable(), scenarios: z.array(ScenarioSchema), couples: z.array(z.object({ personnes: z.array(z.string()), netActuel: z.number(), netMaries: z.number() })), notes: z.array(z.string()) }),
-  executer: (session, { activiteId, annee, mode, remunerationNette, partDistribuee, avecRetraite, partBncPrestations }) => {
+  resultat: z.object({ annee: z.number(), activiteId: z.string(), activite: z.string(), reglages: z.object({ mode: z.string(), remunerationNette: z.number(), partDistribuee: z.number(), avecRetraite: z.boolean(), retraiteEn: z.partialRecord(z.enum(STATUTS_SOCIETE), z.boolean()).optional().describe("Choix des 4 trimestres propre à une colonne de société, qui l'emporte sur avecRetraite."), partBncPrestations: z.number(), epargneRetraite: z.enum(EPARGNE_RETRAITE_DU_COMPARATEUR) }), meilleur: z.string().nullable(), situationNet: z.number().nullable(), sousLaSituationNet: SousLaSituationSchema.nullable(), scenarios: z.array(ScenarioSchema), couples: z.array(z.object({ personnes: z.array(z.string()), netActuel: z.number(), netMaries: z.number() })), notes: z.array(z.string()) }),
+  executer: (session, { activiteId, annee, mode, remunerationNette, partDistribuee, avecRetraite, partBncPrestations, epargneRetraite }) => {
     const enregistrees = optionsEnregistrees(session, activiteId, annee)
     const base = enregistrees.options
     const repartition = { ...base.repartition, ...(mode ? { mode } : {}), ...(partDistribuee === undefined ? {} : { partDistribuee }), ...(avecRetraite === undefined ? {} : { avecRetraite, retraiteEn: undefined }) }
     // En mode grille, toutes les sociétés reprennent la rémunération de la grille, comme dans le comparateur.
-    const options = avecLaRemunerationDeLaGrille({ ...base, repartition, remunerationNette: remunerationNette ?? base.remunerationNette, partBncPrestations: partBncPrestations ?? base.partBncPrestations }, vueDeLAnnee(session, enregistrees.annee))
+    const options = avecLaRemunerationDeLaGrille({ ...base, repartition, remunerationNette: remunerationNette ?? base.remunerationNette, partBncPrestations: partBncPrestations ?? base.partBncPrestations, epargneRetraite: epargneRetraite ?? base.epargneRetraite }, vueDeLAnnee(session, enregistrees.annee))
     const comparaison = comparerStatutsDeLAnnee(session, options, enregistrees.annee)
     return resultatSeul({
       annee: enregistrees.annee,
       activiteId: enregistrees.activite.id,
       activite: enregistrees.activite.name,
-      reglages: { mode: repartition.mode, remunerationNette: arrondir(options.remunerationNette), partDistribuee: repartition.partDistribuee, avecRetraite: repartition.avecRetraite ?? false, ...(repartition.retraiteEn ? { retraiteEn: repartition.retraiteEn } : {}), partBncPrestations: options.partBncPrestations },
+      reglages: { mode: repartition.mode, remunerationNette: arrondir(options.remunerationNette), partDistribuee: repartition.partDistribuee, avecRetraite: repartition.avecRetraite ?? false, ...(repartition.retraiteEn ? { retraiteEn: repartition.retraiteEn } : {}), partBncPrestations: options.partBncPrestations, epargneRetraite: options.epargneRetraite ?? "simulation" },
       meilleur: comparaison.meilleur,
       situationNet: comparaison.situationSaisie ? arrondir(comparaison.situationSaisie.netApresImpots) : null,
       sousLaSituationNet: sousLaSituationSaisie(comparaison),
