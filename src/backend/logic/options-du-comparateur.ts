@@ -4,6 +4,7 @@
 // clients d'IA (src/backend/logic/outils, voir l'ADR 010) : les deux comparent avec les mêmes réglages.
 
 import { STATUTS_SOCIETE, type ComparaisonOptions, type DonneesDeLAnnee, type FinancialFlow, type FraisFonctionnement, type ReglagesComparateur, type RepartitionBenefice, type SimulationAnnuelle, type StatutSociete } from "../../types.js"
+import { totalDeLaGrille } from "./total-de-la-grille.js"
 
 /**
  * Frais de fonctionnement annuels proposés par défaut : des ordres de grandeur, à ajuster à sa situation.
@@ -75,9 +76,7 @@ export function trimestresExiges(repartition: RepartitionBenefice): Record<Statu
 }
 
 /** Total de l'année d'un type de flux de l'activité dans la grille. */
-function totalDeLAnnee(donnees: DonneesDeLAnnee, activityId: string, type: FinancialFlow["type"]): number {
-  return donnees.monthlyData.flatMap(mois => mois.flows).filter(flux => flux.entityId === activityId && flux.type === type).reduce((somme, flux) => somme + flux.amount, 0)
-}
+const totalDeLAnnee = (donnees: DonneesDeLAnnee, activityId: string, type: FinancialFlow["type"]) => totalDeLaGrille(donnees.monthlyData, activityId, type)
 
 /**
  * En mode « Selon la grille », chaque colonne de société reprend la rémunération saisie dans la grille, et ses dividendes

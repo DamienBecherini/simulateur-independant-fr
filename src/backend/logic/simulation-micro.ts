@@ -4,11 +4,11 @@
 // régime, annonce de la sortie). Ses revenus sont inscrits sur le compte de son titulaire (routage-des-flux.ts).
 
 import type { ActivityResult, MicroEntreprise, VersementLiberatoireInfo } from "../../types.js"
-import { calculerMicro, plafondRfrVersementLiberatoire, type ChiffreAffairesMicro, type EntrepriseDuTitulaire } from "./calculsAE.js"
+import { calculerMicro, plafondRfrVersementLiberatoire, type EntrepriseDuTitulaire } from "./calculsAE.js"
 import { euros } from "./format.js"
 import type { ReglesFiscales } from "./regles.js"
 import { avertissementsDeLaProfession, professionDe, reglesDeLaMicro } from "./professions.js"
-import { acreDeLAnnee, economieACRE, microsReunies, noteACRE, noteProrata, prorataDeLEntreprise, prorataDesPlafonds, type ACREDuneAnnee } from "./dispositifs.js"
+import { acreDeLAnnee, chiffreAffairesReuni, economieACRE, microsReunies, noteACRE, noteProrata, prorataDeLEntreprise, prorataDesPlafonds, type ACREDuneAnnee } from "./dispositifs.js"
 import { ecrireMois, lireMois } from "./mois-civil.js"
 import { noteAnnonce, noteRetour } from "./sortie-du-regime-micro.js"
 import { avecLaZone, beneficeExonereDeLActivite, detailDeLaZone, zoneDeLActivite } from "./exoneration-de-zone.js"
@@ -83,17 +83,10 @@ function avertissementsVersementLiberatoire(micro: MicroEntreprise, vfl: Verseme
 function entrepriseDuTitulaire(ctx: Contexte, micro: MicroEntreprise): { reunie: { entreprise?: EntrepriseDuTitulaire }; prorata: number } {
   const micros = microsReunies(ctx.session, micro.id).filter((e): e is MicroEntreprise => e.type === "micro-entreprise")
   if (micros.length < 2) return { reunie: {}, prorata: prorataDesPlafonds(lireMois(micro.dateDeCreation), anneeSimulee(ctx)) }
-  const reunir = (pourLaTVA: boolean): ChiffreAffairesMicro => {
-    const somme = { caVente: 0, caServicesBic: 0, caServicesBnc: 0 }
-    for (const m of micros) {
-      const soinsExoneres = pourLaTVA && (professionDe(m, ctx.regles)?.soinsExoneresDeTVA ?? false)
-      somme.caVente += total(ctx, m.id, "ca_micro_vente")
-      somme.caServicesBic += total(ctx, m.id, "ca_micro_services_bic")
-      somme.caServicesBnc += soinsExoneres ? 0 : total(ctx, m.id, "ca_micro_services_bnc")
-    }
-    return somme
-  }
-  return { reunie: { entreprise: { chiffreAffaires: reunir(false), chiffreAffairesSoumisALaTVA: reunir(true), activites: micros.map(m => m.name) } }, prorata: prorataDeLEntreprise(micros, anneeSimulee(ctx)) }
+  const ids = micros.map(m => m.id)
+  const soinsExoneres = new Set(micros.filter(m => professionDe(m, ctx.regles)?.soinsExoneresDeTVA ?? false).map(m => m.id))
+  const entreprise = { chiffreAffaires: chiffreAffairesReuni(ctx.session.monthlyData, ids), chiffreAffairesSoumisALaTVA: chiffreAffairesReuni(ctx.session.monthlyData, ids, soinsExoneres), activites: micros.map(m => m.name) }
+  return { reunie: { entreprise }, prorata: prorataDeLEntreprise(micros, anneeSimulee(ctx)) }
 }
 
 export function simulerMicroEntreprise(ctx: Contexte, micro: MicroEntreprise): ActivityResult {

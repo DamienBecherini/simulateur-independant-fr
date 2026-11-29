@@ -12,6 +12,7 @@ import type { ProfessionReglementee, ReglesFiscales } from "./regles.js"
 import { avecLesReglages, simulerScenario, toutEnDividendes } from "./simulation-d-un-statut.js"
 import { runMetaSimulation, type ContexteDeLAnnee } from "./simulation-engine.js"
 import { sousLaSituationSaisie, type ReferenceDeLaSituationSaisie } from "./sous-la-situation-saisie.js"
+import { totalDeLaGrille } from "./total-de-la-grille.js"
 
 /*
  * Comparateur de statuts : l'activité choisie est convertie dans chaque statut (SASU, EURL, entreprise
@@ -90,7 +91,7 @@ export const TYPES_DE_CHIFFRE_D_AFFAIRES: ReadonlySet<FinancialFlow["type"]> = n
 
 /** Chiffre d'affaires de l'année de l'activité, tous types confondus (société, entreprise individuelle, micro). */
 export function chiffreDAffaires(donnees: DonneesDeLAnnee, activiteId: string): number {
-  return donnees.monthlyData.flatMap(mois => mois.flows).filter(f => f.entityId === activiteId && TYPES_DE_CHIFFRE_D_AFFAIRES.has(f.type)).reduce((somme, f) => somme + f.amount, 0)
+  return totalDeLaGrille(donnees.monthlyData, activiteId, ...TYPES_DE_CHIFFRE_D_AFFAIRES)
 }
 
 const TYPES_DE_CHARGES = new Set<FinancialFlow["type"]>(["deductible_expense", "expense"])
@@ -229,8 +230,7 @@ export interface SituationActuelle {
  */
 export function situationActuelle(colonne: ColonneEtudiee): SituationActuelle {
   const { donnees, source, regles, contexte } = colonne
-  const flux = donnees.monthlyData.flatMap(mois => mois.flows).filter(f => f.entityId === source.id)
-  const total = (type: FinancialFlow["type"]) => flux.filter(f => f.type === type).reduce((somme, f) => somme + f.amount, 0)
+  const total = (type: FinancialFlow["type"]) => totalDeLaGrille(donnees.monthlyData, source.id, type)
   const societe = estSocieteIS(statutActuel(source))
   const scenario = colonneTelleQueSaisie(colonne, runMetaSimulation(donnees, regles, contexte))
   return { scenario, remunerationNette: societe ? total("director_remuneration") : null, dividendes: societe ? total("dividends_payment") : null }

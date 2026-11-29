@@ -61,7 +61,7 @@ export interface ResultatMicro {
 type ReglesMicro = ReglesFiscales["microEntreprise"]
 
 /** Applique un taux par nature d'activité au chiffre d'affaires correspondant. */
-function appliquerTaux({ caVente, caServicesBic, caServicesBnc }: ChiffreAffairesMicro, taux: TauxMicro): number {
+export function appliquerTaux({ caVente, caServicesBic, caServicesBnc }: ChiffreAffairesMicro, taux: TauxMicro): number {
   return caVente * taux.venteBic + caServicesBic * taux.servicesBic + caServicesBnc * taux.servicesBnc
 }
 
@@ -72,9 +72,32 @@ function appliquerTaux({ caVente, caServicesBic, caServicesBnc }: ChiffreAffaire
  * création, les plafonds sont réduits au prorata des jours d'activité (`prorata`, voir dispositifs.ts).
  */
 export function depassePlafondMicro(ca: ChiffreAffairesMicro, regles: ReglesFiscales, prorata = 1): boolean {
-  const plafonds = plafondsAuProrata(regles.microEntreprise.plafonds, prorata)
+  return depassements(ca, plafondsAuProrata(regles.microEntreprise.plafonds, prorata)).length > 0
+}
+
+/** Un montant au-delà de sa limite : les prestations de services, ou le chiffre d'affaires total. */
+interface Depassement {
+  nature: "prestations de services" | "chiffre d'affaires total"
+  montant: number
+  limite: number
+}
+
+/**
+ * La règle commune aux plafonds du régime et aux seuils de la franchise de TVA : les prestations de services comparées
+ * à la limite des services, le chiffre d'affaires total à celle de la vente.
+ */
+function depassements(ca: ChiffreAffairesMicro, limites: { services: number; vente: number }): Depassement[] {
   const services = ca.caServicesBic + ca.caServicesBnc
-  return services > plafonds.services || ca.caVente + services > plafonds.vente
+  const liste: Depassement[] = [
+    { nature: "prestations de services", montant: services, limite: limites.services },
+    { nature: "chiffre d'affaires total", montant: ca.caVente + services, limite: limites.vente }
+  ]
+  return liste.filter(d => d.montant > d.limite)
+}
+
+/** « prestations de services 80 000 € pour un plafond de 77 700 € ; … ». */
+function enClair(liste: Depassement[], limite: "plafond" | "seuil"): string {
+  return liste.map(d => `${d.nature} ${euros(d.montant)} pour un ${limite} de ${euros(d.limite)}`).join(" ; ")
 }
 
 /** Les plafonds du régime, réduits au prorata des jours d'activité l'année de la création (`prorata`, voir dispositifs.ts). */
@@ -87,13 +110,9 @@ export function plafondsAuProrata(plafonds: ReglesMicro["plafonds"], prorata: nu
  * de la vente, et sa part de prestations de services sous le plafond des services.
  */
 function verifierPlafonds(ca: ChiffreAffairesMicro, plafonds: ReglesMicro["plafonds"]): string[] {
-  const caServices = ca.caServicesBic + ca.caServicesBnc
-  const caTotal = ca.caVente + caServices
-  const depassements: string[] = []
-  if (caServices > plafonds.services) depassements.push(`prestations de services ${euros(caServices)} pour un plafond de ${euros(plafonds.services)}`)
-  if (caTotal > plafonds.vente) depassements.push(`chiffre d'affaires total ${euros(caTotal)} pour un plafond de ${euros(plafonds.vente)}`)
-  if (depassements.length === 0) return []
-  return [`Plafond du régime micro dépassé (${depassements.join(" ; ")}) : le régime n'est conservé que si le dépassement ne se répète pas deux années de suite.`]
+  const liste = depassements(ca, plafonds)
+  if (liste.length === 0) return []
+  return [`Plafond du régime micro dépassé (${enClair(liste, "plafond")}) : le régime n'est conservé que si le dépassement ne se répète pas deux années de suite.`]
 }
 
 /**
@@ -109,14 +128,7 @@ function verifierPlafonds(ca: ChiffreAffairesMicro, plafonds: ReglesMicro["plafo
 function verifierFranchiseTVA(ca: ChiffreAffairesMicro, seuilsDeLAnnee: ReglesFiscales["TVA"], prorata: number): string[] {
   const auProrata = (s: ReglesFiscales["TVA"]["vente"]) => ({ ...s, franchiseBase: s.franchiseBase * prorata, seuilMajore: s.seuilMajore * prorata })
   const seuils = prorata < 1 ? { ...seuilsDeLAnnee, vente: auProrata(seuilsDeLAnnee.vente), services: auProrata(seuilsDeLAnnee.services) } : seuilsDeLAnnee
-  const caServices = ca.caServicesBic + ca.caServicesBnc
-  const caTotal = ca.caVente + caServices
-  const depasse = (seuil: "franchiseBase" | "seuilMajore") => {
-    const depassements: string[] = []
-    if (caServices > seuils.services[seuil]) depassements.push(`prestations de services ${euros(caServices)} pour un seuil de ${euros(seuils.services[seuil])}`)
-    if (caTotal > seuils.vente[seuil]) depassements.push(`chiffre d'affaires total ${euros(caTotal)} pour un seuil de ${euros(seuils.vente[seuil])}`)
-    return depassements.join(" ; ")
-  }
+  const depasse = (seuil: "franchiseBase" | "seuilMajore") => enClair(depassements(ca, { services: seuils.services[seuil], vente: seuils.vente[seuil] }), "seuil")
   const nonCalculee = "Le simulateur ne calcule pas la TVA : il considère les montants saisis comme hors taxe."
   const creation = prorata < 1 ? " Année de création : seuils réduits au prorata des jours d'activité." : ""
   const majore = depasse("seuilMajore")

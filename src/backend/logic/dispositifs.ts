@@ -15,11 +15,12 @@
  */
 
 import type { FinancialFlow, MicroEntreprise, MonthlyGridData } from "../../types.js"
-import type { ChiffreAffairesMicro } from "./calculsAE.js"
+import { appliquerTaux, type ChiffreAffairesMicro } from "./calculsAE.js"
 import { euros, pourcentDeNombre } from "./format.js"
 import { ecrireMois, joursDActivite, libelleDuMois, lireMois, moisDuRang, rangDuMois, type MoisCivil } from "./mois-civil.js"
 import type { ReglesFiscales } from "./regles.js"
 import { entreprisesDuTitulaire, type Relations } from "./regles-de-structure.js"
+import { totalDeLaGrille } from "./total-de-la-grille.js"
 
 /** Le prorata des plafonds se calcule sur 365 jours (service-public.fr, F32353 : plafond x jours d'existence / 365). */
 const JOURS_DU_PRORATA = 365
@@ -35,8 +36,8 @@ export function prorataDesPlafonds(creation: MoisCivil | null, annee: number): n
 
 /** Chiffre d'affaires d'une micro-entreprise par nature, sur les mois choisis de la grille (tous par défaut). */
 export function chiffreAffairesDeLaMicro(monthlyData: MonthlyGridData, microId: string, mois?: number[]): ChiffreAffairesMicro {
-  const flux = monthlyData.filter(m => mois === undefined || mois.includes(m.month)).flatMap(m => m.flows.filter(f => f.entityId === microId))
-  const total = (type: FinancialFlow["type"]) => flux.filter(f => f.type === type).reduce((somme, f) => somme + f.amount, 0)
+  const grille = mois === undefined ? monthlyData : monthlyData.filter(m => mois.includes(m.month))
+  const total = (type: FinancialFlow["type"]) => totalDeLaGrille(grille, microId, type)
   return { caVente: total("ca_micro_vente"), caServicesBic: total("ca_micro_services_bic"), caServicesBnc: total("ca_micro_services_bnc") }
 }
 
@@ -49,10 +50,13 @@ export function microsReunies<M extends { id: string; type: string; legalStatus?
   return entreprisesDuTitulaire(session, microId).filter(e => e.type === "micro-entreprise")
 }
 
-/** Chiffre d'affaires réuni de plusieurs micro-entreprises, par nature. */
-export function chiffreAffairesReuni(monthlyData: MonthlyGridData, microIds: string[]): ChiffreAffairesMicro {
+/**
+ * Chiffre d'affaires réuni de plusieurs micro-entreprises, par nature. Les prestations BNC de celles de `sansLesBnc`
+ * n'y sont pas : ce sont des soins exonérés de TVA, qui ne comptent pas pour la franchise (calculsAE.ts).
+ */
+export function chiffreAffairesReuni(monthlyData: MonthlyGridData, microIds: string[], sansLesBnc: ReadonlySet<string> = new Set()): ChiffreAffairesMicro {
   return microIds
-    .map(id => chiffreAffairesDeLaMicro(monthlyData, id))
+    .map(id => (sansLesBnc.has(id) ? { ...chiffreAffairesDeLaMicro(monthlyData, id), caServicesBnc: 0 } : chiffreAffairesDeLaMicro(monthlyData, id)))
     .reduce((somme, ca) => ({ caVente: somme.caVente + ca.caVente, caServicesBic: somme.caServicesBic + ca.caServicesBic, caServicesBnc: somme.caServicesBnc + ca.caServicesBnc }), { caVente: 0, caServicesBic: 0, caServicesBnc: 0 })
 }
 
@@ -115,9 +119,7 @@ export function acreDeLAnnee(micro: Pick<MicroEntreprise, "id" | "beneficieACRE"
 
 /** Cotisations économisées sur l'année : celles du chiffre d'affaires des mois couverts, multipliées par la réduction. */
 export function economieACRE(acre: ACREDuneAnnee, regles: ReglesFiscales): number {
-  const { caVente, caServicesBic, caServicesBnc } = acre.chiffreAffaires
-  const taux = regles.microEntreprise.cotisations
-  return (caVente * taux.venteBic + caServicesBic * taux.servicesBic + caServicesBnc * taux.servicesBnc) * acre.reduction
+  return appliquerTaux(acre.chiffreAffaires, regles.microEntreprise.cotisations) * acre.reduction
 }
 
 /** « de septembre à décembre 2026 », « en mars 2027 ». */

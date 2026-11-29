@@ -12,6 +12,7 @@ import { identifiant, memoire } from "./memoire.js"
 import type { ReglesFiscales } from "./regles.js"
 import { anomaliesDeLActivite, dirigeantsDe, revenusDe, total, type Contexte } from "./routage-des-flux.js"
 import { LIBELLE_DU_PORTAGE } from "./statuts.js"
+import { totalDeLaGrille } from "./total-de-la-grille.js"
 
 /** Nombre de divisions de l'intervalle par deux dans la recherche de la masse salariale. */
 const ITERATIONS_DICHOTOMIE = 60
@@ -102,7 +103,7 @@ function rechercherLaMasse(enveloppe: number, porte: BulletinDuPorte): number {
 
 /** Chiffre d'affaires de prestations de services de chaque mois de l'année. */
 function chiffreDAffairesParMois(ctx: Contexte, portageId: string): number[] {
-  return ctx.session.monthlyData.map(mois => mois.flows.filter(f => f.entityId === portageId && f.type === "ca_services").reduce((cumul, f) => cumul + f.amount, 0))
+  return ctx.session.monthlyData.map(mois => totalDeLaGrille([mois], portageId, "ca_services"))
 }
 
 /** Du chiffre d'affaires à l'enveloppe : frais de gestion mois par mois, frais professionnels remboursés. */
