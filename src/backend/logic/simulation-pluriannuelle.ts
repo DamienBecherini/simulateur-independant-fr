@@ -12,7 +12,7 @@ import { anneeExistante, donneesDeLAnnee } from "./annees.js"
 import { chiffreDAffairesPourUnNet } from "./chiffre-d-affaires-pour-un-net.js"
 import { comparerStatuts, situationActuelle, type SituationActuelle } from "./comparateur.js"
 import { activiteComparee, convertirLActivite, statutActuel } from "./conversion-de-statut.js"
-import { regimesMicroDesAnnees, type RegimeMicroDeLAnnee } from "./dispositifs.js"
+import { regimesMicroDesAnnees, type RegimeMicroDeLAnnee } from "./sortie-du-regime-micro.js"
 import { plafondsLaissesALAnneeSuivante } from "./epargne-retraite.js"
 import { avecLaCFEDeLAnnee, ecartDeFrais } from "./frais-de-fonctionnement.js"
 import { optimiserRemuneration } from "./optimisation-remuneration.js"
@@ -109,7 +109,7 @@ interface Parcours {
 /**
  * Simule chaque année de la session, de la plus ancienne à la plus récente : le revenu fiscal de référence calculé
  * pour l'année N-2 sert au versement libératoire de l'année N, le chiffre d'affaires des années précédentes décide
- * du régime des micro-entreprises (voir dispositifs.ts), et les sociétés à l'IS gardent d'une année à l'autre leurs
+ * du régime des micro-entreprises (voir sortie-du-regime-micro.ts), et les sociétés à l'IS gardent d'une année à l'autre leurs
  * réserves, leur réserve légale et leur déficit reportable (voir l'ADR 014). `ajuster` peut modifier les données de
  * chaque année avant sa simulation (stratégies de distribution du comparateur).
  */

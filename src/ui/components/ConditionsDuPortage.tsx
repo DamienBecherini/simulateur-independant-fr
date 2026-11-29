@@ -6,7 +6,7 @@
 
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { conditionsPortageRetenues, plancherAuDessusDuPlafond } from "@/backend/logic/options-du-comparateur"
+import { conditionsPortageRetenues, plancherAuDessusDuPlafond } from "@/backend/logic/conditions-du-portage"
 import type { ConditionsPortage, ConditionsPortageRetenues, EffectifPortage } from "@/types"
 import { ChampNumerique } from "./ChampNumerique"
 import { Depliable } from "./Depliable"

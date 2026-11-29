@@ -1,7 +1,8 @@
 // src/backend/logic/frais-de-fonctionnement.ts
 
 import { POSTES_FRAIS, type ComparaisonOptions, type ComparaisonResult, type EcartDeFrais, type FraisFonctionnement, type PosteFrais, type StatutCompare, type StatutFrais } from "../../types.js"
-import { lireMois, noteCFE, partDeCFEDue } from "./dispositifs.js"
+import { noteCFE, partDeCFEDue } from "./dispositifs.js"
+import { lireMois } from "./mois-civil.js"
 import type { ReglesFiscales } from "./regles.js"
 import type { Activite } from "./conversion-de-statut.js"
 

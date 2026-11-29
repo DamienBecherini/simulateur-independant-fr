@@ -2,8 +2,7 @@
 
 import type { DetailCotisationsSalarie, EtatDeLaSociete, ReservesDeLaSociete } from "../../types.js"
 import type { CotisationsTNS } from "./cotisationsTNS.js"
-import { beneficeExonereEnZone } from "./dispositifs.js"
-import type { ParametresDExoneration } from "./exoneration-de-zone.js"
+import { beneficeExonereEnZone, type ParametresDExoneration } from "./exoneration-de-zone.js"
 import { euros } from "./format.js"
 import type { ReglesFiscales } from "./regles.js"
 

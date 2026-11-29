@@ -4,7 +4,7 @@
 // renvoient aux sources officielles, et les chiffres de chaque montage sont figés par montages.reference.test.ts.
 // Les taux et seuils que citent les textes viennent des règles de l'année des montages, jamais recopiés à la main.
 
-import { libelleDuMois, lireMois } from "@/backend/logic/dispositifs"
+import { libelleDuMois, lireMois } from "@/backend/logic/mois-civil"
 import { euros, pourcent } from "@/backend/logic/format"
 import { hypothesesDuRegime } from "@/backend/logic/exoneration-de-zone"
 import { reglesPubliees } from "@/backend/logic/regles"

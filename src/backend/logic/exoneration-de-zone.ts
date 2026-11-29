@@ -2,17 +2,101 @@
 // Exonération d'impôt sur les bénéfices d'une activité implantée en zone (ZFU-TE, QPV : voir l'ADR 017). L'activité porte
 // une case cochée (`implantationEnZone`) ; le régime, le taux de l'année et le plafond se déduisent du mois de son début
 // d'activité dans la zone, sa création ou son installation dans la zone quand elle suit la création (addendum du
-// 2026-11-29), et des règles de l'année (dispositifs.ts). Ce module dit ce que la zone donne à une activité une année
-// donnée, calcule son bénéfice exonéré et rédige ce que l'activité en montre : sa note, ses avertissements.
+// 2026-11-29), et des règles de l'année. Ce module tient le calendrier de l'exonération et son plafond, dit ce que la
+// zone donne à une activité une année donnée, calcule son bénéfice exonéré et rédige ce que l'activité en montre : sa
+// note, ses avertissements.
 
 import type { ActivityResult, Company, ExonerationDeZoneDeLActivite, MicroEntreprise } from "../../types.js"
-import { beneficeExonereEnZone, ecrireMois, exonerationDeZoneDeLAnnee, libelleDuMois, lireMois, type ExonerationDeZone, type MoisCivil } from "./dispositifs.js"
 import { euros, pourcentDeNombre } from "./format.js"
+import { ecrireMois, libelleDuMois, lireMois, moisDuRang, rangDuMois, type MoisCivil } from "./mois-civil.js"
 import type { RegimeDeZone, ReglesFiscales, StatutDActivite } from "./regles.js"
 
 /** Ce que la zone lit d'une activité : sa case, sa date de création, et son statut (certaines hypothèses en dépendent). */
 type ActiviteEnZone = Pick<Company, "type" | "legalStatus" | "implantationEnZone" | "dateDeCreation"> | Pick<MicroEntreprise, "type" | "implantationEnZone" | "dateDeCreation">
 type ReglesDeZone = Pick<ReglesFiscales, "exonerationsDeZone">
+
+// --- Calendrier et plafond de l'exonération ---
+
+/**
+ * Le régime de zone d'une activité d'après le mois de son début d'activité dans la zone (sa création, ou son installation
+ * dans la zone quand elle suit la création) : celui dont la fenêtre le contient ; `null` s'il n'y en a pas.
+ */
+export function regimeDeZone(debutDansLaZone: MoisCivil, regles: ReglesDeZone): RegimeDeZone | null {
+  const debut = ecrireMois(debutDansLaZone)
+  return regles.exonerationsDeZone.regimes.find(regime => regime.creationDepuis <= debut && debut <= regime.creationJusquA) ?? null
+}
+
+/** Part du bénéfice exonérée un mois donné, d'après son rang depuis le début d'activité dans la zone (0 pour celui-ci) ; 0 avant. */
+function partExonereeDuMois(rang: number, regime: RegimeDeZone): number {
+  if (rang < 0) return 0
+  if (rang < regime.moisExonerationTotale) return 1
+  return regime.partsExonereesEnsuite[Math.floor((rang - regime.moisExonerationTotale) / 12)] ?? 0
+}
+
+/** Moyenne de taux mensuels ; des mois au même taux donnent ce taux, sans erreur d'arrondi (douze fois 0,6 font 0,6). */
+function moyenne(taux: number[]): number {
+  if (taux.length === 0) return 0
+  if (taux.every(t => t === taux[0])) return taux[0]
+  return taux.reduce((somme, t) => somme + t, 0) / taux.length
+}
+
+/** L'exonération de zone d'une activité sur une année. */
+export interface ExonerationDeZone {
+  regime: RegimeDeZone
+  /** Mois d'activité de l'année : douze, ou moins l'année de création. */
+  moisDActivite: number
+  /** Mois d'activité de l'année dans la zone : moins que `moisDActivite` l'année d'une installation après la création. */
+  moisDansLaZone: number
+  /**
+   * Part du bénéfice de l'année exonérée (0 à 1) : la moyenne des taux de ses mois d'activité, ceux d'avant l'installation
+   * dans la zone comptant pour 0.
+   */
+  partExoneree: number
+  /** Bénéfice exonéré maximal de l'année, au prorata des mois d'activité dans la zone ; `null` : aucun plafond. */
+  plafond: number | null
+  /** Dernier mois exonéré en totalité, et dernier mois exonéré en partie. */
+  finExonerationTotale: MoisCivil
+  fin: MoisCivil
+}
+
+/**
+ * L'exonération de zone d'une activité pour une année, d'après le mois de son début d'activité dans la zone ; `null` si
+ * aucun régime ne le couvre. `creation`, quand il précède ce mois, est celui de la création de l'activité, installée dans
+ * la zone plus tard : ses mois d'activité d'avant l'installation ne sont pas exonérés. Chaque mois d'activité de l'année a
+ * son taux, d'après son rang depuis le début d'activité dans la zone ; le bénéfice de l'année est réputé réparti également
+ * entre eux (choix de modélisation : aucun texte ne fixe la répartition d'une année à cheval sur deux taux). Avant le
+ * début d'activité dans la zone ou après la dernière période, la part exonérée est nulle.
+ */
+export function exonerationDeZoneDeLAnnee(debutDansLaZone: MoisCivil, annee: number, regles: ReglesDeZone, creation: MoisCivil = debutDansLaZone): ExonerationDeZone | null {
+  const regime = regimeDeZone(debutDansLaZone, regles)
+  if (!regime) return null
+  const debut = rangDuMois(debutDansLaZone)
+  const premierMois = Math.min(debut, rangDuMois(creation))
+  const rangs = Array.from({ length: 12 }, (_, mois) => annee * 12 + mois).filter(rang => rang >= premierMois)
+  const taux = rangs.map(rang => partExonereeDuMois(rang - debut, regime))
+  const moisDansLaZone = rangs.filter(rang => rang >= debut).length
+  return {
+    regime,
+    moisDActivite: taux.length,
+    moisDansLaZone,
+    partExoneree: moyenne(taux),
+    plafond: regime.plafondAnnuel === null ? null : (regime.plafondAnnuel * moisDansLaZone) / 12,
+    finExonerationTotale: moisDuRang(debut + regime.moisExonerationTotale - 1),
+    fin: moisDuRang(debut + regime.moisExonerationTotale + regime.partsExonereesEnsuite.length * 12 - 1)
+  }
+}
+
+/**
+ * Bénéfice exonéré d'impôt de l'année : la part du bénéfice imposable réalisée dans la zone, multipliée par la part
+ * exonérée, dans la limite du plafond (BOI-BIC-CHAMP-80-10-20-40, § 260 : le plafond s'applique après le taux dégressif).
+ * Le bénéfice imposable s'entend après imputation des déficits antérieurs (§ 100) ; une perte n'exonère rien.
+ */
+export function beneficeExonereEnZone(beneficeImposable: number, partDansLaZone: number, exoneration: Pick<ExonerationDeZone, "partExoneree" | "plafond">): number {
+  const exonere = Math.max(0, beneficeImposable) * Math.min(1, Math.max(0, partDansLaZone)) * exoneration.partExoneree
+  return exoneration.plafond === null ? exonere : Math.min(exonere, exoneration.plafond)
+}
+
+// --- Ce que la zone donne à une activité ---
 
 /**
  * Le début d'activité dans la zone : la création, ou l'installation dans la zone quand elle la suit. `installation` est

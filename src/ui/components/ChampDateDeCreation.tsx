@@ -1,11 +1,11 @@
 // src/ui/components/ChampDateDeCreation.tsx
 // Date de création d'une activité (mois et année) et, pour une micro-entreprise, le dépassement des plafonds l'année qui
-// précède la session : ils bornent l'ACRE, l'exonération de CFE et la sortie du régime micro (voir dispositifs.ts), et
-// réduisent l'année de création aux mois d'activité (voir l'ADR 020).
+// précède la session : ils bornent l'ACRE, l'exonération de CFE et la sortie du régime micro (voir dispositifs.ts et
+// sortie-du-regime-micro.ts), et réduisent l'année de création aux mois d'activité (voir l'ADR 020).
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { ecrireMois, libelleDuMois, lireMois } from "@/backend/logic/dispositifs"
+import { ecrireMois, libelleDuMois, lireMois } from "@/backend/logic/mois-civil"
 import { periodeDeLActivite } from "@/backend/logic/annee-de-creation"
 import { ANNEE_PAR_DEFAUT, type Company, type MicroEntreprise } from "@/types"
 

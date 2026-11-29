@@ -3,7 +3,7 @@
 
 import { estEntrepriseOuMicro, type Entity, type ExonerationDeZoneDeLActivite, type FinancialFlow, type FoyerFiscalResult, type FraisProfessionnelsResult, type PuissanceFiscale, type SimulationAnnuelle, type SimulationPluriannuelle, type SimulationReport, type VersementLiberatoireInfo } from "@/types"
 import { flowTypeLabels, libelleDuType, isOutgoingFlowType, type FlowType } from "./flow-constants"
-import { libelleDuMois, lireMois } from "@/backend/logic/dispositifs"
+import { libelleDuMois, lireMois } from "@/backend/logic/mois-civil"
 import { pourcent } from "@/backend/logic/format"
 import { LIBELLE_DU_PORTAGE, LIBELLES_DES_STATUTS } from "@/backend/logic/statuts"
 import { detailDesCotisations } from "./detail-des-cotisations"

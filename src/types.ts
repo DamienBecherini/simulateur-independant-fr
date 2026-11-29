@@ -251,7 +251,7 @@ const conditionBornee = (min: number, max: number) => z.number().min(min).max(ma
 
 /**
  * Conditions de la société de portage (voir l'ADR 016) : ce qui varie d'une société à l'autre, au schéma fixe. Chaque
- * champ est facultatif : absent, il prend la valeur typique (`CONDITIONS_PORTAGE_PAR_DEFAUT`, options-du-comparateur.ts).
+ * champ est facultatif : absent, il prend la valeur typique (`conditionsPortageParDefaut`, conditions-du-portage.ts).
  * Une valeur hors bornes est écartée seule ; un plancher supérieur au plafond fait écarter les deux. Le droit et la
  * convention de branche (indemnité d'apport d'affaires, réserve, minima, taux de cotisation) ne s'y trouvent jamais :
  * ils sont dans les règles de l'année.

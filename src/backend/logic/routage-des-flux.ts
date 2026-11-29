@@ -9,7 +9,7 @@ import { brutPourUnNet, calculerCotisationsSalarie } from "./cotisationsSalarie.
 import type { PlafondsHerites, RevenuProfessionnelDeLActivite } from "./epargne-retraite.js"
 import type { Foyer } from "./foyers.js"
 import type { ReglesFiscales } from "./regles.js"
-import type { RegimeMicroDeLAnnee } from "./dispositifs.js"
+import type { RegimeMicroDeLAnnee } from "./sortie-du-regime-micro.js"
 import { anneeDeCreation, reglesDeLAnneeDeCreation } from "./annee-de-creation.js"
 import { anomaliesDeStructure, personnesQui, type Activite } from "./regles-de-structure.js"
 
@@ -241,7 +241,7 @@ export interface ContexteDeLAnnee {
    */
   rfrN2?: { annee: number; parPersonne: Record<string, number> }
   /**
-   * Régime des micro-entreprises cette année, d'après les années de la session (voir dispositifs.ts) : celles qui en
+   * Régime des micro-entreprises cette année, d'après les années de la session (voir sortie-du-regime-micro.ts) : celles qui en
    * sont sorties sont déjà converties en entreprise individuelle au réel dans les données de l'année.
    */
   regimeMicro?: RegimeMicroDeLAnnee

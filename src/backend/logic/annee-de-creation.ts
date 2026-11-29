@@ -15,7 +15,7 @@
  */
 
 import type { FinancialFlow, MonthlyGridData } from "../../types.js"
-import { joursDActivite, libelleDuMois, lireMois, type MoisCivil } from "./dispositifs.js"
+import { joursDActivite, libelleDuMois, lireMois, type MoisCivil } from "./mois-civil.js"
 import { euros } from "./format.js"
 import { identifiant, memoire } from "./memoire.js"
 import type { BaremeInvaliditeDecesLiberal, ReglesDeLaPeriode, ReglesFiscales } from "./regles.js"

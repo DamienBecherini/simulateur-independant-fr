@@ -4,7 +4,7 @@
 
 import { z } from "zod"
 import type { Company, Entity, FinancialFlow, MicroEntreprise, Person, Portage, SessionState } from "../../../types.js"
-import { conditionsPortageRetenues } from "../options-du-comparateur.js"
+import { conditionsPortageRetenues } from "../conditions-du-portage.js"
 import { ANNEE_COURANTE, PREMIERE_ANNEE_DES_REGLES, reglesDeLAnnee, type ReglesFiscales } from "../regles.js"
 import { anneeDeLaSession, empreinteDeLaSession, ErreurOutil, genreDe, GENRES_D_ACTEUR, nomDe, phraseDeLaRelation, trouverActeur, TYPES_DE_FLUX } from "./commun.js"
 import { AnneeSchema, IdentifiantSchema, LIMITES, ListeDeMoisSchema } from "./limites.js"

@@ -4,7 +4,7 @@
 // la page officielle de la condition d'accès.
 
 import { euros, pourcent } from "@/backend/logic/format"
-import { libelleDuMois, lireMois } from "@/backend/logic/dispositifs"
+import { libelleDuMois, lireMois } from "@/backend/logic/mois-civil"
 import type { ReglesFiscales } from "@/backend/logic/regles"
 
 /** L'explication d'une option : son titre, quelques phrases, et la page officielle de ses conditions. */

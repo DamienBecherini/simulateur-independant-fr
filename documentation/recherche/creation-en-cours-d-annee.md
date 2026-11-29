@@ -34,7 +34,7 @@ Préparation du point 1 de la phase 15 de la feuille de route (« Prorata tempor
 |---|---|---|
 | Plafonds de la micro | `dispositifs.ts`, `prorataDesPlafonds` | jours d'activité / 365 l'année de création ; plusieurs micros réunies : la plus ancienne (ADR 018) |
 | ACRE de la micro | `dispositifs.ts`, `acreDeLAnnee` | mois par mois, jusqu'à la fin du 3e trimestre civil suivant ; 50 % ou 25 % selon la date |
-| Sortie du régime micro | `dispositifs.ts`, `auDelaDesPlafonds` | les années avant la création ne comptent pas ; l'année de création, au prorata |
+| Sortie du régime micro | `sortie-du-regime-micro.ts`, `auDelaDesPlafonds` | les années avant la création ne comptent pas ; l'année de création, au prorata |
 | CFE | `dispositifs.ts`, `partDeCFEDue` ; `frais-de-fonctionnement.ts` | 0 l'année de création, moitié l'année suivante, **dans les frais du comparateur seulement** (la simulation prend la CFE saisie) |
 | Zone franche ou QPV | `exoneration-de-zone.ts` | mois d'activité de l'année, plafond au prorata des mois |
 | Réserve légale | `simulation-au-reel.ts`, `etatAuDebutDeLaSimulation` | à zéro pour une société créée dans la session |

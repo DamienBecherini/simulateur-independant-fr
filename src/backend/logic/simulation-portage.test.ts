@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest"
 import { ConditionsPortageSchema, type ConditionsPortage } from "../../types.js"
 import { calculerBulletinDuPorte, reductionGenerale } from "./cotisationsSalarie.js"
-import { conditionsPortageParDefaut, conditionsPortageRetenues } from "./options-du-comparateur.js"
+import { conditionsPortageParDefaut, conditionsPortageRetenues } from "./conditions-du-portage.js"
 import { runMetaSimulation } from "./simulation-engine.js"
 import { fraisDeGestionDuMois, masseSalarialePourUneEnveloppe, parametresDuBulletinDuPorte } from "./simulation-portage.js"
 import { reglesDeTest } from "./testing/regles-de-test.js"

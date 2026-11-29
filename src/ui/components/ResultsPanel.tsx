@@ -22,7 +22,7 @@ import { Depliable } from "./Depliable"
 import { BoutonAjouterUnConjoint, type AjoutDuConjoint } from "./AjouterUnConjoint"
 import { ReplieEnResume } from "./ReplieEnResume"
 import { euros, pourcentDeNombre } from "@/backend/logic/format"
-import { libelleDuMois, lireMois } from "@/backend/logic/dispositifs"
+import { libelleDuMois, lireMois } from "@/backend/logic/mois-civil"
 
 type ResultsPanelProps = {
   report: SimulationReport | null

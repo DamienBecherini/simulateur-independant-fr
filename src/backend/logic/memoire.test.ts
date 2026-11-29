@@ -6,7 +6,7 @@ import { cleDeLaCaisse, type ParametresDeLaCaisse } from "./cotisations-liberale
 import { brutPourUnNet } from "./cotisationsSalarie.js"
 import { revenuAvantCotisationsPourUnNet } from "./cotisationsTNS.js"
 import { identifiant, memoire, sansMemoire } from "./memoire.js"
-import { conditionsPortageParDefaut } from "./options-du-comparateur.js"
+import { conditionsPortageParDefaut } from "./conditions-du-portage.js"
 import { avecUnePartDuPlafond } from "./plafond-entre-mandats.js"
 import { parametresDeLaCaisse } from "./professions.js"
 import { reglesPubliees } from "./regles.js"

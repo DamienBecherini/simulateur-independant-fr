@@ -3,7 +3,8 @@
 import { estEntrepriseOuMicro, STATUTS_FRAIS, STATUTS_SOCIETE } from "@/types"
 import type { ComparaisonOptions, Comparateur, Company, EpargneRetraiteDuComparateur, ConditionsPortage, ConditionsPortageRetenues, EffectifPortage, FraisFonctionnement, MicroEntreprise, ModeRepartition, OptimisationRemuneration, PosteFrais, DonneesDeLAnnee, ReglagesComparateur, RepartitionBenefice, SimulationAnnuelle, StatutCompare, StatutFrais, StatutSociete } from "@/types"
 import { euros, pourcent } from "@/backend/logic/format"
-import { avecLaRetraiteParDefaut, conditionsPortageRetenues, exigeLesQuatreTrimestres, LIBELLES_DES_CONDITIONS_PORTAGE, optionsDuComparateur } from "@/backend/logic/options-du-comparateur"
+import { conditionsPortageRetenues, LIBELLES_DES_CONDITIONS_PORTAGE } from "@/backend/logic/conditions-du-portage"
+import { avecLaRetraiteParDefaut, exigeLesQuatreTrimestres, optionsDuComparateur } from "@/backend/logic/options-du-comparateur"
 
 // Réglages proposés par défaut : ils vivent avec le moteur, pour servir aussi aux outils des clients d'IA (ADR 010).
 export { defaultComparisonOptions, defaultFraisFonctionnement } from "@/backend/logic/options-du-comparateur"

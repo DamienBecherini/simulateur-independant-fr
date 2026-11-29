@@ -5,10 +5,10 @@
 // d'affaires et réserve, bulletin du salarié porté, mutuelle ; le salaire rejoint ensuite le foyer de son titulaire.
 
 import type { ActivityResult, ConditionsPortageRetenues, DetailCotisationsSalarie, DetailPortage, Portage } from "../../types.js"
+import { conditionsPortageRetenues } from "./conditions-du-portage.js"
 import { calculerBulletinDuPorte, reductionGenerale, type BulletinDuPorte } from "./cotisationsSalarie.js"
 import { euros } from "./format.js"
 import { identifiant, memoire } from "./memoire.js"
-import { conditionsPortageRetenues } from "./options-du-comparateur.js"
 import type { ReglesFiscales } from "./regles.js"
 import { anomaliesDeLActivite, dirigeantsDe, revenusDe, total, type Contexte } from "./routage-des-flux.js"
 import { LIBELLE_DU_PORTAGE } from "./statuts.js"

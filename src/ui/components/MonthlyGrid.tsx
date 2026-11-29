@@ -10,7 +10,7 @@ import { deMois, donneesDeLaGrille, MOIS_ABREGES, nombreDeFluxParMois, versement
 import { MOIS } from "@/lib/export-commun"
 import { createId } from "@/lib/id"
 import { euros } from "@/backend/logic/format"
-import { libelleDuMois, lireMois } from "@/backend/logic/dispositifs"
+import { libelleDuMois, lireMois } from "@/backend/logic/mois-civil"
 import { avertissementsAvantLaCreation, moisAvantLaCreation } from "@/backend/logic/annee-de-creation"
 import { TriangleAlert } from "lucide-react"
 import { ajouterDansLesAnnees, modifierDansLesAnnees, modifierSerie, recopierFlux, repartirDansLesAnnees, repartirSurLAnnee, resumerMoisTouches, serieAilleurs, supprimerDansLesAnnees, supprimerSerie, type ChangementsDeFlux, type CibleDansLesAnnees, type MoisTouches, type PorteeRecurrence } from "@/lib/flux-recurrents"

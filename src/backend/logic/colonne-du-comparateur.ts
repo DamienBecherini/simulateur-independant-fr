@@ -8,7 +8,7 @@ import { epargneRetraiteDeLaColonne } from "./epargne-retraite-du-comparateur.js
 import { noteDuPortageEnZone } from "./exoneration-de-zone.js"
 import { ecartDeFrais } from "./frais-de-fonctionnement.js"
 import { beneficeGarde, perteDeLaSociete } from "./net-compare.js"
-import { conditionsPortageParDefaut, LIBELLES_DES_CONDITIONS_PORTAGE } from "./options-du-comparateur.js"
+import { conditionsPortageParDefaut, LIBELLES_DES_CONDITIONS_PORTAGE } from "./conditions-du-portage.js"
 import { euros, pourcent } from "./format.js"
 import { professionDe, reglesDeLaMicro, retraiteMicroDeLaProfession } from "./professions.js"
 import { evaluerProtectionSociale } from "./protection-sociale.js"
