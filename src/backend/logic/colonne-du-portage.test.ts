@@ -37,7 +37,7 @@ describe("convertirLActivite en portage salarial", () => {
     [relation("alice", "s1", "Président"), relation("bob", "s1", "Associé")],
     [["s1", "ca_services", 30000], ["s1", "ca_vente", 5000], ["s1", "deductible_expense", 2000], ["s1", "director_remuneration", 10000], ["s1", "dividends_payment", 4000]]
   )
-  const convertie = convertirLActivite(avecUneSociete, avecUneSociete.entities[2] as Extract<Entity, { type: "company" }>, "portage", 1, true, { tauxFraisDeGestion: 0.05 })
+  const convertie = convertirLActivite(avecUneSociete, avecUneSociete.entities[2] as Extract<Entity, { type: "company" }>, "portage", { garderLesDividendes: true, conditionsPortage: { tauxFraisDeGestion: 0.05 } })
   const flux = convertie.monthlyData.flatMap(mois => mois.flows).filter(f => f.entityId === "s1")
 
   it("l'activité devient une activité en portage, avec les conditions du comparateur, sans capital ni statut", () => {

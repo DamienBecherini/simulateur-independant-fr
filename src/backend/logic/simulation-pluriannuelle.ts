@@ -17,6 +17,7 @@ import { plafondsLaissesALAnneeSuivante } from "./epargne-retraite.js"
 import { avecLaCFEDeLAnnee, ecartDeFrais } from "./frais-de-fonctionnement.js"
 import { optimiserRemuneration } from "./optimisation-remuneration.js"
 import { premiereAnneeSimulable, reglesDeLAnnee, type ReglesFiscales } from "./regles.js"
+import { anneeDuContexte } from "./routage-des-flux.js"
 import { runMetaSimulation, type ContexteDeLAnnee } from "./simulation-engine.js"
 
 /** Tout ce qu'il faut pour simuler une année : ses données, ses règles et son contexte ; ou l'erreur qui l'en empêche. */
@@ -181,7 +182,7 @@ export function chiffreDAffairesPourUnNetDeLAnnee(session: SessionState, options
 function preparerLArbitrage(session: SessionState, options: ComparaisonOptions, annee: number) {
   const { donnees, regles, contexte } = preparerOuEchouer(session, annee)
   const source = activiteComparee(donnees, options.activityId)
-  const cfe = source ? avecLaCFEDeLAnnee(options, source, contexte.annee ?? regles.annee, regles) : { options }
+  const cfe = source ? avecLaCFEDeLAnnee(options, source, anneeDuContexte(contexte, regles), regles) : { options }
   return { donnees, regles, contexte, source, ...cfe }
 }
 

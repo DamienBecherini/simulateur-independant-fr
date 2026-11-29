@@ -12,7 +12,7 @@ import { acreDeLAnnee, chiffreAffairesReuni, economieACRE, microsReunies, noteAC
 import { ecrireMois, lireMois } from "./mois-civil.js"
 import { noteAnnonce, noteRetour } from "./sortie-du-regime-micro.js"
 import { avecLaZone, beneficeExonereDeLActivite, detailDeLaZone, zoneDeLActivite } from "./exoneration-de-zone.js"
-import { avertissementsAvantLaCreation } from "./annee-de-creation.js"
+import { avertissementsAvantLaCreation, champDeLAnneeDeCreation, periodeDeLActivite } from "./annee-de-creation.js"
 import { anneeSimulee, anomaliesDeLActivite, dirigeantsDe, revenusDe, total, type Contexte } from "./routage-des-flux.js"
 import { deplacementsProfessionnels, detailDeplacements, detailProfession, detailSalaries, masseSalariale } from "./details-des-activites.js"
 
@@ -149,6 +149,7 @@ export function simulerMicroEntreprise(ctx: Contexte, micro: MicroEntreprise): A
     revenuVerse,
     resultatConserve: 0,
     beneficiaireIds: titulaire ? [titulaire] : [],
+    ...champDeLAnneeDeCreation(periodeDeLActivite(micro.dateDeCreation, anneeSimulee(ctx))),
     versementLiberatoire: { ...vfl, plafondRfr: Math.round(vfl.plafondRfr) },
     formationProfessionnelle: Math.round(resultat.formationProfessionnelle),
     ...detailSalaries(masse),

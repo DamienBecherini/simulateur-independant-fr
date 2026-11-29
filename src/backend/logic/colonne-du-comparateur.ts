@@ -14,6 +14,7 @@ import { professionDe, reglesDeLaMicro, retraiteMicroDeLaProfession } from "./pr
 import { evaluerProtectionSociale } from "./protection-sociale.js"
 import { periodeDeLActivite, reglesDeLaPeriode } from "./annee-de-creation.js"
 import type { ProfessionReglementee, ReglesFiscales } from "./regles.js"
+import { anneeDuContexte } from "./routage-des-flux.js"
 import type { ContexteDeLAnnee } from "./simulation-engine.js"
 import { LIBELLE_DU_PORTAGE, LIBELLES_DES_STATUTS } from "./statuts.js"
 
@@ -265,9 +266,9 @@ export function raisonDeNonRetenue(colonne: FaitsDeLaColonne, profession: Profes
 export function scenarioDeLaColonne({ source, options, regles, contexte }: ColonneEtudiee, statut: StatutCompare, simulation: SimulationDeLaColonne): ScenarioStatut {
   const activite = simulation.report.activities.find(a => a.entityId === source.id)
   const caMicro = chiffreAffairesDeLaMicro(simulation.session.monthlyData, source.id)
-  const { horsPlafond, reglesMicro, ...acre } = microDeLaColonne(simulation, source.id, regles, contexte.annee ?? regles.annee)
+  const { horsPlafond, reglesMicro, ...acre } = microDeLaColonne(simulation, source.id, regles, anneeDuContexte(contexte, regles))
   const { notes, ...ferme } = regimeFerme(statut, source.id, contexte)
-  const { notes: notesDuPortage, ...portage } = colonneDuPortage(statut, { source, regles }, contexte.annee ?? regles.annee, simulation, activite)
+  const { notes: notesDuPortage, ...portage } = colonneDuPortage(statut, { source, regles }, anneeDuContexte(contexte, regles), simulation, activite)
   const { resultatConserveActivite, ...details } = detailsDeLActivite(activite, [...notes, ...notesDuPortage, ...noteDuPlafond(statut, simulation.remunerationPlafonnee)])
   const nonCouverte = remunerationNonCouverte(activite?.partage) ? { remunerationNonCouverte: true as const } : {}
   const epargneRetraite = epargneRetraiteDeLaColonne(simulation.report, simulation.session, source.id)
@@ -279,7 +280,7 @@ export function scenarioDeLaColonne({ source, options, regles, contexte }: Colon
     telleQueSaisie: estTelleQueSaisie(statut, source, options),
     ecartDeFrais: ecartDeFrais(statut, statutActuel(source), options),
     // Au réel, les règles de la période de l'activité : sans minimum de retraite de base sous 90 jours d'activité (ADR 020).
-    protectionSociale: evaluerProtectionSociale(statut, { ...assiettesDeProtection(activite), chiffreAffairesMicro: caMicro, ...acre }, estMicro(statut) ? reglesMicro : reglesDeLaPeriode(regles, periodeDeLActivite(source.dateDeCreation, contexte.annee ?? regles.annee))),
+    protectionSociale: evaluerProtectionSociale(statut, { ...assiettesDeProtection(activite), chiffreAffairesMicro: caMicro, ...acre }, estMicro(statut) ? reglesMicro : reglesDeLaPeriode(regles, periodeDeLActivite(source.dateDeCreation, anneeDuContexte(contexte, regles)))),
     ...montantsDuBilan(simulation.report),
     resultatConserveActivite,
     horsPlafond,

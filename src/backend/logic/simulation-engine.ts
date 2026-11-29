@@ -7,9 +7,7 @@
 import type { ActivityResult, Company, DonneesDeLAnnee, MicroEntreprise, Person, Portage, SimulationReport } from "../../types.js"
 import { buildFoyers } from "./foyers.js"
 import type { ReglesFiscales } from "./regles.js"
-import { aggregateAnnualFlowsByEntity, anneeSimulee, bulletinsDesSalaries, cotisationsSalarialesParPersonne, somme, type Contexte, type ContexteDeLAnnee } from "./routage-des-flux.js"
-import { anneeDeCreation } from "./annee-de-creation.js"
-import { ecrireMois } from "./mois-civil.js"
+import { aggregateAnnualFlowsByEntity, anneeDuContexte, bulletinsDesSalaries, cotisationsSalarialesParPersonne, somme, type Contexte, type ContexteDeLAnnee } from "./routage-des-flux.js"
 import { SIMULATION_PAR_STATUT } from "./simulation-au-reel.js"
 import { simulerMicroEntreprise } from "./simulation-micro.js"
 import { simulerPortage } from "./simulation-portage.js"
@@ -31,19 +29,11 @@ export type { ContexteDeLAnnee } from "./routage-des-flux.js"
  * imposable : le second calcul ne déplace donc pas la limite.
  */
 
+/** Le calcul d'une activité ; chaque statut écrit son année de création (`champDeLAnneeDeCreation`, ADR 020). */
 function simulerActivite(ctx: Contexte, activite: Company | MicroEntreprise | Portage): ActivityResult {
-  if (activite.type === "micro-entreprise") return avecLAnneeDeCreation(simulerMicroEntreprise(ctx, activite), activite.dateDeCreation, anneeSimulee(ctx))
+  if (activite.type === "micro-entreprise") return simulerMicroEntreprise(ctx, activite)
   if (activite.type === "portage") return simulerPortage(ctx, activite)
-  return avecLAnneeDeCreation(SIMULATION_PAR_STATUT[activite.legalStatus](ctx, activite), activite.dateDeCreation, anneeSimulee(ctx))
-}
-
-/**
- * Le résultat d'une activité, avec son année de création quand l'année simulée l'est (ADR 020). Les limites réduites,
- * propres au statut, sont celles que le calcul de l'activité y a déjà mises (simulation-au-reel.ts).
- */
-function avecLAnneeDeCreation(resultat: ActivityResult, dateDeCreation: string | undefined, annee: number): ActivityResult {
-  const creation = anneeDeCreation(dateDeCreation, annee)
-  return creation ? { ...resultat, anneeDeCreation: { ...resultat.anneeDeCreation, creation: ecrireMois(creation.creation), mois: creation.mois } } : resultat
+  return SIMULATION_PAR_STATUT[activite.legalStatus](ctx, activite)
 }
 
 function arrondirActivite(activite: ActivityResult): ActivityResult {
@@ -84,7 +74,7 @@ function fixerLeVersementMaximal(ctx: Contexte, personId: string): void {
 export function runMetaSimulation(session: DonneesDeLAnnee, regles: ReglesFiscales, contexte: ContexteDeLAnnee = {}): SimulationReport {
   const foyersFiscaux = buildFoyers(session, regles.IR.partsParEnfant)
   const flux = aggregateAnnualFlowsByEntity(session)
-  const salaries = bulletinsDesSalaries(session, flux, regles, contexte.annee ?? regles.annee)
+  const salaries = bulletinsDesSalaries(session, flux, regles, anneeDuContexte(contexte, regles))
   const cotisationsSalariales = cotisationsSalarialesParPersonne(session, flux, salaries)
   /** Un contexte neuf, aucun revenu encore inscrit, pour un calcul des activités avec ces déductions d'épargne retraite. */
   const nouveauContexte = (deductionsDuRevenuProfessionnel: ReadonlyMap<string, DeductionDuRevenuProfessionnel>): Contexte => ({ session, regles, annee: contexte, foyers: foyersFiscaux, flux, cotisationsSalariales, salaries, revenus: new Map(), nonRattache: 0, deductionsDuRevenuProfessionnel, revenusProfessionnelsDeductibles: [] })
@@ -101,7 +91,7 @@ export function runMetaSimulation(session: DonneesDeLAnnee, regles: ReglesFiscal
   const foyers = foyersFiscaux.map(foyer => calculerFoyer(ctx, foyer, sansDeduction))
 
   return {
-    annee: contexte.annee ?? regles.annee,
+    annee: anneeDuContexte(contexte, regles),
     anneeDesRegles: regles.annee,
     avertissements: contexte.avertissements ?? [],
     bilan: calculerBilan(ctx, activities, persons, foyers),

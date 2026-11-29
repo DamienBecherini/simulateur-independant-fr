@@ -21,6 +21,7 @@ import { vueDeLAnnee } from "./annees.js"
 import { activiteComparee } from "./conversion-de-statut.js"
 import { avecLaCFEDeLAnnee } from "./frais-de-fonctionnement.js"
 import { optionsDuComparateur, PART_MISE_EN_RESERVE_PAR_DEFAUT } from "./options-du-comparateur.js"
+import { anneeDuContexte } from "./routage-des-flux.js"
 import { sessionConvertie } from "./simulation-d-un-statut.js"
 import { simulerLesAnnees, type AnneePreparee } from "./simulation-pluriannuelle.js"
 
@@ -32,7 +33,7 @@ function simulerAvec(session: SessionState, activityId: string, reglages: Reglag
   return simulerLesAnnees(session, ({ donnees, regles, contexte }: AnneePreparee) => {
     const source = activiteComparee(donnees, activityId)
     if (!source) return donnees
-    const annee = contexte.annee ?? regles.annee
+    const annee = anneeDuContexte(contexte, regles)
     // Les réglages de l'année : la rémunération saisie pour elle (sinon celle de sa grille), les frais avec sa CFE.
     const options = avecLaCFEDeLAnnee(optionsDuComparateur(vueDeLAnnee(session, annee), activityId, reglages), source, annee, regles).options
     return sessionConvertie({ donnees, source, options, regles, contexte }, statut, plan?.get(annee) ?? 0)

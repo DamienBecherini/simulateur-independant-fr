@@ -9,6 +9,7 @@ import { montantBaremeKilometrique } from "./frais-kilometriques.js"
 import { moisAvantLaCreation } from "./annee-de-creation.js"
 import type { ReglesFiscales } from "./regles.js"
 import { PRECISION_REMUNERATION, remunerationMaximale } from "./remuneration-maximale.js"
+import { anneeDuContexte } from "./routage-des-flux.js"
 import { runMetaSimulation } from "./simulation-engine.js"
 
 /*
@@ -76,11 +77,11 @@ function deplacementsRembourses(source: Activite, statut: StatutCompare, regles:
  * salarial, l'activité prend les conditions de société de portage des réglages.
  */
 export function sessionConvertie({ donnees, source, options, regles, contexte }: Pick<ColonneEtudiee, "donnees" | "source" | "options" | "regles"> & Partial<Pick<ColonneEtudiee, "contexte">>, statut: StatutCompare, dividendes: number | null): DonneesDeLAnnee {
-  const convertie = convertirLActivite(donnees, source, statut, options.partBncPrestations, dividendes === null, options.portage)
+  const convertie = convertirLActivite(donnees, source, statut, { partBncPrestations: options.partBncPrestations, garderLesDividendes: dividendes === null, conditionsPortage: options.portage })
   const monthlyData = [...convertie.monthlyData]
   // La rémunération et les dividendes calculés sont saisis sur un seul mois : seuls les totaux annuels comptent. C'est
   // janvier, ou le mois de création d'une activité créée dans l'année, pour ne rien saisir avant elle (ADR 020).
-  const mois = moisAvantLaCreation(source.dateDeCreation, contexte?.annee ?? regles.annee).length % 12
+  const mois = moisAvantLaCreation(source.dateDeCreation, anneeDuContexte(contexte, regles)).length % 12
   monthlyData[mois] = { ...monthlyData[mois], flows: [...monthlyData[mois].flows, ...fluxAjoutes(source, statut, options, dividendes), ...deplacementsRembourses(source, statut, regles)] }
   return { ...convertie, monthlyData }
 }

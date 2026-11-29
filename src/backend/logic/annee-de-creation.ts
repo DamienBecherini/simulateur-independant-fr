@@ -14,8 +14,8 @@
  * Le simulateur ne connaît que le mois de création : l'activité commence le 1er de ce mois.
  */
 
-import type { FinancialFlow, MonthlyGridData } from "../../types.js"
-import { joursDActivite, libelleDuMois, lireMois, type MoisCivil } from "./mois-civil.js"
+import type { ActivityResult, FinancialFlow, MonthlyGridData } from "../../types.js"
+import { ecrireMois, joursDActivite, libelleDuMois, lireMois, type MoisCivil } from "./mois-civil.js"
 import { euros } from "./format.js"
 import { identifiant, memoire } from "./memoire.js"
 import type { BaremeInvaliditeDecesLiberal, ReglesDeLaPeriode, ReglesFiscales } from "./regles.js"
@@ -50,6 +50,15 @@ export function periodeDeLActivite(dateDeCreation: string | undefined, annee: nu
   if (creation) return { cas: "creation", ...creation }
   const apres = creationApres(dateDeCreation, annee)
   return apres ? { cas: "avant", creation: apres } : { cas: "entiere" }
+}
+
+/**
+ * Le champ `anneeDeCreation` du résultat d'une activité l'année de sa création : son mois de création, ses mois
+ * d'activité et les limites réduites propres à son statut, que le détail de la carte rappelle sous les montants ; rien
+ * les autres années. Seul endroit qui l'écrit, pour chaque statut.
+ */
+export function champDeLAnneeDeCreation(periode: PeriodeDeLActivite, limites: { plafondSecuriteSociale?: number; plafondTauxReduitIS?: number } = {}): Pick<ActivityResult, "anneeDeCreation"> {
+  return periode.cas === "creation" ? { anneeDeCreation: { creation: ecrireMois(periode.creation), mois: periode.mois, ...limites } } : {}
 }
 
 /** Les minimums d'une année où la retraite de base n'en a pas : moins de jours d'affiliation que le seuil. */
@@ -163,9 +172,9 @@ const PREMIER_EXERCICE = "Le premier exercice est compté sur l'année civile ; 
 /**
  * Ce que les résultats disent de l'année de création d'un indépendant (EI au réel ; gérant d'EURL, `societe` : avec la
  * limite de l'impôt sur les sociétés). `regles` sont celles de l'année entière ; `ecart`, les cotisations de l'année de
- * création moins celles d'une année pleine.
+ * création moins celles d'une année pleine ; `minimumsAppliques`, des cotisations minimales sont dues.
  */
-export function noteDeCreationIndependant(a: AnneeDeCreation, regles: ReglesFiscales, ecart: number, minimumsAppliques: boolean, societe: boolean): string {
+export function noteDeCreationIndependant(a: AnneeDeCreation, regles: ReglesFiscales, ecart: number, { minimumsAppliques, societe }: { minimumsAppliques: boolean; societe: boolean }): string {
   const plafond = regles.TNS.plafondSecuriteSociale * (a.mois / 12)
   const phrases = [`Année de création (${periodeEnClair(a)}) : les cotisations se calculent sur un plafond de la sécurité sociale réduit aux mois d'activité, ${euros(plafond)}.`]
   if (Math.abs(ecart) >= 1) {
@@ -206,16 +215,27 @@ interface SaisiAvantLaCreation {
   montants: { nature: string; montant: number }[]
 }
 
-/** La nature d'un flux d'activité, telle que l'avertissement la nomme. */
-function natureDuFlux(type: FinancialFlow["type"]): string {
-  if (type.startsWith("ca_")) return "de chiffre d'affaires"
-  if (type === "deductible_expense" || type === "expense") return "de charges"
-  if (type === "director_remuneration") return "de rémunération du dirigeant"
-  if (type === "dividends_payment") return "de dividendes"
-  return "d'autres montants"
-}
+/** Les natures des montants, dans l'ordre où l'avertissement les cite. */
+const NATURES = ["de chiffre d'affaires", "de charges", "de rémunération du dirigeant", "de dividendes", "d'autres montants"] as const
+type Nature = (typeof NATURES)[number]
 
-const NATURES = ["de chiffre d'affaires", "de charges", "de rémunération du dirigeant", "de dividendes", "d'autres montants"]
+/** La nature de chaque type de flux, telle que l'avertissement la nomme ; un type ajouté ne compile pas sans la sienne. */
+const NATURE_DU_FLUX: Record<FinancialFlow["type"], Nature> = {
+  ca_services: "de chiffre d'affaires",
+  ca_vente: "de chiffre d'affaires",
+  ca_micro_services_bic: "de chiffre d'affaires",
+  ca_micro_services_bnc: "de chiffre d'affaires",
+  ca_micro_vente: "de chiffre d'affaires",
+  deductible_expense: "de charges",
+  expense: "de charges",
+  director_remuneration: "de rémunération du dirigeant",
+  dividends_payment: "de dividendes",
+  are: "d'autres montants",
+  salary: "d'autres montants",
+  other_taxable_income: "d'autres montants",
+  versement_per: "d'autres montants",
+  income: "d'autres montants"
+}
 
 /** Les mois de l'année antérieurs à la création (0 pour janvier) : tous pour une année avant la création. */
 export function moisAvantLaCreation(dateDeCreation: string | undefined, annee: number): number[] {
@@ -231,8 +251,8 @@ function saisiAvantLaCreation(monthlyData: MonthlyGridData, entityId: string, da
   if (avant.length === 0) return null
   const flux = monthlyData.filter(m => avant.includes(m.month)).flatMap(m => m.flows.filter(f => f.entityId === entityId && f.amount !== 0).map(f => ({ ...f, month: m.month })))
   if (flux.length === 0) return null
-  const parNature = new Map<string, number>()
-  for (const f of flux) parNature.set(natureDuFlux(f.type), (parNature.get(natureDuFlux(f.type)) ?? 0) + f.amount)
+  const parNature = new Map<Nature, number>()
+  for (const f of flux) parNature.set(NATURE_DU_FLUX[f.type], (parNature.get(NATURE_DU_FLUX[f.type]) ?? 0) + f.amount)
   return {
     mois: [...new Set(flux.map(f => f.month))].sort((a, b) => a - b),
     montants: NATURES.filter(nature => parNature.has(nature)).map(nature => ({ nature, montant: parNature.get(nature) ?? 0 }))

@@ -14,8 +14,9 @@ import type { ContexteDeLAnnee } from "./simulation-engine.js"
  * valident 4 trimestres de retraite : sans salaire, le président de SASU n'en valide aucun.
  *
  * La courbe n'est ni lisse ni monotone (tranches du barème, seuils des cotisations, décote) : on la parcourt sur
- * une grille d'une soixantaine de points, puis à 100 € près autour des meilleurs. Une simulation coûte moins d'une
- * milliseconde : le calcul complet reste sous la seconde.
+ * une grille d'une soixantaine de points, puis à 100 € près autour des meilleurs. Chaque point est une simulation
+ * entière de l'année : quelques millisecondes pour une session qui compte une SASU (audit de qualité de novembre 2026,
+ * § 2.6), d'où les recherches gardées en mémoire (memoire.ts) et, dans la démo web, le calcul dans un worker.
  *
  * Chaque point est une colonne simulée par simulation-d-un-statut.ts, comme dans le comparateur, qui appelle cet
  * arbitrage au meilleur net.

@@ -5,6 +5,7 @@ import type { ComparaisonResult, OptimisationRemuneration, RaisonDeNonRetenue, R
 import { ecartSigne, euros } from "@/backend/logic/format"
 import { netCompare } from "@/backend/logic/net-compare"
 import { AUCUNE_CHARGE, SANS_CHIFFRE_D_AFFAIRES } from "@/backend/logic/options-du-comparateur"
+import { tauxGlobalDePrelevement } from "./lignes-du-bilan"
 
 /**
  * Ce que la barre retient du comparateur : l'activité comparée (`null` quand seuls des couples sont comparés), le
@@ -65,10 +66,10 @@ export function porteurDeLaPremiereAlerte(report: SimulationReport | null): stri
 export const cleDuFoyer = (personIds: string[]) => `foyer:${personIds.join("-")}`
 export const cleDeLActivite = (entityId: string) => `activite:${entityId}`
 
-/** Taux global de prélèvement de l'année, comme dans le bilan des résultats. */
+/** Taux global de prélèvement de l'année, comme dans le bilan des résultats (même calcul que les exports). */
 export function tauxDePrelevement(report: SimulationReport): string | null {
-  const base = report.bilan.revenusAvantPrelevements
-  return base > 0 ? (report.bilan.totalPrelevements / base).toLocaleString("fr-FR", { style: "percent", maximumFractionDigits: 1 }) : null
+  const taux = tauxGlobalDePrelevement(report.bilan.totalPrelevements, report.bilan.revenusAvantPrelevements)
+  return taux === null ? null : taux.toLocaleString("fr-FR", { style: "percent", maximumFractionDigits: 1 })
 }
 
 /**

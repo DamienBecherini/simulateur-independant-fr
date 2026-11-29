@@ -10,6 +10,7 @@ import { AUCUNE_CHARGE, avecLaRemunerationDeLaGrille, ECART_NEGLIGEABLE, exigeLe
 import { microInterdite, professionDe, raisonMicroInterdite } from "./professions.js"
 import type { ProfessionReglementee, ReglesFiscales } from "./regles.js"
 import { avecLesReglages, simulerScenario, toutEnDividendes } from "./simulation-d-un-statut.js"
+import { anneeDuContexte } from "./routage-des-flux.js"
 import { runMetaSimulation, type ContexteDeLAnnee } from "./simulation-engine.js"
 import { sousLaSituationSaisie, type ReferenceDeLaSituationSaisie } from "./sous-la-situation-saisie.js"
 import { totalDeLaGrille } from "./total-de-la-grille.js"
@@ -182,7 +183,7 @@ function repartitionSaisie({ partage, impotSurLeRevenu, prelevementsSociaux }: S
 export function colonneDuComparateur(session: DonneesDeLAnnee, optionsSaisies: ComparaisonOptions, regles: ReglesFiscales, contexte: ContexteDeLAnnee): ({ colonne: ColonneEtudiee } & Pick<ComparaisonResult, "noteCFE" | "partCFE">) | null {
   const source = activiteComparee(session, optionsSaisies.activityId)
   if (!source) return null
-  const { options, ...cfe } = avecLaCFEDeLAnnee(avecLaRemunerationDeLaGrille(optionsSaisies, session), source, contexte.annee ?? regles.annee, regles)
+  const { options, ...cfe } = avecLaCFEDeLAnnee(avecLaRemunerationDeLaGrille(optionsSaisies, session), source, anneeDuContexte(contexte, regles), regles)
   return { colonne: { donnees: session, source, options, regles, contexte }, ...cfe }
 }
 

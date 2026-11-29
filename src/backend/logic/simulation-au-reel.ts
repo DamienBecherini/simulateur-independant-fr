@@ -15,9 +15,9 @@ import { partsDuPlafond } from "./plafond-entre-mandats.js"
 import { remunerationMaximale } from "./remuneration-maximale.js"
 import type { ParametresDeLaCaisse } from "./cotisations-liberales.js"
 import { avertissementsDeLaProfession, parametresDeLaCaisse, professionDe } from "./professions.js"
-import { ecrireMois, lireMois } from "./mois-civil.js"
+import { lireMois } from "./mois-civil.js"
 import { noteSortie } from "./sortie-du-regime-micro.js"
-import { avertissementsAvantLaCreation, noteAvantLaCreation, noteDeCreationIndependant, noteDeCreationSociete, periodeDeLActivite, reglesDeLaPeriode, type PeriodeDeLActivite } from "./annee-de-creation.js"
+import { avertissementsAvantLaCreation, champDeLAnneeDeCreation, noteAvantLaCreation, noteDeCreationIndependant, noteDeCreationSociete, periodeDeLActivite, reglesDeLaPeriode, type PeriodeDeLActivite } from "./annee-de-creation.js"
 import { avecLaZone, beneficeExonereDeLActivite, detailDeLaZone, parametresDExoneration, zoneDeLActivite } from "./exoneration-de-zone.js"
 import { anneeSimulee, anomaliesDeLActivite, associesDe, attribuerResultatSociete, dirigeantsDe, revenusDe, total, verserDividendes, verserRemuneration, type Contexte } from "./routage-des-flux.js"
 import { deplacementsProfessionnels, detailDeplacements, detailProfession, detailSalaries, masseSalariale } from "./details-des-activites.js"
@@ -88,11 +88,6 @@ function limitesDeLaSociete(statut: StatutSociete, regles: ReglesDeLaPeriode, re
   const presidentSeul = remunerationNette > 0 && !plafondPartage
   const plafond = statut === "EURL" ? regles.TNS.plafondSecuriteSociale : presidentSeul ? regles.regimeGeneral.plafondSecuriteSociale : undefined
   return { plafondTauxReduitIS: regles.IS.plafondTauxReduit, ...(plafond === undefined ? {} : { plafondSecuriteSociale: plafond }) }
-}
-
-/** L'année de création et ses limites réduites, que le détail de la carte rappelle sous les montants ; rien sinon. */
-function limitesDeLAnneeDeCreation(periode: PeriodeDeLActivite, limites: { plafondSecuriteSociale?: number; plafondTauxReduitIS?: number }): Pick<ActivityResult, "anneeDeCreation"> {
-  return periode.cas === "creation" ? { anneeDeCreation: { creation: ecrireMois(periode.creation), mois: periode.mois, ...limites } } : {}
 }
 
 /**
@@ -168,7 +163,7 @@ function notesDeCreationDeLaSociete(periode: PeriodeDeLActivite, statut: StatutS
   if (periode.cas !== "creation") return noteDeLaPeriode(periode, anneeSimulee(ctx))
   if (statut === "SASU") return [noteDeCreationSociete(periode, deLAnnee, resultat.remunerationNette > 0)]
   const ecart = resultat.cotisationsSociales - enAnneePleine().cotisationsSociales
-  return [noteDeCreationIndependant(periode, deLAnnee, ecart, (resultat.cotisationsTNS?.supplementMinimum ?? 0) > 0, true)]
+  return [noteDeCreationIndependant(periode, deLAnnee, ecart, { minimumsAppliques: (resultat.cotisationsTNS?.supplementMinimum ?? 0) > 0, societe: true })]
 }
 
 function simulerSocieteIS(ctx: Contexte, societe: Company, statut: StatutSociete): ActivityResult {
@@ -200,7 +195,7 @@ function simulerSocieteIS(ctx: Contexte, societe: Company, statut: StatutSociete
 
   verserRemuneration(ctx, societe, { nette: resultat.remunerationNette, imposable: resultat.remunerationImposable - montantDeduit(epargneRetraite), cotisations: resultat.cotisationsSociales - resultat.cotisationsSurDividendes }, warnings)
   attribuerResultatSociete(ctx, societe, resultat)
-  verserDividendes(ctx, societe, { verses: resultat.dividendesVerses, soumisPS: resultat.dividendesSoumisPS, cotisations: resultat.cotisationsSurDividendes }, warnings)
+  verserDividendes(ctx, societe, statut, { verses: resultat.dividendesVerses, soumisPS: resultat.dividendesSoumisPS, cotisations: resultat.cotisationsSurDividendes }, warnings)
 
   const activite: ActivityResult = {
     entityId: societe.id,
@@ -225,7 +220,7 @@ function simulerSocieteIS(ctx: Contexte, societe: Company, statut: StatutSociete
     ...(limite === undefined ? {} : { limiteDeRemuneration: limite }),
     ...detailProfession(profession, deLAnnee, false),
     ...(notes.length > 0 ? { dispositifs: notes } : {}),
-    ...limitesDeLAnneeDeCreation(periode, limitesDeLaSociete(statut, deLaPeriode, resultat.remunerationNette, plafond !== undefined)),
+    ...champDeLAnneeDeCreation(periode, limitesDeLaSociete(statut, deLaPeriode, resultat.remunerationNette, plafond !== undefined)),
     ...avecLEpargneRetraite(epargneRetraite),
     warnings
   }
@@ -283,7 +278,7 @@ function simulerEntrepriseIndividuelle(ctx: Contexte, entreprise: Company): Acti
   const warnings = [...resultat.warnings, ...avertissementsDeLaProfession(profession, "EI"), ...anomaliesDeLActivite(ctx, entreprise), ...avertissementsAvantLaCreation(ctx.session.monthlyData, entreprise, anneeSimulee(ctx))]
   const notes =
     periode.cas === "creation"
-      ? [noteDeCreationIndependant(periode, deLAnnee, resultat.cotisationsSociales - calculerEI(entrees, deLAnnee, caisseDeLActivite(ctx, entreprise, deLAnnee)).cotisationsSociales, resultat.cotisationsTNS.supplementMinimum > 0, false)]
+      ? [noteDeCreationIndependant(periode, deLAnnee, resultat.cotisationsSociales - calculerEI(entrees, deLAnnee, caisseDeLActivite(ctx, entreprise, deLAnnee)).cotisationsSociales, { minimumsAppliques: resultat.cotisationsTNS.supplementMinimum > 0, societe: false })]
       : noteDeLaPeriode(periode, anneeSimulee(ctx))
   const sortie = detailSortieDuRegimeMicro(ctx, entreprise.id)
   const dispositifs = [...(sortie.dispositifs ?? []), ...notes]
@@ -331,7 +326,7 @@ function simulerEntrepriseIndividuelle(ctx: Contexte, entreprise: Company): Acti
     ...detailDeplacements(entreprise, deplacements, true),
     ...sortie,
     ...(dispositifs.length > 0 ? { dispositifs } : {}),
-    ...limitesDeLAnneeDeCreation(periode, { plafondSecuriteSociale: deLaPeriode.TNS.plafondSecuriteSociale }),
+    ...champDeLAnneeDeCreation(periode, { plafondSecuriteSociale: deLaPeriode.TNS.plafondSecuriteSociale }),
     ...detailProfession(profession, deLAnnee, false),
     ...avecLEpargneRetraite(epargneRetraite),
     warnings

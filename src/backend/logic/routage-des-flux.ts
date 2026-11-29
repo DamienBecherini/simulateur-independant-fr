@@ -4,7 +4,7 @@
 // dividendes, bénéfices, prélèvements) selon les relations de la session. Partagé par les modules du moteur, que
 // simulation-engine.ts enchaîne.
 
-import type { Company, DeductionDuRevenuProfessionnel, DonneesDeLAnnee, EtatDeLaSociete, FinancialFlow, SalarieDeLActivite } from "../../types.js"
+import type { Company, DeductionDuRevenuProfessionnel, DonneesDeLAnnee, EtatDeLaSociete, FinancialFlow, SalarieDeLActivite, StatutSociete } from "../../types.js"
 import { brutPourUnNet, calculerCotisationsSalarie } from "./cotisationsSalarie.js"
 import type { PlafondsHerites, RevenuProfessionnelDeLActivite } from "./epargne-retraite.js"
 import type { Foyer } from "./foyers.js"
@@ -135,7 +135,6 @@ export function total(ctx: Contexte, entityId: string, ...types: FlowType[]): nu
   return types.reduce((somme, type) => somme + (flux?.[type] ?? 0), 0)
 }
 
-/** Personnes reliées à une activité par l'un des types de relation donnés, sans doublon, dans l'ordre des relations. */
 /**
  * Qui dirige l'activité (dirigeant d'une société, titulaire), et qui en est associé : les rôles qu'en donne la table
  * des règles de structure, selon la forme de l'activité. Le président d'une SASU ne reçoit donc des dividendes que
@@ -195,17 +194,17 @@ export function attribuerResultatSociete(ctx: Contexte, societe: Company, result
 }
 
 /** Dividendes versés par une société qui n'a pas d'associé relié : à qui les verser, et comment le dire. */
-const DIVIDENDES_SANS_ASSOCIE = {
+const DIVIDENDES_SANS_ASSOCIE: Record<StatutSociete, string> = {
   SASU: "Dividendes versés sans associé : non routés vers un foyer. Reliez une personne à la société par « Associé » ; son président n'en reçoit que s'il est aussi associé.",
   EURL: "Dividendes versés sans associé : non routés vers un foyer. Reliez une personne à la société par « Gérant » ou « Associé »."
 }
 
 /** Les dividendes sont partagés à parts égales entre les associés de la société. */
-export function verserDividendes(ctx: Contexte, societe: Company, dividendes: { verses: number; soumisPS: number; cotisations: number }, warnings: string[]) {
+export function verserDividendes(ctx: Contexte, societe: Company, statut: StatutSociete, dividendes: { verses: number; soumisPS: number; cotisations: number }, warnings: string[]) {
   if (dividendes.verses <= 0) return
   const associes = associesDe(ctx, societe)
   if (associes.length === 0) {
-    warnings.push(societe.legalStatus === "SASU" ? DIVIDENDES_SANS_ASSOCIE.SASU : DIVIDENDES_SANS_ASSOCIE.EURL)
+    warnings.push(DIVIDENDES_SANS_ASSOCIE[statut])
     ctx.nonRattache += dividendes.verses - dividendes.cotisations
     return
   }
@@ -222,7 +221,12 @@ export function verserDividendes(ctx: Contexte, societe: Company, dividendes: { 
 
 /** Année simulée : celle de la session, ou celle des règles pour une simulation d'un an. */
 export function anneeSimulee(ctx: Contexte): number {
-  return ctx.annee.annee ?? ctx.regles.annee
+  return anneeDuContexte(ctx.annee, ctx.regles)
+}
+
+/** L'année simulée d'après le contexte d'un calcul : la sienne, ou à défaut celle des règles. */
+export function anneeDuContexte(contexte: Pick<ContexteDeLAnnee, "annee"> | undefined, regles: Pick<ReglesFiscales, "annee">): number {
+  return contexte?.annee ?? regles.annee
 }
 
 export function somme<T>(elements: T[], valeur: (element: T) => number): number {

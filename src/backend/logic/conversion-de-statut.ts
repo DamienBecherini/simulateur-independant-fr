@@ -200,12 +200,19 @@ function relationsCibles(session: DonneesDeLAnnee, source: Activite, statut: Sta
   return estSocieteIS(statut) ? [...autres, ...dirigeant, ...associes.map(id => lien(id, "Associé"))] : [...autres, ...dirigeant]
 }
 
+/** Ce qui règle une conversion : part des prestations en BNC, dividendes de la grille gardés, conditions du portage. */
+export interface ReglagesDeLaConversion {
+  partBncPrestations?: number
+  garderLesDividendes?: boolean
+  conditionsPortage?: ConditionsPortage
+}
+
 /**
  * Données de l'année dans lesquelles l'activité a pris le statut demandé : entité, relations et flux convertis, sans
  * rien ajouter. Les dividendes saisis sont gardés tels quels si on le demande, quand le statut cible est une société ;
  * en portage salarial, l'activité prend les conditions de société de portage données.
  */
-export function convertirLActivite(session: DonneesDeLAnnee, source: Activite, statut: StatutCompare, partBncPrestations = 1, garderLesDividendes = false, conditionsPortage?: ConditionsPortage): DonneesDeLAnnee {
+export function convertirLActivite(session: DonneesDeLAnnee, source: Activite, statut: StatutCompare, { partBncPrestations = 1, garderLesDividendes = false, conditionsPortage }: ReglagesDeLaConversion = {}): DonneesDeLAnnee {
   const partBnc = Math.min(1, Math.max(0, partBncPrestations))
   const monthlyData = session.monthlyData.map(mois => ({
     ...mois,
