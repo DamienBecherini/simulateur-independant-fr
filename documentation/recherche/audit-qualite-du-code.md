@@ -398,8 +398,8 @@ Chaque chantier tient sur une branche, avec la vérification complète verte. L'
 
 | N° | Chantier | Constat | Effort | Risque sur les calculs |
 |---|---|---|---|---|
-| 7 | Rangement : `mois-civil.ts`, la zone et la sortie du régime micro hors de `dispositifs.ts`, les conditions du portage hors des réglages du comparateur, `totalDeLaGrille`, les petits écarts | C10, C12, C15 | S | nul |
-| 8 | Avertissements : plus aucune reconnaissance par le texte | C8 | S | nul |
+| 7 | Rangement : `mois-civil.ts`, la zone et la sortie du régime micro hors de `dispositifs.ts`, les conditions du portage hors des réglages du comparateur, `totalDeLaGrille`, les petits écarts (fait le 29/11, sauf les `console.warn` des modules de format de fichier et d'IPC, laissés à la frontière des données lues) | C10, C12, C15 | S | nul |
+| 8 | Avertissements : plus aucune reconnaissance par le texte (fait le 29/11 : stratégies aux montants, fragments exportés pour la ligne courte, consigne au guide du développeur, § 3.19) | C8 | S | nul |
 | 9 | Relations après un changement de statut : trancher les deux familles, une seule règle, test d'accord | C7 | M | faible |
 | 10 | Séparer le calcul d'une activité de l'inscription de ses versements ; contexte en lecture seule | C4 | L | moyen |
 

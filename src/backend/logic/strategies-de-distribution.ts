@@ -16,7 +16,8 @@
  */
 
 import { STATUTS_SOCIETE, type AnneeDUneStrategie, type ReglagesComparateur, type ResultatDUneStrategie, type SessionState, type SimulationReport, type StatutSociete, type StrategieDeDistribution, type StrategiesDeDistribution, type StrategiesDUnStatut } from "../../types.js"
-import { pourcentDeNombre } from "./format.js"
+import { TOLERANCE_DES_DIVIDENDES } from "./calculsSociete.js"
+import { euros, pourcentDeNombre } from "./format.js"
 import { vueDeLAnnee } from "./annees.js"
 import { activiteComparee } from "./conversion-de-statut.js"
 import { avecLaCFEDeLAnnee } from "./frais-de-fonctionnement.js"
@@ -80,7 +81,20 @@ function libelle(strategie: StrategieDeDistribution, partMiseEnReserve: number):
   return { toutDistribuer: "Tout distribuer chaque année", garderPuisDistribuer: `Garder ${pourcentage} et distribuer la dernière année`, lisser: "Lisser les dividendes" }[strategie]
 }
 
-function resultatDeLaStrategie(strategie: StrategieDeDistribution, partMiseEnReserve: number, rapports: SimulationReport[], activityId: string): ResultatDUneStrategie {
+/**
+ * Les années où la société ne peut pas verser les dividendes du plan : ce qu'elle peut distribuer cette année-là est en
+ * dessous (le moteur verse alors ce maximum). Reconnu aux montants, pas au texte de l'avertissement du moteur.
+ */
+export function dividendesNonVerses(plan: ReadonlyMap<number, number>, rapports: Pick<SimulationReport, "annee" | "activities">[], activityId: string): string[] {
+  return rapports.flatMap(r => {
+    const prevus = plan.get(r.annee) ?? 0
+    const distribuable = r.activities.find(a => a.entityId === activityId)?.reserves?.distribuable
+    if (distribuable === undefined || prevus <= distribuable + TOLERANCE_DES_DIVIDENDES) return []
+    return [`${r.annee} : dividendes prévus (${euros(prevus)}) supérieurs à ce que la société peut distribuer (${euros(distribuable)}) : seul ce dernier est versé.`]
+  })
+}
+
+function resultatDeLaStrategie(strategie: StrategieDeDistribution, partMiseEnReserve: number, plan: Plan, rapports: SimulationReport[], activityId: string): ResultatDUneStrategie {
   const annees: AnneeDUneStrategie[] = rapports.map(r => {
     const activite = r.activities.find(a => a.entityId === activityId)
     const partage = activite?.partage
@@ -92,7 +106,7 @@ function resultatDeLaStrategie(strategie: StrategieDeDistribution, partMiseEnRes
       reservesALaFin: Math.round(activite?.reserves?.aLaFin.reserves ?? 0)
     }
   })
-  const warnings = rapports.flatMap(r => (r.activities.find(a => a.entityId === activityId)?.warnings ?? []).filter(w => w.startsWith("Dividendes saisis")).map(w => `${r.annee} : ${w}`))
+  const warnings = dividendesNonVerses(plan, rapports, activityId)
   return {
     strategie,
     libelle: libelle(strategie, partMiseEnReserve),
@@ -114,7 +128,10 @@ function meilleure(strategies: ResultatDUneStrategie[]): StrategieDeDistribution
 function strategiesDuStatut(session: SessionState, activityId: string, reglages: ReglagesComparateur | undefined, statut: StatutSociete, partMiseEnReserve: number): StrategiesDUnStatut {
   const rapportsDe = (plan: Plan | null) => simulerAvec(session, activityId, reglages, statut, plan).flatMap(a => (a.report ? [a.report] : []))
   const capacite = capacites(rapportsDe(null), activityId)
-  const strategies = (["toutDistribuer", "garderPuisDistribuer", "lisser"] as const).map(strategie => resultatDeLaStrategie(strategie, partMiseEnReserve, rapportsDe(planifier(strategie, partMiseEnReserve, capacite)), activityId))
+  const strategies = (["toutDistribuer", "garderPuisDistribuer", "lisser"] as const).map(strategie => {
+    const plan = planifier(strategie, partMiseEnReserve, capacite)
+    return resultatDeLaStrategie(strategie, partMiseEnReserve, plan, rapportsDe(plan), activityId)
+  })
   return { statut, strategies, meilleure: meilleure(strategies) }
 }
 

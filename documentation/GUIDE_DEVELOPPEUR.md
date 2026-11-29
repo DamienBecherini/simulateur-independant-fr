@@ -204,6 +204,7 @@ flowchart TD
 | `calculsIR.ts`, `foyers.ts` | Impôt sur le revenu (quotient familial, décote) ; regroupement des foyers fiscaux. | moteur |
 | `frais-kilometriques.ts` | Barème kilométrique, frais réels. | moteur |
 | `mois-civil.ts` | Le mois civil « AAAA-MM » (`MoisCivil`, `lireMois`, `ecrireMois`, `libelleDuMois`, rang d'un mois, jours d'activité de l'année de création). Ne dépend de rien. | moteur, `src/lib`, interface |
+| `total-de-la-grille.ts` | `totalDeLaGrille` : la somme des flux d'une entité, pour un ou plusieurs types, sur une grille (ou quelques mois). Le calcul d'une année a ses totaux à lui (`aggregateAnnualFlowsByEntity`). | comparateur, réglages, dispositifs, portage |
 | `dispositifs.ts` | Micro-entreprise et CFE limitées dans le temps : prorata des plafonds l'année de création, chiffre d'affaires réuni des micro-entreprises d'un même titulaire, ACRE, CFE de création. | moteur |
 | `sortie-du-regime-micro.ts` | Sortie du régime micro et retour, sur les années de la session (`regimesMicroDesAnnees`, F32353) ; lit les règles de l'année testée et de la suivante. | `simulation-pluriannuelle.ts`, `simulation-micro.ts`, `simulation-au-reel.ts` |
 | `conditions-du-portage.ts` | Conditions d'une société de portage : valeurs typiques, libellés, conditions retenues quand une partie seulement est saisie (ADR 016). | `simulation-portage.ts`, colonne du comparateur, outils, interface |
@@ -582,6 +583,15 @@ Le bilan d'une année et le tableau du comparateur ont chacun leur table de lign
 4. Les égalités exactes de `export-csv.test.ts` et `export-markdown.test.ts` sont à mettre à jour : les libellés du CSV sont publics, et un changement se signale dans le CHANGELOG. Puis figer de nouveau le test de caractérisation si un montant change (§ 3.15).
 
 **Vérification :** `npx vitest run src/lib/lignes-du-bilan-et-du-comparateur.test.ts src/lib/export-csv.test.ts src/lib/export-markdown.test.ts src/lib/simuler-en-ligne-de-commande.test.ts src/ui/components/ComparatorPanel.test.tsx`.
+
+### 3.19 Ajouter un avertissement
+
+Les avertissements (`warnings` d'une activité ou d'un foyer, `avertissements` de l'année) sont des phrases à lire en entier, à l'écran comme dans les exports. Le code ne doit jamais les reconnaître à leur texte : une reformulation viderait en silence ce qui les lit.
+
+1. **Ce qu'un autre module doit savoir se lit sur les montants**, pas sur la phrase. Exemple : les stratégies de distribution comparent les dividendes du plan au distribuable de la société (`dividendesNonVerses`, `strategies-de-distribution.ts`), au lieu de chercher l'avertissement du moteur.
+2. **Une alerte au début trop long pour la ligne courte des résultats** (`src/lib/alerte-courte.ts`, `LIGNES_ECRITES`) y est reconnue à un fragment que le module qui l'écrit exporte et utilise lui-même (`SALAIRE_SOUS_LE_MINIMUM`, `TITULAIRE_DE_PLUSIEURS_ENTREPRISES`, `PLAFOND_DE_LA_MICRO_DE_L_ACTIVITE`).
+3. **Une note que l'interface reconnaît** (comparateur sans chiffre d'affaires, activité sans charge) est une constante exportée (`SANS_CHIFFRE_D_AFFAIRES`, `AUCUNE_CHARGE`, `options-du-comparateur.ts`), comparée par égalité.
+4. **Les tests d'un nouvel avertissement** vérifient un fragment et le montant (`toMatch(/dépasse .* 77\s700\s€/)`), pas la phrase entière : chaque phrase entière figée coûte une mise à jour à la moindre reformulation.
 
 ---
 

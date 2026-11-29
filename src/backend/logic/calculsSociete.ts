@@ -92,6 +92,12 @@ export function etatSansReserves(capitalSocial: number | undefined, regles: Regl
 }
 
 /**
+ * Dividendes demandés au-delà du distribuable sans avertissement, en euros : le comparateur et les stratégies de
+ * distribution demandent exactement ce qui est distribuable, aux arrondis près.
+ */
+export const TOLERANCE_DES_DIVIDENDES = 0.5
+
+/**
  * Tronc commun des sociétés à l'IS : la rémunération et ses cotisations sont des charges ; le bénéfice restant, après
  * imputation des déficits antérieurs puis exonération de zone (BOI-BIC-CHAMP-80-10-20-40, § 100), supporte l'IS ; une part du bénéfice après IS va à la réserve légale tant qu'elle
  * n'est pas constituée. Les dividendes saisis sont distribués dans la limite du bénéfice distribuable de l'année et des
@@ -120,8 +126,7 @@ export function calculerResultatSociete(entrees: EntreesSociete, cotisationsRemu
   if (beneficeAvantIS < 0) {
     warnings.push(`La société est déficitaire de ${euros(-beneficeAvantIS)} : les charges et la rémunération (cotisations comprises) dépassent le chiffre d'affaires.`)
   }
-  // Tolérance d'un demi-euro : le comparateur demande exactement le bénéfice distribuable, aux arrondis près.
-  if (dividendesDemandes > distribuable + 0.5) {
+  if (dividendesDemandes > distribuable + TOLERANCE_DES_DIVIDENDES) {
     const quoi = auDebut.reserves > 0 ? "au bénéfice distribuable de l'année augmenté des réserves" : "au bénéfice distribuable"
     warnings.push(`Dividendes saisis (${euros(dividendesDemandes)}) supérieurs ${quoi} (${euros(distribuable)}) : seul ce dernier est retenu.`)
   }

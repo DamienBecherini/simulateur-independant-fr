@@ -171,6 +171,12 @@ function detailDuPortage(ctx: Contexte, portage: Portage): DetailPortage {
   }
 }
 
+/**
+ * L'avertissement d'un salaire de base sous le minimum conventionnel, autour du montant : la ligne courte des résultats
+ * le reconnaît à ces fragments (src/lib/alerte-courte.ts).
+ */
+export const SALAIRE_SOUS_LE_MINIMUM = { debut: "Salaire de base de ", suite: " par mois en moyenne, sous le minimum conventionnel" }
+
 /** Avertissements du calcul : vente de marchandises, frais au-delà du chiffre d'affaires, minimum conventionnel… */
 function avertissementsDuPortage(ctx: Contexte, portage: Portage, detail: DetailPortage): string[] {
   const warnings: string[] = []
@@ -178,7 +184,7 @@ function avertissementsDuPortage(ctx: Contexte, portage: Portage, detail: Detail
   if (total(ctx, portage.id, "ca_vente") !== 0) warnings.push("La vente de marchandises n'est pas permise en portage salarial, qui ne porte que sur des prestations de services (code du travail, art. L1254-1) : ce chiffre d'affaires de vente est écarté du calcul.")
   if (detail.chiffreAffaires - detail.fraisDeGestion - detail.fraisProfessionnels < 0) warnings.push("Les frais de gestion et les frais professionnels dépassent le chiffre d'affaires : aucun salaire n'est versé, et le compte d'activité est à découvert.")
   if (detail.salaireDeBaseMensuel > 0 && detail.salaireDeBaseMensuel < minimumConventionnel.mensuel) {
-    warnings.push(`Salaire de base de ${euros(detail.salaireDeBaseMensuel)} par mois en moyenne, sous le minimum conventionnel d'un temps plein (${euros(minimumConventionnel.mensuel)} ; ${euros(minimumConventionnel.expert)} pour le niveau expert). La convention le compte au jour ou à l'heure travaillés, que le simulateur ne connaît pas : vérifiez-le avec votre société de portage.`)
+    warnings.push(`${SALAIRE_SOUS_LE_MINIMUM.debut}${euros(detail.salaireDeBaseMensuel)}${SALAIRE_SOUS_LE_MINIMUM.suite} d'un temps plein (${euros(minimumConventionnel.mensuel)} ; ${euros(minimumConventionnel.expert)} pour le niveau expert). La convention le compte au jour ou à l'heure travaillés, que le simulateur ne connaît pas : vérifiez-le avec votre société de portage.`)
   }
   if (detail.conditions.tauxVersementMobilite > 0 && !selonLEffectif[detail.conditions.effectif].versementMobiliteDu) warnings.push("Le versement mobilité n'est dû qu'à partir de 11 salariés : le taux saisi est ignoré pour une société de portage plus petite.")
   return warnings

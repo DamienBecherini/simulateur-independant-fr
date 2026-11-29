@@ -1,9 +1,9 @@
 // src/backend/logic/strategies-de-distribution.test.ts
 
 import { describe, expect, it } from "vitest"
-import { grilleVide, type Company, type FraisFonctionnement, type SessionState } from "../../types.js"
+import { grilleVide, type Company, type FraisFonctionnement, type SessionState, type SimulationReport } from "../../types.js"
 import { ANNEE_COURANTE } from "./regles.js"
-import { comparerStrategiesDeDistribution } from "./strategies-de-distribution.js"
+import { comparerStrategiesDeDistribution, dividendesNonVerses } from "./strategies-de-distribution.js"
 import { micro, personne, relation, societe } from "./testing/session-de-test.js"
 
 const sansFrais = Object.fromEntries(["SASU", "EURL", "EI", "micro"].map(statut => [statut, { expertComptable: 0, banque: 0, logiciel: 0, assurance: 0, cfe: 0 }])) as FraisFonctionnement
@@ -77,6 +77,20 @@ describe("comparerStrategiesDeDistribution", () => {
     expect(garder.annees.map(a => a.dividendes)).toEqual([23500, 20500])
     expect(lisser.annees.map(a => a.dividendes)).toEqual([22000, 22000])
     for (const s of [garder, lisser]) expect(s).toMatchObject({ reservesALaFin: 0, warnings: [] })
+  })
+
+  it("signale, aux montants, une année où la société ne peut pas verser les dividendes du plan", () => {
+    const rapport = (annee: number, distribuable: number) => ({ annee, activities: [{ entityId: "s1", reserves: { distribuable } }] }) as unknown as SimulationReport
+    const plan = new Map([
+      [2025, 20000],
+      [2026, 20000.4]
+    ])
+    // 2025 : 12 000 € distribuables seulement ; 2026 : 40 centimes au-delà, sous la tolérance d'un demi-euro.
+    const signalees = dividendesNonVerses(plan, [rapport(2025, 12000), rapport(2026, 20000)], "s1")
+    expect(signalees).toHaveLength(1)
+    expect(signalees[0]).toMatch(/^2025 : dividendes prévus \(20\s000\s€\) supérieurs à ce que la société peut distribuer \(12\s000\s€\)/)
+    // Sans réserves (activité absente ou qui n'est pas une société), rien à signaler.
+    expect(dividendesNonVerses(plan, [{ annee: 2025, activities: [] }], "s1")).toEqual([])
   })
 
   it("ne désigne aucune stratégie quand elles se valent", () => {

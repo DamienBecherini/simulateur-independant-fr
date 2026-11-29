@@ -257,6 +257,12 @@ export function anomaliesDeStructure(session: { entities: Entity[]; relationship
 }
 
 /**
+ * Ce que l'avertissement d'un titulaire de plusieurs entreprises en nom propre dit après son nom : la ligne courte des
+ * résultats le reconnaît à ce fragment (src/lib/alerte-courte.ts).
+ */
+export const TITULAIRE_DE_PLUSIEURS_ENTREPRISES = " est titulaire de plusieurs entreprises en nom propre"
+
+/**
  * Le titulaire de l'activité l'est aussi d'autres entreprises en nom propre. La saisie le permet (deux activités se
  * décrivent bien par deux micro-entreprises), mais une personne n'a qu'une entreprise individuelle : la carte de
  * chacune le dit, avec ce que le calcul en fait.
@@ -268,5 +274,5 @@ function plusieursEntreprisesEnNomPropre(session: { entities: Entity[]; relation
   const micros = entreprises.filter(e => e.type === "micro-entreprise")
   const reunies = micros.length > 1 ? " Les plafonds du régime micro et de la franchise de TVA sont calculés sur le chiffre d'affaires réuni de ses micro-entreprises." : ""
   const aPart = micros.length < entreprises.length ? " Le régime micro de l'une et le régime réel de l'autre sont calculés côte à côte, chacun de son côté." : ""
-  return [`${nomDe(titulaire)} est titulaire de plusieurs entreprises en nom propre (${entreprises.map(e => `« ${e.name} »`).join(", ")}) : une personne n'a qu'une entreprise individuelle, qui réunit toutes ses activités.${reunies}${aPart}`]
+  return [`${nomDe(titulaire)}${TITULAIRE_DE_PLUSIEURS_ENTREPRISES} (${entreprises.map(e => `« ${e.name} »`).join(", ")}) : une personne n'a qu'une entreprise individuelle, qui réunit toutes ses activités.${reunies}${aPart}`]
 }

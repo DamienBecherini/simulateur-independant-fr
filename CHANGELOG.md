@@ -26,6 +26,15 @@ La section « Non publié » recueille les changements en attente de la prochain
 
 ### Modifié
 
+- **« Sur toutes les années » : une année où la société ne peut pas verser les dividendes prévus est signalée par une phrase propre à la stratégie** (« dividendes prévus … supérieurs à ce que la société peut distribuer … »), au lieu de reprendre l'avertissement des dividendes saisis. Elle est reconnue aux montants, et non plus au texte de cet avertissement.
+- Code du moteur rangé, sans changement de calcul (audit de qualité, chantiers 7 et 8) :
+  - le mois civil a son module ;
+  - le calendrier de la zone rejoint `exoneration-de-zone.ts` ;
+  - la sortie du régime micro et les conditions du portage ont chacune le leur ;
+  - une seule somme des flux de la grille ;
+  - des tables exhaustives au lieu de « sinon » ;
+  - des réglages nommés au lieu de booléens par position ;
+  - plus aucun avertissement reconnu à son texte. Le guide du développeur explique comment en ajouter un (§ 3.19).
 - **Exports CSV et Markdown : le bilan et le tableau du comparateur disent les mêmes choses que l'écran, sous les mêmes noms.**
   - **Comparateur.** Les deux exports donnent maintenant la perte restée dans l'activité et le bénéfice qu'elle garde, colonne par colonne, quand une colonne en a : l'écran les écrit sous le net. Le rapport Markdown gagne les revenus avant prélèvements et le total des prélèvements, que le CSV donnait seul. Dans le CSV, l'écart de la situation telle que saisie avec elle-même devient une case vide (c'était 0).
   - **Bilan du CSV.** Il prend les libellés du rapport Markdown et de l'écran : « Salaires et autres revenus des personnes », « Prélèvements sociaux sur dividendes », « Conservé dans les sociétés », « Non rattaché à une personne », « Net dans la poche (tous les foyers) ». La ligne des salaires y comprend désormais les cotisations salariales, comme dans le rapport, pour que chiffre d'affaires, charges et salaires fassent les revenus avant prélèvements. La ligne des cotisations salariales passe parmi les prélèvements, et le CSV gagne le taux global de prélèvement.

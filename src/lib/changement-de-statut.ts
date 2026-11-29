@@ -82,6 +82,12 @@ function phrasesDesFluxConvertis(changement: ChangementDeStatut): string[] {
 const PRESTATIONS: Record<NatureDesPrestations, string> = { bnc: "libérales (BNC)", bic: "artisanales ou commerciales (BIC)" }
 
 /**
+ * Ce qui est dépassé, dans la phrase d'une année au-delà des plafonds : la ligne courte des résultats reconnaît la
+ * phrase à ce fragment (alerte-courte.ts).
+ */
+export const PLAFOND_DE_LA_MICRO_DE_L_ACTIVITE = "le plafond de la micro-entreprise pour cette activité"
+
+/**
  * Les années où la micro-entreprise que devient l'activité dépasserait les plafonds du régime (règles de chaque année,
  * au prorata l'année de la création, comme le moteur) : prestations de services au-delà du plafond des services, sinon
  * chiffre d'affaires total au-delà de celui de la vente. Un avertissement, pas un refus : le régime tient tant que le
@@ -104,8 +110,8 @@ function phrasesDesPlafonds(changement: ChangementDeStatut, nature: NatureDesPre
     const total = ca.caVente + services
     // Seule, la micro-entreprise n'a que des prestations de la nature choisie ; réunie à d'autres, toutes leurs prestations comptent.
     const prestations = autres.length > 0 ? "de services" : PRESTATIONS[nature]
-    if (services > plafonds.services) return [`En ${annee}, les prestations ${prestations} (${euros(services)}${avecLesAutres}) dépassent le plafond de la micro-entreprise pour cette activité (${euros(plafonds.services)}${auProrata}) : ${suite}`]
-    if (total > plafonds.vente) return [`En ${annee}, le chiffre d'affaires (${euros(total)}${avecLesAutres}) dépasse le plafond de la micro-entreprise pour cette activité (${euros(plafonds.vente)}${auProrata}) : ${suite}`]
+    if (services > plafonds.services) return [`En ${annee}, les prestations ${prestations} (${euros(services)}${avecLesAutres}) dépassent ${PLAFOND_DE_LA_MICRO_DE_L_ACTIVITE} (${euros(plafonds.services)}${auProrata}) : ${suite}`]
+    if (total > plafonds.vente) return [`En ${annee}, le chiffre d'affaires (${euros(total)}${avecLesAutres}) dépasse ${PLAFOND_DE_LA_MICRO_DE_L_ACTIVITE} (${euros(plafonds.vente)}${auProrata}) : ${suite}`]
     return []
   })
 }
