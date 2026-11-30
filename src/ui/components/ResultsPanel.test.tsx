@@ -75,6 +75,8 @@ function makeReport(): SimulationReport {
       cotisationsSociales: 20000,
       impotSocietes: 2000,
       impotSurLeRevenu: 10000,
+      contributionExceptionnelle: 0,
+      contributionDifferentielle: 0,
       prelevementsSociaux: 0,
       totalPrelevements: 34000,
       resultatConserve: 10000,
@@ -160,6 +162,24 @@ describe("ResultsPanel", () => {
 
     const carte = screen.getAllByRole("article").find(a => a.textContent?.includes("Bob Durand"))!
     expect(rowValue(carte, "Impôt sur le revenu")).toHaveTextContent(`− ${money(2000)}sur ${money(27000)} imposables au barème`)
+  })
+
+  it("hauts revenus : les deux contributions sur la carte du foyer, leur calcul dans le détail, une ligne au bilan (ADR 022)", () => {
+    // 600 000 € de dividendes en 2026, au prélèvement forfaitaire : CEHR 11 500 €, CDHR 31 700 € (acompte 30 115 €).
+    const sasu = { ...societe("sasu"), reservesInitiales: 600000 }
+    const donnees = session([personne("alice"), sasu], exercant("alice", "sasu", "SASU"), [["sasu", "dividends_payment", 600000]])
+    render(<ResultsPanel report={runMetaSimulation(donnees, reglesPubliees(2026))} error={null} />)
+
+    const carte = screen.getAllByRole("article").find(a => a.textContent?.includes("Foyer fiscal"))!
+    expect(rowValue(carte, "Contribution exceptionnelle sur les hauts revenus")).toHaveTextContent(`− ${money(11500)}3 % puis 4 % du revenu fiscal de référence au-delà de ${money(250000)}`)
+    expect(rowValue(carte, "Contribution différentielle sur les hauts revenus")).toHaveTextContent(`− ${money(31700)}imposition minimale de 20 % ; acompte de ${money(30115)} (95 %) à payer du 1er au 15 décembre 2026`)
+    const bloc = within(carte).getByRole("region", { name: "Hauts revenus" })
+    expect(rowValue(bloc, "Lissage")).toHaveTextContent("non vérifié2024 et 2025 ne sont pas tous deux dans la simulation")
+    expect(rowValue(bloc, "Contribution exceptionnelle")).toHaveTextContent(`3 % × ${money(250000)} + 4 % × ${money(100000)}`)
+    expect(rowValue(bloc, "Imposition minimale (20 %)")).toHaveTextContent(money(120000))
+    expect(rowValue(bloc, "Impôt sur le revenu et CEHR")).toHaveTextContent(`− ${money(88300)}`)
+    expect(bloc).toHaveTextContent("Revenus exceptionnels comptés en entier")
+    expect(rowValue(document.body, "Contributions sur les hauts revenus")).toHaveTextContent(`− ${money(43200)}CEHR ${money(11500)} et CDHR ${money(31700)}`)
   })
 
   it("donne le revenu fiscal de référence de chaque foyer", () => {

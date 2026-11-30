@@ -6,10 +6,10 @@
 import type { FoyerFiscalResult } from "../../types.js"
 
 /**
- * Les champs d'un foyer qu'une sortie peut montrer : tous, sauf ses membres, ses avertissements et le détail de son
- * épargne retraite personne par personne, écrits à part.
+ * Les champs d'un foyer qu'une sortie peut montrer : tous, sauf ses membres, ses avertissements, le détail de son
+ * épargne retraite personne par personne et celui des contributions sur les hauts revenus, écrits à part.
  */
-export type ChampDuFoyer = Exclude<keyof FoyerFiscalResult, "personIds" | "warnings" | "epargneRetraite">
+export type ChampDuFoyer = Exclude<keyof FoyerFiscalResult, "personIds" | "warnings" | "epargneRetraite" | "hautsRevenus">
 
 /** Les champs qui sont des nombres : des montants en euros, et le nombre de parts. */
 export type ChampNumeriqueDuFoyer = Exclude<ChampDuFoyer, "optionDividendes">
@@ -43,6 +43,8 @@ export const CHAMPS_DU_FOYER: Record<ChampDuFoyer, DescriptionDuChamp> = {
   impotSurLeRevenu: { libelle: "Impôt sur le revenu", sorties: PARTOUT, pourLesIA: "impotSurLeRevenu" },
   versementLiberatoire: { libelle: "dont versement libératoire", sorties: PARTOUT, pourLesIA: "versementLiberatoire", siPresent: true },
   impotEconomiseEpargneRetraite: { libelle: "Impôt économisé grâce au PER", sorties: PARTOUT, pourLesIA: "impotEconomiseEpargneRetraite", siPresent: true },
+  contributionExceptionnelle: { libelle: "Contribution exceptionnelle sur les hauts revenus", sorties: PARTOUT, pourLesIA: "contributionExceptionnelle", siPresent: true },
+  contributionDifferentielle: { libelle: "Contribution différentielle sur les hauts revenus", sorties: PARTOUT, pourLesIA: "contributionDifferentielle", siPresent: true },
   prelevementsSociaux: { libelle: "Prélèvements sociaux", sorties: PARTOUT, pourLesIA: "prelevementsSociaux" },
   optionDividendes: { libelle: "Imposition des dividendes", sorties: PARTOUT, pourLesIA: "optionDividendes" },
   netApresImpots: { libelle: "Net après impôts", sorties: PARTOUT, pourLesIA: "netApresImpots" },

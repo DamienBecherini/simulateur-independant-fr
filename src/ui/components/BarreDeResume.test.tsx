@@ -20,7 +20,7 @@ function report(avertissements: string[] = []): SimulationReport {
 
 /** Une comparaison dont le meilleur statut, la situation saisie, a un long libellé. */
 function comparaison(): ComparaisonResult {
-  const vfl: ScenarioStatut = avecSaRaison({ statut: "micro-vfl", libelle: "Micro + versement libératoire", actuel: true, telleQueSaisie: true, ecartDeFrais: { total: 0, postes: {} }, resultatConserveActivite: 0, horsPlafond: false, protectionSociale: { etoiles: 3, trimestres: 4, resume: "", garanties: GARANTIES_DE_TEST }, netApresImpots: 50000, revenusAvantPrelevements: 80000, totalPrelevements: 30000, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, prelevementsSociaux: 0, resultatConserve: 0, warnings: [] })
+  const vfl: ScenarioStatut = avecSaRaison({ statut: "micro-vfl", libelle: "Micro + versement libératoire", actuel: true, telleQueSaisie: true, ecartDeFrais: { total: 0, postes: {} }, resultatConserveActivite: 0, horsPlafond: false, protectionSociale: { etoiles: 3, trimestres: 4, resume: "", garanties: GARANTIES_DE_TEST }, netApresImpots: 50000, revenusAvantPrelevements: 80000, totalPrelevements: 30000, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, contributionsHautsRevenus: 0, prelevementsSociaux: 0, resultatConserve: 0, warnings: [] })
   return { scenarios: [vfl], meilleur: "micro-vfl", situationSaisie: { statut: "micro-vfl", libelle: vfl.libelle, netApresImpots: 50000 }, couples: [], warnings: [] }
 }
 
@@ -89,7 +89,7 @@ describe("barre de résumé réduite au défilement", () => {
 
   it("mène aux réponses du comparateur quand elles existent : mariage ou Pacs, rémunération optimale", () => {
     const couple = { personIds: ["hugo", "emma"] as [string, string], netApresImpotsActuel: 46460, impotSurLeRevenuActuel: 4444, netApresImpotsMaries: 48789, impotSurLeRevenuMaries: 2115 }
-    const point = { remunerationNette: 5800, dividendes: 40000, netApresImpots: 45780, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, prelevementsSociaux: 0, trimestres: 4 }
+    const point = { remunerationNette: 5800, dividendes: 40000, netApresImpots: 45780, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, contributionsHautsRevenus: 0, prelevementsSociaux: 0, trimestres: 4 }
     const optimisation = { statut: "SASU" as const, remunerationMaximale: 60000, points: [point], meilleur: point, meilleurAvecRetraite: point, warnings: [] }
     render(<BarreDeResume report={report()} annees={[2026]} annee={2026} onAnnee={() => {}} comparaison={{ activite: "Conseil", result: { ...comparaison(), couples: [couple] }, optimisation }} />)
 

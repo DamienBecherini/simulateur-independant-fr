@@ -14,7 +14,7 @@ import { ChoixDuStatut, RemunerationOptimizer } from "./RemunerationOptimizer"
 const money = (n: number) => `${n.toLocaleString("fr-FR")} €`.replace(/\s/g, " ")
 
 function point(remunerationNette: number, netApresImpots: number, trimestres: number): PointRemuneration {
-  return { remunerationNette, dividendes: 30000 - remunerationNette, netApresImpots, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, prelevementsSociaux: 0, trimestres }
+  return { remunerationNette, dividendes: 30000 - remunerationNette, netApresImpots, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, contributionsHautsRevenus: 0, prelevementsSociaux: 0, trimestres }
 }
 
 function optimisation(overrides: Partial<OptimisationRemuneration> = {}): OptimisationRemuneration {

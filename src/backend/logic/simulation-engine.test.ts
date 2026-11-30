@@ -30,7 +30,7 @@ function foyerDe(report: SimulationReport, personId: string) {
 describe("runMetaSimulation", () => {
   describe("structure du rapport", () => {
     it("renvoie un rapport vide pour une session vide", () => {
-      const bilanVide = { chiffreAffaires: 0, charges: 0, revenusDirects: 0, cotisationsSalariales: 0, revenusAvantPrelevements: 0, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, prelevementsSociaux: 0, totalPrelevements: 0, resultatConserve: 0, nonRattache: 0 }
+      const bilanVide = { chiffreAffaires: 0, charges: 0, revenusDirects: 0, cotisationsSalariales: 0, revenusAvantPrelevements: 0, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, contributionExceptionnelle: 0, contributionDifferentielle: 0, prelevementsSociaux: 0, totalPrelevements: 0, resultatConserve: 0, nonRattache: 0 }
 
       expect(simuler([])).toEqual({ annee: 2000, anneeDesRegles: 2000, avertissements: [], bilan: bilanVide, activities: [], persons: [], foyers: [], totalNetApresImpots: 0 })
     })
@@ -70,6 +70,8 @@ describe("runMetaSimulation", () => {
         cotisationsSociales: 15900,
         impotSocietes: 8450,
         impotSurLeRevenu: 4880,
+        contributionExceptionnelle: 0,
+        contributionDifferentielle: 0,
         prelevementsSociaux: 3600,
         totalPrelevements: 32830,
         resultatConserve: 21350,

@@ -16,7 +16,7 @@ import { avecSaRaison } from "@/backend/logic/testing/colonne-de-test"
 const espaces = (texte: string | null) => texte?.replace(/\s/g, " ") ?? ""
 
 function scenario(statut: StatutCompare, libelle: string, net: number, autres: Partial<ScenarioStatut> = {}): ScenarioStatut {
-  return avecSaRaison({ statut, libelle, actuel: false, telleQueSaisie: false, ecartDeFrais: { total: 0, postes: {} }, resultatConserveActivite: 0, horsPlafond: false, protectionSociale: { etoiles: 3, trimestres: 4, resume: "", garanties: GARANTIES_DE_TEST }, netApresImpots: net, revenusAvantPrelevements: 50000, totalPrelevements: 50000 - net, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, prelevementsSociaux: 0, resultatConserve: 0, warnings: [], ...autres })
+  return avecSaRaison({ statut, libelle, actuel: false, telleQueSaisie: false, ecartDeFrais: { total: 0, postes: {} }, resultatConserveActivite: 0, horsPlafond: false, protectionSociale: { etoiles: 3, trimestres: 4, resume: "", garanties: GARANTIES_DE_TEST }, netApresImpots: net, revenusAvantPrelevements: 50000, totalPrelevements: 50000 - net, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, contributionsHautsRevenus: 0, prelevementsSociaux: 0, resultatConserve: 0, warnings: [], ...autres })
 }
 
 describe("cartes des statuts : le portage salarial", () => {
@@ -109,7 +109,7 @@ describe("écart de la colonne du statut actuel, simulée avec un autre partage 
   const result: ComparaisonResult = {
     scenarios: [optimisee, scenario("EURL", "EURL", 45000)],
     meilleur: "SASU",
-    situationSaisie: { statut: "SASU", libelle: "SASU", netApresImpots: 47960, repartition: { remunerationNette: 0, dividendes: 62750, impotSurLeRevenu: 3119, prelevementsSociaux: 11671, resultatConserve: 0 } },
+    situationSaisie: { statut: "SASU", libelle: "SASU", netApresImpots: 47960, repartition: { remunerationNette: 0, dividendes: 62750, impotSurLeRevenu: 3119, contributionsHautsRevenus: 0, prelevementsSociaux: 11671, resultatConserve: 0 } },
     couples: [],
     warnings: []
   }

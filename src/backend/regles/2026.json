@@ -118,6 +118,41 @@
     "abattementBareme": 0.4,
     "csgDeductible": 0.068
   },
+  "hautsRevenus": {
+    "description": "Contributions sur les hauts revenus (ADR 022) : la contribution exceptionnelle (CEHR) et la contribution différentielle (CDHR), calculées par foyer fiscal, en plus de l'impôt sur le revenu.",
+    "contributionExceptionnelle": {
+      "description": "Contribution exceptionnelle sur les hauts revenus (article 223 sexies du CGI), due depuis les revenus 2011 jusqu'à l'année où le déficit public est nul ; seuils non indexés, les mêmes de 2024 à 2026. Elle porte sur le revenu fiscal de référence, sans les règles de quotient : 3 % de la part entre le premier et le second seuil, 4 % au-delà. Les charges de famille ne comptent pas. Payée avec l'impôt sur le revenu, sans acompte.",
+      "source": "https://bofip.impots.gouv.fr/bofip/7804-PGP.html/identifiant=BOI-IR-CHR-20170711",
+      "bareme": {
+        "seul": [{ "aPartirDe": 250000, "taux": 0.03 }, { "aPartirDe": 500000, "taux": 0.04 }],
+        "couple": [{ "aPartirDe": 500000, "taux": 0.03 }, { "aPartirDe": 1000000, "taux": 0.04 }]
+      },
+      "lissage": {
+        "description": "Lissage (article 223 sexies, II, 1) : quand le revenu fiscal de référence atteint `bond` fois la moyenne de ceux des deux années précédentes, et que chacun de ces deux revenus ne dépasse pas le premier seuil, la contribution vaut deux fois celle de la moyenne M plus la moitié de ce qui la dépasse : 2 × barème(M + (RFR − M) / 2). Il suppose le foyer imposable en France ces deux années.",
+        "source": "https://bofip.impots.gouv.fr/bofip/7804-PGP.html/identifiant=BOI-IR-CHR-20170711",
+        "bond": 1.5
+      }
+    },
+    "contributionDifferentielle": {
+      "description": "Contribution différentielle sur les hauts revenus (article 224 du CGI), revenus 2026 : prolongée sans terme fixe par la loi de finances pour 2026 (loi n° 2026-103, article 2), jusqu'à l'année où le déficit de l'État passe sous 3 % du PIB. Mêmes seuils, taux et majorations qu'en 2025 ; la contribution exceptionnelle retenue est diminuée de la part qui se rapporte aux éléments retirés du revenu de référence (article 224, IV, B, 2°).",
+      "source": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000053561826/2026-02-21",
+      "enVigueur": true,
+      "tauxMinimal": 0.2,
+      "seuil": { "seul": 250000, "couple": 500000 },
+      "decote": {
+        "description": "Entrée progressive (article 224, V) : jusqu'à `jusquA`, l'imposition minimale vaut `taux` de ce qui dépasse le seuil au lieu de 20 % du revenu de référence ; les deux se rejoignent à 330 000 € (personne seule) et 660 000 € (couple).",
+        "jusquA": { "seul": 330000, "couple": 660000 },
+        "taux": 0.825
+      },
+      "majorations": { "couple": 12500, "parPersonneACharge": 1500 },
+      "contributionExceptionnelleAuProrata": true,
+      "acompte": {
+        "description": "Acompte de 95 % de la contribution estimée, à payer du 1er au 15 décembre de l'année des revenus (loi de finances pour 2025, article 10, III bis). La contribution n'entre pas dans le prélèvement à la source.",
+        "source": "https://bofip.impots.gouv.fr/bofip/15094-PGP.html/identifiant=BOI-IR-CDHR-30-20260630",
+        "part": 0.95
+      }
+    }
+  },
   "regimeGeneral": {
     "description": "Cotisations et contributions sociales 2026 du régime général, ligne à ligne, pour le président de SASU (assimilé salarié, sans contrat de travail, affilié comme cadre à la retraite complémentaire) et pour un salarié non cadre d'une activité de la simulation, en métropole, dans une entreprise de moins de 11 salariés. Chaque cotisation a une part salariale et une part patronale, par tranches exprimées en part du plafond annuel de la sécurité sociale (PASS) ; `jusquA` vaut `null` pour une tranche sans limite. Le président ne cotise ni à l'assurance chômage, ni à l'AGS, ni à la contribution au dialogue social, et n'ouvre pas droit à la réduction générale (cotisations marquées `salariesSeulement`). Ne sont pas modélisés : prévoyance et complémentaire santé (obligatoires pour les salariés, facultatives pour un mandataire), APEC (salariés cadres seulement, le salarié est non cadre ici), versement mobilité (dû à partir de 11 salariés), régime d'Alsace-Moselle. Valeurs vérifiées dans les règles du simulateur officiel de l'Urssaf (mon-entreprise.urssaf.fr, paquet modele-social 11.1, règle « dirigeant . assimilé salarié »).",
     "source": "https://www.urssaf.fr/accueil/outils-documentation/taux-baremes/taux-cotisations-secteur-prive.html",

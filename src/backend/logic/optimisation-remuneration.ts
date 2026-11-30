@@ -37,6 +37,7 @@ function calculerPoint(colonne: ColonneEtudiee, statut: StatutSociete, remunerat
     cotisationsSociales: Math.round(scenario.cotisationsSociales),
     impotSocietes: Math.round(scenario.impotSocietes),
     impotSurLeRevenu: Math.round(scenario.impotSurLeRevenu),
+    contributionsHautsRevenus: Math.round(scenario.contributionsHautsRevenus),
     prelevementsSociaux: Math.round(scenario.prelevementsSociaux),
     trimestres: scenario.protectionSociale.trimestres
   }

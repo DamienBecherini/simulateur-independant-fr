@@ -571,6 +571,30 @@ describe("règles par année", () => {
     })
   })
 
+  describe("prélèvements sociaux des dividendes et contributions sur les hauts revenus (ADR 022)", () => {
+    it("dividendes : 17,2 % versés en 2024 et 2025, 18,6 % depuis le 1er janvier 2026 (LFSS 2026) ; 12,8 % d'impôt forfaitaire et 6,8 points de CSG déductible chaque année", () => {
+      // Les revenus du patrimoine passent à 18,6 % dès les revenus 2025, les revenus fonciers restent à 17,2 % : ces
+      // catégories viendront avec leurs revenus (phase 17, points 5 et 7). Les dividendes, eux, sont prélevés à la source.
+      expect(annees.map(({ regles }) => regles.dividendes.prelevementsSociaux)).toEqual([0.172, 0.172, 0.186])
+      expect(annees.map(({ regles }) => regles.dividendes.csgDeductible)).toEqual([0.068, 0.068, 0.068])
+      expect(annees.map(({ regles }) => regles.dividendes.tauxIrForfaitaire)).toEqual([0.128, 0.128, 0.128])
+    })
+
+    it("CEHR : le même barème de 2024 à 2026, seuils non indexés ; CDHR : à partir des revenus 2025, CEHR retenue au prorata à partir de 2026", () => {
+      expect(regles2025.hautsRevenus.contributionExceptionnelle.bareme).toEqual(regles2024.hautsRevenus.contributionExceptionnelle.bareme)
+      expect(regles2026.hautsRevenus.contributionExceptionnelle.bareme).toEqual(regles2024.hautsRevenus.contributionExceptionnelle.bareme)
+      expect(annees.map(({ regles }) => regles.hautsRevenus.contributionDifferentielle.enVigueur)).toEqual([false, true, true])
+      expect(annees.map(({ regles }) => regles.hautsRevenus.contributionDifferentielle.contributionExceptionnelleAuProrata)).toEqual([false, false, true])
+    })
+
+    it("CDHR : l'entrée progressive rejoint 20 % du revenu de référence à sa fin, pour une personne seule comme pour un couple", () => {
+      for (const { regles } of annees) {
+        const { tauxMinimal, seuil, decote } = regles.hautsRevenus.contributionDifferentielle
+        for (const situation of ["seul", "couple"] as const) expect(decote.taux * (decote.jusquA[situation] - seuil[situation])).toBeCloseTo(tauxMinimal * decote.jusquA[situation], 6)
+      }
+    })
+  })
+
   describe("barème kilométrique", () => {
     it("est le même de 2024 à 2026 : non revalorisé depuis l'arrêté du 27 mars 2023, et repris pour 2026 en attendant sa publication", () => {
       // Les valeurs seulement : descriptions et sources diffèrent d'une année à l'autre.

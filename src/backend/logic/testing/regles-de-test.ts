@@ -60,6 +60,32 @@ export const reglesDeTest: ReglesFiscales = {
   },
   IS: { tauxReduit: 0.15, plafondTauxReduit: 40000, tauxNormal: 0.25, reportEnAvantDesDeficits: { plafondFixe: 1000000, partAuDela: 0.5 } },
   dividendes: { tauxIrForfaitaire: 0.12, prelevementsSociaux: 0.18, abattementBareme: 0.4, csgDeductible: 0.07 },
+  // Hauts revenus : les valeurs réelles (CEHR de 3 % puis 4 % au-delà de 250 000 € et 500 000 €, le double pour un
+  // couple ; CDHR de 20 % au-delà des mêmes seuils, entrée progressive jusqu'à 330 000 € et 660 000 €).
+  hautsRevenus: {
+    contributionExceptionnelle: {
+      bareme: {
+        seul: [
+          { aPartirDe: 250000, taux: 0.03 },
+          { aPartirDe: 500000, taux: 0.04 }
+        ],
+        couple: [
+          { aPartirDe: 500000, taux: 0.03 },
+          { aPartirDe: 1000000, taux: 0.04 }
+        ]
+      },
+      lissage: { bond: 1.5 }
+    },
+    contributionDifferentielle: {
+      enVigueur: true,
+      tauxMinimal: 0.2,
+      seuil: { seul: 250000, couple: 500000 },
+      decote: { jusquA: { seul: 330000, couple: 660000 }, taux: 0.825 },
+      majorations: { couple: 12500, parPersonneACharge: 1500 },
+      contributionExceptionnelleAuProrata: false,
+      acompte: { part: 0.95 }
+    }
+  },
   regimeGeneral: {
     // Plafond de 40 000 €. Sous le plafond, cotisations salariales de 10 % (vieillesse 5 + 1, complémentaire 4) et
     // CSG-CRDS de 10 % sur 90 % du brut, soit 9 % : net = 81 % du brut (8 100 € nets pour 10 000 € bruts).

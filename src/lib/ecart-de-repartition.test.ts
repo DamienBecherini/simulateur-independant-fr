@@ -24,6 +24,7 @@ function colonne(net: number, autres: Partial<ScenarioStatut> = {}): ScenarioSta
     cotisationsSociales: 0,
     impotSocietes: 0,
     impotSurLeRevenu: 0,
+    contributionsHautsRevenus: 0,
     prelevementsSociaux: 0,
     resultatConserve: 0,
     warnings: [],
@@ -43,7 +44,7 @@ const lisible = (texte: string) => texte.replace(/\s/g, " ")
 
 describe("écart d'une société avec la situation saisie, à statut égal", () => {
   // SASU en zone franche urbaine, tout en dividendes : 55 191 € de net. Avec 400 € de salaire : 55 206 €.
-  const saisie: RepartitionSaisie = { remunerationNette: 0, dividendes: 73800, impotSurLeRevenu: 4882, prelevementsSociaux: 13727, resultatConserve: 0 }
+  const saisie: RepartitionSaisie = { remunerationNette: 0, dividendes: 73800, impotSurLeRevenu: 4882, contributionsHautsRevenus: 0, prelevementsSociaux: 13727, resultatConserve: 0 }
   const avecSalaire = colonne(55206, { partage: partage(400, 73210.75), impotSurLeRevenu: 4788, prelevementsSociaux: 13617 })
 
   it("met chaque poste du net du foyer côte à côte : la somme des effets est l'écart de la colonne", () => {
@@ -63,7 +64,7 @@ describe("écart d'une société avec la situation saisie, à statut égal", () 
 
   it("à rémunération égale, ce sont les dividendes qui la distinguent, et le bénéfice laissé dans la société est dit", () => {
     const toutDistribue = colonne(50000, { partage: partage(12000, 40000), impotSurLeRevenu: 3000, prelevementsSociaux: 7000 })
-    const ecart = ecartDeRepartition(comparaison(toutDistribue, 34000, { remunerationNette: 12000, dividendes: 20000, impotSurLeRevenu: 1500, prelevementsSociaux: 3500, resultatConserve: 20000 }), toutDistribue)!
+    const ecart = ecartDeRepartition(comparaison(toutDistribue, 34000, { remunerationNette: 12000, dividendes: 20000, impotSurLeRevenu: 1500, contributionsHautsRevenus: 0, prelevementsSociaux: 3500, resultatConserve: 20000 }), toutDistribue)!
     expect(lisible(ecart.resume)).toBe("avec 40 000 € de dividendes au lieu de 20 000 €")
     expect(ecart.conserve).toEqual({ saisie: 20000, colonne: 0 })
     // 20 000 - 1 500 - 3 500 = 15 000 € ; la colonne annonce 16 000 € de plus : le reste est signalé à part.

@@ -353,8 +353,10 @@ export interface LectureDeLaDeduction {
    * de la rémunération : il dit ce que cette dernière a retiré du barème.
    */
   revenuSansAucuneDeduction: number
-  /** Impôt économisé par la déduction, à l'euro. */
+  /** Impôt économisé par la déduction, à l'euro, contributions sur les hauts revenus comprises (ADR 022). */
   impotEconomise: number
+  /** Contribution différentielle sur les hauts revenus que la déduction fait payer en plus, à l'euro (ADR 022). */
+  contributionDifferentielleEnPlus: number
   /** Le foyer a des revenus de micro-entreprise au versement libératoire, que le barème ne voit pas. */
   auVersementLiberatoire: boolean
 }
@@ -404,7 +406,7 @@ function avertissementDeDeductionSansEffet(lecture: LectureDeLaDeduction): strin
  * l'impôt ; avec, pour la cause et le montant, les déductions du bénéfice ou de la rémunération qui ont retiré quelque
  * chose du barème (`deductions`).
  */
-function avertissementDuRevenuGlobal({ personnes, deduction, revenuAvantDeduction, impotEconomise, auVersementLiberatoire }: LectureDeLaDeduction, deductions: DeductionDuRevenuProfessionnel[]): string[] {
+function avertissementDuRevenuGlobal({ personnes, deduction, revenuAvantDeduction, impotEconomise, contributionDifferentielleEnPlus, auVersementLiberatoire }: LectureDeLaDeduction, deductions: DeductionDuRevenuProfessionnel[]): string[] {
   const total = personnes.reduce((cumul, personne) => cumul + impute(personne), 0)
   const duRevenuProfessionnel = deductions.reduce((cumul, d) => cumul + d.montant, 0)
   if (total > 0 && Math.round(deduction) === 0 && duRevenuProfessionnel === 0) {
@@ -416,9 +418,12 @@ function avertissementDuRevenuGlobal({ personnes, deduction, revenuAvantDeductio
     const revenu = revenuAvantDeduction > 0 ? `n'a que ${euros(revenuAvantDeduction)} de revenu imposable au barème` : "n'a plus de revenu imposable au barème"
     return [`Versement PER déduit en partie : ${apres}le foyer ${revenu}. ${euros(total - deduction)} ${JAMAIS_DEDUITS} ${OPTION_POUR_LA_NON_DEDUCTION}`]
   }
-  if (total + duRevenuProfessionnel > 0 && impotEconomise === 0) {
+  if (total + duRevenuProfessionnel > 0 && impotEconomise <= 0) {
     // Seule la part déduite du revenu global s'impute sur un plafond ; celle du bénéfice ou de la rémunération n'en consomme aucun.
     const plafondConsomme = total > 0 ? " Elle consomme le plafond sans rien économiser." : ""
+    if (contributionDifferentielleEnPlus > 0) {
+      return [`Versement PER sans effet sur l'impôt : la déduction de ${euros(deduction + duRevenuProfessionnel)} baisse l'impôt sur le revenu de ${euros(contributionDifferentielleEnPlus)}, mais la contribution différentielle sur les hauts revenus (imposition minimale de 20 %) augmente d'autant.${plafondConsomme} ${OPTION_POUR_LA_NON_DEDUCTION}`]
+    }
     return [`Versement PER sans effet sur l'impôt : le foyer ne paie pas d'impôt au barème, avec ou sans la déduction de ${euros(deduction + duRevenuProfessionnel)}.${plafondConsomme} ${OPTION_POUR_LA_NON_DEDUCTION}`]
   }
   return []

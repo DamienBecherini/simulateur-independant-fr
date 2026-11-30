@@ -233,7 +233,7 @@ describe("avertissements", () => {
   const NOMS: Record<string, string> = { a: "Anne", paul: "Paul", sophie: "Sophie" }
   const lecture = (personnes: EpargneRetraiteDeLaPersonne[], autres: Partial<LectureDeLaDeduction> = {}): LectureDeLaDeduction => {
     const impute = personnes.reduce((cumul, p) => cumul + p.imputeSurSesPlafonds + p.imputeSurLeConjoint, 0)
-    return { annee: ANNEE, personnes, nomDe: id => NOMS[id] ?? id, nomDeLActivite: id => `Atelier ${id}`, deduction: impute, revenuAvantDeduction: 50000, revenuSansAucuneDeduction: 50000, impotEconomise: 1000, auVersementLiberatoire: false, ...autres }
+    return { annee: ANNEE, personnes, nomDe: id => NOMS[id] ?? id, nomDeLActivite: id => `Atelier ${id}`, deduction: impute, revenuAvantDeduction: 50000, revenuSansAucuneDeduction: 50000, impotEconomise: 1000, contributionDifferentielleEnPlus: 0, auVersementLiberatoire: false, ...autres }
   }
   const messages = (personnes: EpargneRetraiteDeLaPersonne[], autres: Partial<LectureDeLaDeduction> = {}) => avertissementsEpargneRetraite(lecture(personnes, autres)).map(enTexteBrut)
 
@@ -409,7 +409,7 @@ describe("plafond saisi et son année", () => {
 
     expect(a).toMatchObject({ plafond: 3900, originePlafond: "minimumFauteDeSaisie", plafondSaisiPour: 2026 })
     expect(origineDuPlafondEnClair(a, ANNEE, "Anne")).toBe("le minimum légal, celui saisi dans la fiche d'Anne valant pour 2026")
-    expect(avertissementsEpargneRetraite({ annee: ANNEE, personnes: [a], nomDe: id => id, nomDeLActivite: id => id, deduction: 1000, revenuAvantDeduction: 50000, revenuSansAucuneDeduction: 50000, impotEconomise: 300, auVersementLiberatoire: false }).map(enTexteBrut)).toEqual([
+    expect(avertissementsEpargneRetraite({ annee: ANNEE, personnes: [a], nomDe: id => id, nomDeLActivite: id => id, deduction: 1000, revenuAvantDeduction: 50000, revenuSansAucuneDeduction: 50000, impotEconomise: 300, contributionDifferentielleEnPlus: 0, auVersementLiberatoire: false }).map(enTexteBrut)).toEqual([
       "Épargne retraite : le plafond saisi dans la fiche vaut pour 2026 ; pour 2000, le minimum légal est retenu (3 900 €)."
     ])
   })
@@ -594,7 +594,7 @@ describe("ce qui dépasse les plafonds du revenu global", () => {
 describe("avertissements d'une déduction du bénéfice ou de la rémunération", () => {
   const lecture = (personnes: EpargneRetraiteDeLaPersonne[], autres: Partial<LectureDeLaDeduction> = {}): LectureDeLaDeduction => {
     const impute = personnes.reduce((cumul, p) => cumul + p.imputeSurSesPlafonds + p.imputeSurLeConjoint, 0)
-    return { annee: ANNEE, personnes, nomDe: id => id, nomDeLActivite: id => (id === "ei" ? "Conseil de Sophie" : id), deduction: impute, revenuAvantDeduction: 50000, revenuSansAucuneDeduction: 52000, impotEconomise: 1000, auVersementLiberatoire: false, ...autres }
+    return { annee: ANNEE, personnes, nomDe: id => id, nomDeLActivite: id => (id === "ei" ? "Conseil de Sophie" : id), deduction: impute, revenuAvantDeduction: 50000, revenuSansAucuneDeduction: 52000, impotEconomise: 1000, contributionDifferentielleEnPlus: 0, auVersementLiberatoire: false, ...autres }
   }
   const messages = (personnes: EpargneRetraiteDeLaPersonne[], autres: Partial<LectureDeLaDeduction> = {}) => avertissementsEpargneRetraite(lecture(personnes, autres)).map(enTexteBrut)
   const avecDeduction = (verse: number, montant: number, autres: Partial<DeductionDuRevenuProfessionnel> = {}) => epargne(membre("a", { verse, plafondSaisi: 4000, duRevenuProfessionnel: { deduction: deduction({ montant, ...autres }), revenuApresDeduction: 50000 - montant } }))

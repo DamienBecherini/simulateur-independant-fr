@@ -171,9 +171,9 @@ function colonnesDeLaComparaison(colonne: ColonneEtudiee, statuts: StatutCompare
 }
 
 /** Ce que la grille verse au dirigeant d'une société et ce que le foyer en paie ; rien hors d'une société. */
-function repartitionSaisie({ partage, impotSurLeRevenu, prelevementsSociaux }: ScenarioStatut): Pick<NonNullable<ComparaisonResult["situationSaisie"]>, "repartition"> {
+function repartitionSaisie({ partage, impotSurLeRevenu, contributionsHautsRevenus, prelevementsSociaux }: ScenarioStatut): Pick<NonNullable<ComparaisonResult["situationSaisie"]>, "repartition"> {
   if (!partage) return {}
-  return { repartition: { remunerationNette: partage.remunerationNette, dividendes: partage.dividendesNets, impotSurLeRevenu, prelevementsSociaux, resultatConserve: partage.resultatConserve } }
+  return { repartition: { remunerationNette: partage.remunerationNette, dividendes: partage.dividendesNets, impotSurLeRevenu, contributionsHautsRevenus, prelevementsSociaux, resultatConserve: partage.resultatConserve } }
 }
 
 /**

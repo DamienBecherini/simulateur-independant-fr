@@ -117,6 +117,15 @@ function ligneDuRevenuProfessionnel(personne: EpargneRetraiteDeLaPersonne & { de
 }
 
 /**
+ * Ce que la ligne « Impôt économisé » précise : l'impôt est recalculé sans le versement ; au-dessus du seuil des hauts
+ * revenus, la contribution différentielle qu'il fait payer en plus est déjà retirée (ADR 022, décision 5).
+ */
+function precisionDeLEconomie(trancheMarginale: number, contributionDifferentielleEnPlus: number | undefined): string {
+  const reprise = contributionDifferentielleEnPlus ? `, moins ${euros(contributionDifferentielleEnPlus)} de contribution différentielle sur les hauts revenus en plus` : ""
+  return `impôt recalculé sans le versement${reprise} ; tranche marginale : ${pourcent(trancheMarginale)} (indicatif)`
+}
+
+/**
  * Le bloc « Épargne retraite (PER) » d'un foyer, ou `null` s'il n'a rien versé dans l'année : ce que chacun a versé,
  * ce qui est déduit et sur quel plafond, ce qui ne l'est pas, l'impôt économisé, ce qui reste des plafonds et le
  * plafond que l'année prépare à la suivante. Les noms ne sont écrits que dans un foyer de plusieurs personnes.
@@ -140,7 +149,7 @@ export function blocEpargneRetraite(foyer: FoyerFiscalResult, annee: number, nom
       { nature: "deduit", libelle: deductions.length > 0 ? "Déduit du revenu global" : "Déduit du revenu", valeur: deduction > 0 ? `− ${euros(deduction)}` : euros(0), precision: precisionDeLaDeduction(foyer, annee, nomDe) },
       ...duRevenuProfessionnel.map(personne => ligneDuRevenuProfessionnel(personne, plusieurs, nomDe)),
       ...(nonDeduit > 0 ? [{ nature: "nonDeduit", libelle: "Non déduit", valeur: euros(nonDeduit), precision: auDela } satisfies LigneEpargneRetraite] : []),
-      { nature: "economie", libelle: "Impôt économisé", valeur: euros(foyer.impotEconomiseEpargneRetraite ?? 0), ...(deduction + deductions.reduce((cumul, d) => cumul + d.montant, 0) > 0 ? { precision: `impôt recalculé sans le versement ; tranche marginale : ${pourcent(trancheMarginale)} (indicatif)` } : {}) },
+      { nature: "economie", libelle: "Impôt économisé", valeur: euros(foyer.impotEconomiseEpargneRetraite ?? 0), ...(deduction + deductions.reduce((cumul, d) => cumul + d.montant, 0) > 0 ? { precision: precisionDeLEconomie(trancheMarginale, foyer.epargneRetraite.contributionDifferentielleEnPlus) } : {}) },
       ...concernes.flatMap(personne => ligneDuReste(personne, plusieurs, nomDe)),
       ligneDesPlafondsCalcules(concernes, annee, partDesRevenus, nomDe)
     ],

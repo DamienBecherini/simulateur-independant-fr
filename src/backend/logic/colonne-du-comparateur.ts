@@ -198,6 +198,7 @@ function montantsDuBilan({ totalNetApresImpots, bilan }: SimulationReport) {
     cotisationsSociales: bilan.cotisationsSociales + bilan.cotisationsSalariales,
     impotSocietes: bilan.impotSocietes,
     impotSurLeRevenu: bilan.impotSurLeRevenu,
+    contributionsHautsRevenus: bilan.contributionExceptionnelle + bilan.contributionDifferentielle,
     prelevementsSociaux: bilan.prelevementsSociaux,
     resultatConserve: bilan.resultatConserve
   }

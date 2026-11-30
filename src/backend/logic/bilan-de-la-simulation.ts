@@ -14,6 +14,8 @@ export function calculerBilan(ctx: Contexte, activities: ActivityResult[], perso
   const cotisationsSociales = somme(activities, a => a.cotisationsSociales)
   const impotSocietes = somme(activities, a => a.impotSocietes)
   const impotSurLeRevenu = somme(foyers, f => f.impotSurLeRevenu)
+  const contributionExceptionnelle = somme(foyers, f => f.contributionExceptionnelle ?? 0)
+  const contributionDifferentielle = somme(foyers, f => f.contributionDifferentielle ?? 0)
   const prelevementsSociaux = somme(foyers, f => f.prelevementsSociaux)
 
   return {
@@ -25,8 +27,10 @@ export function calculerBilan(ctx: Contexte, activities: ActivityResult[], perso
     cotisationsSociales,
     impotSocietes,
     impotSurLeRevenu,
+    contributionExceptionnelle,
+    contributionDifferentielle,
     prelevementsSociaux,
-    totalPrelevements: cotisationsSociales + cotisationsSalariales + impotSocietes + impotSurLeRevenu + prelevementsSociaux,
+    totalPrelevements: cotisationsSociales + cotisationsSalariales + impotSocietes + impotSurLeRevenu + contributionExceptionnelle + contributionDifferentielle + prelevementsSociaux,
     resultatConserve: somme(activities, a => a.resultatConserve),
     nonRattache: Math.round(ctx.nonRattache)
   }

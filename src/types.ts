@@ -1059,8 +1059,78 @@ export interface EpargneRetraiteDuFoyer {
    * perdus, et l'impôt en plus, calculé comme s'ils l'étaient, n'est qu'un maximum, que la consigne ne donne pas.
    */
   miseEnCommun?: { montant: number; impotEnPlusSansElle: number; deductibleDuRevenuProfessionnel?: DeductionDuRevenuProfessionnel["cadre"] }
+  /**
+   * Contribution différentielle sur les hauts revenus que les versements font payer en plus (ADR 022, décision 5) : en
+   * réduisant l'impôt sur le revenu, ils éloignent le foyer de l'imposition minimale de 20 %. Déjà retirée de
+   * `impotEconomiseEpargneRetraite` ; absente quand elle est nulle.
+   */
+  contributionDifferentielleEnPlus?: number
   /** Chaque membre du foyer, déclarants puis enfants rattachés, qu'il ait versé ou non. */
   personnes: EpargneRetraiteDeLaPersonne[]
+}
+
+/** Situation d'un foyer pour les contributions sur les hauts revenus : une personne seule, ou un couple soumis à imposition commune. */
+export type SituationDuFoyer = "seul" | "couple"
+
+/**
+ * Le revenu fiscal de référence du foyer les deux années précédentes, pour le lissage de la contribution
+ * exceptionnelle (les relations, donc les foyers, sont les mêmes pour toutes les années d'une session) ; `null` quand
+ * l'une de ces années n'est pas dans la session ou n'a pas pu être simulée.
+ */
+export type RevenusPrecedentsDuFoyer = { n1: number; n2: number } | null
+
+/** Une tranche du barème de la contribution exceptionnelle appliquée au revenu fiscal de référence. */
+export interface TrancheDeLaContribution {
+  aPartirDe: number
+  taux: number
+  /** Ce qui tombe dans la tranche. */
+  base: number
+  montant: number
+}
+
+/** Contributions sur les hauts revenus d'un foyer (ADR 022), montants arrondis à l'euro. */
+export interface HautsRevenusDuFoyer {
+  situation: SituationDuFoyer
+  contributionExceptionnelle: {
+    montant: number
+    /** Premier seuil du barème : 250 000 € (personne seule) ou 500 000 € (couple). */
+    seuil: number
+    /** Le barème appliqué au revenu fiscal de référence, sans lissage : les tranches où il tombe quelque chose. */
+    tranches: TrancheDeLaContribution[]
+    sansLissage: number
+    revenusPrecedents: RevenusPrecedentsDuFoyer
+    /** Le lissage s'applique quand le revenu atteint ce multiple de la moyenne des deux années précédentes (1,5). */
+    bond: number
+    /** Revenu de référence lissé, M + (RFR − M) / 2, quand le lissage s'applique : la contribution en vaut deux fois le barème. */
+    baseLissee?: number
+  }
+  /** `null` une année où elle n'existe pas (revenus 2024). */
+  contributionDifferentielle: ContributionDifferentielleDuFoyer | null
+}
+
+/** Contribution différentielle sur les hauts revenus d'un foyer (article 224 du CGI). */
+export interface ContributionDifferentielleDuFoyer {
+  montant: number
+  /** Revenu fiscal de référence, moins l'abattement de 40 % des dividendes au barème et les bénéfices exonérés en zone. */
+  revenuDeReference: number
+  seuil: number
+  tauxMinimal: number
+  /** Entrée progressive, quand le revenu de référence ne dépasse pas sa fin : son taux sur ce qui dépasse le seuil. */
+  decote: { jusquA: number; taux: number } | null
+  /** Ce que l'impôt doit atteindre : 0 sous le seuil. */
+  impositionMinimale: number
+  /** Impôt sur le revenu retenu : barème, prélèvement forfaitaire et versement libératoire (hypothèse 4 de l'ADR 022). */
+  impotSurLeRevenu: number
+  /** Part du versement libératoire dans `impotSurLeRevenu`, quand il y en a. */
+  dontVersementLiberatoire?: number
+  /** Contribution exceptionnelle retenue : sans lissage, et depuis 2026 diminuée de la part des éléments retirés du revenu de référence. */
+  contributionExceptionnelle: number
+  personnesACharge: number
+  /** 12 500 € pour un couple, 1 500 € par personne à charge. */
+  majorations: number
+  /** À payer du 1er au 15 décembre de l'année des revenus : `partDeLAcompte` du montant (0,95). */
+  acompte: number
+  partDeLAcompte: number
 }
 
 export interface FoyerFiscalResult {
@@ -1099,6 +1169,18 @@ export interface FoyerFiscalResult {
    * elle, moins `impotSurLeRevenu`. Absent quand le foyer n'a rien versé.
    */
   impotEconomiseEpargneRetraite?: number
+  /**
+   * Contribution exceptionnelle sur les hauts revenus (article 223 sexies du CGI, ADR 022), lissage compris ; absente
+   * quand le revenu fiscal de référence ne dépasse pas son premier seuil (250 000 €, 500 000 € pour un couple).
+   */
+  contributionExceptionnelle?: number
+  /**
+   * Contribution différentielle sur les hauts revenus (article 224 du CGI, imposition minimale de 20 %), 0 quand
+   * l'imposition minimale est atteinte ; absente avec la contribution exceptionnelle, et les années où elle n'existe pas.
+   */
+  contributionDifferentielle?: number
+  /** Le détail des deux contributions, présent avec `contributionExceptionnelle`. */
+  hautsRevenus?: HautsRevenusDuFoyer
   /** Prélèvements sociaux sur les dividendes. */
   prelevementsSociaux: number
   /** Imposition des dividendes la plus favorable au foyer ; `null` s'il n'en reçoit pas. */
@@ -1147,8 +1229,11 @@ export interface SimulationBilan {
   cotisationsSociales: number
   impotSocietes: number
   impotSurLeRevenu: number
+  /** Contributions exceptionnelle et différentielle sur les hauts revenus des foyers (ADR 022) ; 0 sans elles. */
+  contributionExceptionnelle: number
+  contributionDifferentielle: number
   prelevementsSociaux: number
-  /** Cotisations (activités et salaires), impôt sur les sociétés, impôt sur le revenu et prélèvements sociaux. */
+  /** Cotisations (activités et salaires), impôt sur les sociétés, impôt sur le revenu, contributions sur les hauts revenus et prélèvements sociaux. */
   totalPrelevements: number
   /** Bénéfices laissés dans les sociétés (négatif en cas de déficit). */
   resultatConserve: number
@@ -1300,6 +1385,8 @@ export interface RepartitionSaisie {
   remunerationNette: number
   dividendes: number
   impotSurLeRevenu: number
+  /** Contributions sur les hauts revenus (ADR 022) ; 0 sans elles. */
+  contributionsHautsRevenus: number
   prelevementsSociaux: number
   /** Bénéfice après IS laissé dans la société. */
   resultatConserve: number
@@ -1396,6 +1483,8 @@ export interface ScenarioStatut {
   cotisationsSociales: number
   impotSocietes: number
   impotSurLeRevenu: number
+  /** Contributions exceptionnelle et différentielle sur les hauts revenus des foyers (ADR 022), réunies ; 0 sans elles. */
+  contributionsHautsRevenus: number
   prelevementsSociaux: number
   resultatConserve: number
   /** Avertissements de l'activité dans ce statut (plafond micro dépassé, société déficitaire…). */
@@ -1516,6 +1605,8 @@ export interface PointRemuneration {
   cotisationsSociales: number
   impotSocietes: number
   impotSurLeRevenu: number
+  /** Contributions sur les hauts revenus (ADR 022) ; 0 sans elles. */
+  contributionsHautsRevenus: number
   prelevementsSociaux: number
   /** Trimestres de retraite validés par le dirigeant (4 au maximum). */
   trimestres: number

@@ -13,6 +13,7 @@ import { createContext, useContext, useId, useState, type ReactNode } from "reac
 import { cleDeLActivite, cleDuFoyer, porteurDeLaPremiereAlerte } from "@/lib/resume"
 import { blocEpargneRetraite, ligneDEpargneRetraiteDeLActivite, mentionDeLEpargneDansLeNet, precisionDuRevenuFiscalDeReference, resteApresDepenses, type BlocEpargneRetraite } from "@/lib/epargne-retraite"
 import { TITRE_DE_LA_MISE_EN_COMMUN } from "@/backend/logic/epargne-retraite"
+import { blocDesHautsRevenus, precisionsDesHautsRevenus, type BlocDesHautsRevenus as BlocDesHautsRevenusEnClair } from "@/backend/logic/hauts-revenus-en-clair"
 import { AlerteCourte } from "./AlerteCourte"
 import { PastilleDuCalcul, ResultatDuCalcul } from "./CalculEnCours"
 import { useAffichageResume } from "../hooks/useAffichage"
@@ -96,6 +97,8 @@ function BilanCard({ report }: { report: SimulationReport }) {
             {bilan.cotisationsSalariales > 0 ? <Row label={libelleDuBilan("cotisationsSalariales")} value={`− ${euros(bilan.cotisationsSalariales)}`} /> : null}
             {bilan.impotSocietes > 0 ? <Row label={libelleDuBilan("impotSocietes")} value={`− ${euros(bilan.impotSocietes)}`} /> : null}
             <Row label={libelleDuBilan("impotSurLeRevenu")} value={`− ${euros(bilan.impotSurLeRevenu)}`} />
+            {/* Les deux contributions sur les hauts revenus en une ligne ; les exports les séparent (ADR 022). */}
+            {bilan.contributionExceptionnelle + bilan.contributionDifferentielle > 0 ? <Row label="Contributions sur les hauts revenus" value={`− ${euros(bilan.contributionExceptionnelle + bilan.contributionDifferentielle)}`} hint={detailDesContributions(bilan)} /> : null}
             {bilan.prelevementsSociaux > 0 ? <Row label={libelleDuBilan("prelevementsSociaux")} value={`− ${euros(bilan.prelevementsSociaux)}`} /> : null}
           </dl>
           <dl className="space-y-1">
@@ -282,6 +285,42 @@ function LignesDeLImpot({ foyer }: { foyer: FoyerFiscalResult }) {
   )
 }
 
+/** « CEHR 11 500 € et CDHR 31 700 € » : la précision de la ligne du bilan qui réunit les deux contributions. */
+function detailDesContributions(bilan: SimulationReport["bilan"]): string {
+  const cdhr = bilan.contributionDifferentielle > 0 ? ` et CDHR ${euros(bilan.contributionDifferentielle)}` : ""
+  return `CEHR ${euros(bilan.contributionExceptionnelle)}${cdhr}`
+}
+
+/**
+ * Les contributions sur les hauts revenus d'un foyer au-dessus du seuil (ADR 022) : la contribution exceptionnelle,
+ * toujours, et la contribution différentielle quand elle est due. Leur calcul est dans le bloc « Hauts revenus ».
+ */
+function LignesDesHautsRevenus({ foyer, annee }: { foyer: FoyerFiscalResult; annee: number }) {
+  const precisions = precisionsDesHautsRevenus(foyer, annee)
+  if (!precisions) return null
+  return (
+    <>
+      <Row label="Contribution exceptionnelle sur les hauts revenus" value={`− ${euros(foyer.contributionExceptionnelle ?? 0)}`} hint={precisions.exceptionnelle} />
+      {precisions.differentielle ? <Row label="Contribution différentielle sur les hauts revenus" value={`− ${euros(foyer.contributionDifferentielle ?? 0)}`} hint={precisions.differentielle} /> : null}
+    </>
+  )
+}
+
+/** Le bloc « Hauts revenus » du détail d'un foyer : le calcul des deux contributions et ses hypothèses. */
+function BlocDesHautsRevenus({ bloc, className }: { bloc: BlocDesHautsRevenusEnClair; className?: string }) {
+  return (
+    <section aria-label="Hauts revenus" className={cn("mt-3 space-y-2 border-t border-slate-100 pt-2 dark:border-slate-800", className)}>
+      <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Hauts revenus</p>
+      <dl className="space-y-1 text-sm">
+        {bloc.lignes.map(ligne => (
+          <Row key={ligne.libelle} label={ligne.libelle} value={ligne.valeur} hint={ligne.precision} />
+        ))}
+      </dl>
+      {bloc.hypotheses.length > 0 ? <p className="text-xs text-slate-600 dark:text-slate-400">{bloc.hypotheses.join(" ")}</p> : null}
+    </section>
+  )
+}
+
 /** Membres d'un foyer, dans l'ordre du foyer. */
 function membresDuFoyer(foyer: FoyerFiscalResult, persons: PersonResult[]): PersonResult[] {
   return foyer.personIds.map(id => persons.find(p => p.entityId === id)).filter((p): p is PersonResult => p !== undefined)
@@ -327,7 +366,13 @@ function piecesDuFoyer(foyer: FoyerFiscalResult, members: PersonResult[], showRa
       </div>
     ),
     encaisse: <Row label="Total encaissé" value={euros(foyer.revenusEncaisses)} className={cache} />,
-    impot: <LignesDeLImpot foyer={foyer} />,
+    impot: (
+      <>
+        <LignesDeLImpot foyer={foyer} />
+        <LignesDesHautsRevenus foyer={foyer} annee={annee} />
+      </>
+    ),
+    hautsRevenus: blocDesHautsRevenus(foyer, annee),
     prelevementsSociaux: foyer.prelevementsSociaux > 0 ? <Row label="Prélèvements sociaux sur dividendes" value={`− ${euros(foyer.prelevementsSociaux)}`} className={cache} /> : null,
     rfr: <Row label="Revenu fiscal de référence" value={euros(foyer.revenuFiscalDeReference)} hint={precisionDuRevenuFiscalDeReference(foyer)} />,
     reste: reste ? <Row label={reste.libelle} value={euros(reste.montant)} hint={reste.precision} className={cache} /> : null,
@@ -391,6 +436,7 @@ function FoyerCard({ foyer, persons, annee, showRates, nombre, conjoint }: Foyer
               {p.reste}
             </dl>
             {p.epargneRetraite ? <BlocDeLEpargneRetraite bloc={p.epargneRetraite} sansLImpotEconomise /> : null}
+            {p.hautsRevenus ? <BlocDesHautsRevenus bloc={p.hautsRevenus} /> : null}
             {p.complements}
           </div>
           {ajoutDuConjoint}
@@ -408,6 +454,7 @@ function FoyerCard({ foyer, persons, annee, showRates, nombre, conjoint }: Foyer
               {p.reste}
             </dl>
             {p.epargneRetraite ? <BlocDeLEpargneRetraite bloc={p.epargneRetraite} cache={{ ligne: classeDuDetail(ouvert, "flex"), bloc: classeDuDetail(ouvert) }} /> : null}
+            {p.hautsRevenus ? <BlocDesHautsRevenus bloc={p.hautsRevenus} className={classeDuDetail(ouvert)} /> : null}
             <div className={classeDuDetail(ouvert)}>{p.complements}</div>
           </div>
           {bouton}

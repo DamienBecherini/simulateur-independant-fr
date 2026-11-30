@@ -50,7 +50,10 @@ function epargneRetraiteHeritee(session: SessionState, annee: number, reportN1: 
 interface Heritage {
   /** Rapport de l'année N-2 s'il a pu être calculé : son revenu fiscal de référence sert au versement libératoire de N. */
   reportN2: SimulationReport | null
-  /** Rapport de l'année N-1 s'il a pu être calculé : la CARPIMKO assoit sur son assiette la complémentaire et l'ASV de N. */
+  /**
+   * Rapport de l'année N-1 s'il a pu être calculé : la CARPIMKO assoit sur son assiette la complémentaire et l'ASV de N,
+   * et son revenu fiscal de référence, avec celui de N-2, décide du lissage de la contribution exceptionnelle (ADR 022).
+   */
   reportN1: SimulationReport | null
   regimeMicro: RegimeMicroDeLAnnee | undefined
   /** Réserves, réserve légale et déficit reportable de chaque société au 1er janvier (voir l'ADR 014). */
@@ -67,6 +70,7 @@ function preparerLAnnee(session: SessionState, annee: number, heritage: Heritage
     annee,
     avertissements: regles.avertissement ? [regles.avertissement] : [],
     ...(reportN2 ? { rfrN2: { annee: annee - 2, parPersonne: rfrParPersonne(reportN2) } } : {}),
+    ...(reportN1 ? { rfrN1: { annee: annee - 1, parPersonne: rfrParPersonne(reportN1) } } : {}),
     ...(Object.keys(assiettes).length > 0 ? { assiettesAnneePrecedente: { annee: annee - 1, parActivite: assiettes } } : {}),
     ...(regimeMicro ? { regimeMicro } : {}),
     ...(Object.keys(etatsDesSocietes).length > 0 ? { etatsDesSocietes } : {}),

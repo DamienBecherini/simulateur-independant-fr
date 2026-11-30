@@ -57,6 +57,8 @@
     "bilan": {
      "charges": 36000,
      "chiffreAffaires": 12000,
+     "contributionDifferentielle": 0,
+     "contributionExceptionnelle": 0,
      "cotisationsSalariales": 0,
      "cotisationsSociales": 0,
      "impotSocietes": 0,
@@ -191,6 +193,8 @@
     "bilan": {
      "charges": 6000,
      "chiffreAffaires": 72000,
+     "contributionDifferentielle": 0,
+     "contributionExceptionnelle": 0,
      "cotisationsSalariales": 0,
      "cotisationsSociales": 0,
      "impotSocietes": 6300,
@@ -316,6 +320,7 @@
     "scenarios": [
      {
       "actuel": true,
+      "contributionsHautsRevenus": 0,
       "cotisationsSociales": 0,
       "ecartDeFrais": {
        "postes": {},
@@ -395,6 +400,7 @@
      },
      {
       "actuel": false,
+      "contributionsHautsRevenus": 0,
       "cotisationsSociales": 1326,
       "ecartDeFrais": {
        "postes": {},
@@ -476,6 +482,7 @@
      },
      {
       "actuel": false,
+      "contributionsHautsRevenus": 0,
       "cotisationsSociales": 1238,
       "ecartDeFrais": {
        "postes": {
@@ -527,6 +534,7 @@
      },
      {
       "actuel": false,
+      "contributionsHautsRevenus": 0,
       "cotisationsSociales": 2976,
       "ecartDeFrais": {
        "postes": {
@@ -576,6 +584,7 @@
      },
      {
       "actuel": false,
+      "contributionsHautsRevenus": 0,
       "cotisationsSociales": 2976,
       "ecartDeFrais": {
        "postes": {
@@ -627,6 +636,7 @@
      },
      {
       "actuel": false,
+      "contributionsHautsRevenus": 0,
       "cotisationsSociales": 0,
       "ecartDeFrais": {
        "postes": {
@@ -687,6 +697,7 @@
      "netApresImpots": 0,
      "perteConservee": 24000,
      "repartition": {
+      "contributionsHautsRevenus": 0,
       "dividendes": 0,
       "impotSurLeRevenu": 0,
       "prelevementsSociaux": 0,
@@ -707,6 +718,7 @@
     "optimisations": {
      "EURL": {
       "meilleur": {
+       "contributionsHautsRevenus": 0,
        "cotisationsSociales": 21241,
        "dividendes": 0,
        "impotSocietes": 0,
@@ -717,6 +729,7 @@
        "trimestres": 4
       },
       "meilleurAvecRetraite": {
+       "contributionsHautsRevenus": 0,
        "cotisationsSociales": 21241,
        "dividendes": 0,
        "impotSocietes": 0,
@@ -731,6 +744,7 @@
       "statut": "EURL",
       "unPointSurDix": [
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 10945,
         "dividendes": 34558,
         "impotSocietes": 6099,
@@ -741,6 +755,7 @@
         "trimestres": 4
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 11477,
         "dividendes": 26086,
         "impotSocietes": 4603,
@@ -751,6 +766,7 @@
         "trimestres": 4
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 12085,
         "dividendes": 16509,
         "impotSocietes": 2913,
@@ -761,6 +777,7 @@
         "trimestres": 4
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 12674,
         "dividendes": 6391,
         "impotSocietes": 1128,
@@ -771,6 +788,7 @@
         "trimestres": 4
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 14635,
         "dividendes": 0,
         "impotSocietes": 0,
@@ -781,6 +799,7 @@
         "trimestres": 4
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 18845,
         "dividendes": 0,
         "impotSocietes": 0,
@@ -791,6 +810,7 @@
         "trimestres": 4
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 21151,
         "dividendes": 0,
         "impotSocietes": 0,
@@ -801,6 +821,7 @@
         "trimestres": 4
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 21241,
         "dividendes": 0,
         "impotSocietes": 0,
@@ -815,6 +836,7 @@
      },
      "SASU": {
       "meilleur": {
+       "contributionsHautsRevenus": 0,
        "cotisationsSociales": 27857,
        "dividendes": 0,
        "impotSocietes": 0,
@@ -825,6 +847,7 @@
        "trimestres": 4
       },
       "meilleurAvecRetraite": {
+       "contributionsHautsRevenus": 0,
        "cotisationsSociales": 27857,
        "dividendes": 0,
        "impotSocietes": 0,
@@ -839,6 +862,7 @@
       "statut": "SASU",
       "unPointSurDix": [
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 0,
         "dividendes": 35700,
         "impotSocietes": 6300,
@@ -849,6 +873,7 @@
         "trimestres": 0
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 4252,
         "dividendes": 27156,
         "impotSocietes": 4792,
@@ -859,6 +884,7 @@
         "trimestres": 4
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 7184,
         "dividendes": 21263,
         "impotSocietes": 3752,
@@ -869,6 +895,7 @@
         "trimestres": 4
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 12316,
         "dividendes": 10952,
         "impotSocietes": 1933,
@@ -879,6 +906,7 @@
         "trimestres": 4
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 17447,
         "dividendes": 640,
         "impotSocietes": 113,
@@ -889,6 +917,7 @@
         "trimestres": 4
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 22579,
         "dividendes": 0,
         "impotSocietes": 0,
@@ -899,6 +928,7 @@
         "trimestres": 4
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 27344,
         "dividendes": 0,
         "impotSocietes": 0,
@@ -909,6 +939,7 @@
         "trimestres": 4
        },
        {
+        "contributionsHautsRevenus": 0,
         "cotisationsSociales": 27857,
         "dividendes": 0,
         "impotSocietes": 0,
@@ -925,6 +956,7 @@
     "scenarios": [
      {
       "actuel": true,
+      "contributionsHautsRevenus": 0,
       "cotisationsSociales": 27857,
       "ecartDeFrais": {
        "postes": {},
@@ -1000,6 +1032,7 @@
      },
      {
       "actuel": false,
+      "contributionsHautsRevenus": 0,
       "cotisationsSociales": 21241,
       "ecartDeFrais": {
        "postes": {},
@@ -1076,6 +1109,7 @@
      },
      {
       "actuel": false,
+      "contributionsHautsRevenus": 0,
       "cotisationsSociales": 21451,
       "ecartDeFrais": {
        "postes": {
@@ -1124,6 +1158,7 @@
      },
      {
       "actuel": false,
+      "contributionsHautsRevenus": 0,
       "cotisationsSociales": 18576,
       "ecartDeFrais": {
        "postes": {
@@ -1175,6 +1210,7 @@
      },
      {
       "actuel": false,
+      "contributionsHautsRevenus": 0,
       "cotisationsSociales": 18576,
       "ecartDeFrais": {
        "postes": {
@@ -1228,6 +1264,7 @@
      {
       "actuel": false,
       "beneficeGarde": 3025,
+      "contributionsHautsRevenus": 0,
       "cotisationsSociales": 29074,
       "ecartDeFrais": {
        "postes": {
@@ -1284,6 +1321,7 @@
      "libelle": "SASU",
      "netApresImpots": 0,
      "repartition": {
+      "contributionsHautsRevenus": 0,
       "dividendes": 0,
       "impotSurLeRevenu": 0,
       "prelevementsSociaux": 0,

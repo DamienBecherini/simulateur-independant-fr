@@ -6,6 +6,7 @@ import { z } from "zod"
 import type { ActivityResult, CotisationPortage, CotisationSalarie, CotisationTNS, DetailCotisationsSalarie, DetailCotisationsTNS, DetailPortage, FoyerFiscalResult, PersonResult, ReservesDeLaSociete, SessionState, SimulationReport } from "../../../types.js"
 import { baseDuPlafondCalculeEnClair, consigneDeLaMiseEnCommun, deductionDeTouteLaRemuneration, DU_REVENU_PROFESSIONNEL, effetSurLePlafondCalculeEnClair, origineDuPlafondEnClair, TITRE_DE_LA_MISE_EN_COMMUN } from "../epargne-retraite.js"
 import { enTexteBrut, euros, pourcent, pourcentDeNombre } from "../format.js"
+import { blocDesHautsRevenus } from "../hauts-revenus-en-clair.js"
 import { LIBELLES_DES_COTISATIONS_TNS } from "../libelles-des-cotisations.js"
 import { simulerLesAnnees } from "../simulation-pluriannuelle.js"
 import { anneeDeLaSession, arrondir, ErreurOutil, genreDe, nomDe, trouverActeur } from "./commun.js"
@@ -31,7 +32,7 @@ const Montants = z.record(z.string(), z.number())
 // == simuler
 // ===================================================================================
 
-const FoyerSchema = z.object({ personnes: z.array(z.string()), parts: z.number(), revenusEncaisses: z.number(), revenuImposable: z.number(), deductionEpargneRetraite: z.number().describe("Versements PER déduits du revenu global, déjà retirés de revenuImposable et compris dans revenuFiscalDeReference ; 0 sans versement. Ce qui dépasse les plafonds d'un entrepreneur individuel au réel ou d'un gérant d'EURL se déduit de son bénéfice ou de sa rémunération : versementPerDeduit de l'activité."), revenuFiscalDeReference: z.number(), beneficesExoneres: z.number().describe("Bénéfices exonérés en zone, compris dans revenuFiscalDeReference ; 0 sans exonération."), impotSurLeRevenu: z.number(), versementLiberatoire: z.number().describe("Part de impotSurLeRevenu payée avec les cotisations des micro-entreprises au versement libératoire ; 0 sans versement libératoire."), impotEconomiseEpargneRetraite: z.number().describe("Impôt économisé par les versements PER, déductions du revenu global et du bénéfice ou de la rémunération comprises : l'impôt recalculé sans aucun versement, moins impotSurLeRevenu."), prelevementsSociaux: z.number(), optionDividendes: z.enum(["pfu", "bareme"]).nullable(), netApresImpots: z.number(), versementsEpargneRetraite: z.number().describe("Versements PER de l'année, compris dans netApresImpots : épargne bloquée jusqu'à la retraite. Le détail par personne est dans expliquer_resultat."), resultatConserve: z.number(), avertissements: z.array(z.string()) })
+const FoyerSchema = z.object({ personnes: z.array(z.string()), parts: z.number(), revenusEncaisses: z.number(), revenuImposable: z.number(), deductionEpargneRetraite: z.number().describe("Versements PER déduits du revenu global, déjà retirés de revenuImposable et compris dans revenuFiscalDeReference ; 0 sans versement. Ce qui dépasse les plafonds d'un entrepreneur individuel au réel ou d'un gérant d'EURL se déduit de son bénéfice ou de sa rémunération : versementPerDeduit de l'activité."), revenuFiscalDeReference: z.number(), beneficesExoneres: z.number().describe("Bénéfices exonérés en zone, compris dans revenuFiscalDeReference ; 0 sans exonération."), impotSurLeRevenu: z.number(), versementLiberatoire: z.number().describe("Part de impotSurLeRevenu payée avec les cotisations des micro-entreprises au versement libératoire ; 0 sans versement libératoire."), impotEconomiseEpargneRetraite: z.number().describe("Impôt économisé par les versements PER, déductions du revenu global et du bénéfice ou de la rémunération comprises : l'impôt recalculé sans aucun versement, moins impotSurLeRevenu, contributions sur les hauts revenus comprises (la contribution différentielle peut en reprendre une part)."), contributionExceptionnelle: z.number().describe("Contribution exceptionnelle sur les hauts revenus (article 223 sexies), lissage compris : 3 % puis 4 % du revenu fiscal de référence au-delà de 250 000 € (500 000 € pour un couple) ; 0 sous le seuil. Le calcul est dans expliquer_resultat d'un membre du foyer."), contributionDifferentielle: z.number().describe("Contribution différentielle sur les hauts revenus (article 224, imposition minimale de 20 %, revenus 2025 et suivants), avec un acompte de 95 % à payer en décembre ; 0 quand elle n'est pas due."), prelevementsSociaux: z.number(), optionDividendes: z.enum(["pfu", "bareme"]).nullable(), netApresImpots: z.number(), versementsEpargneRetraite: z.number().describe("Versements PER de l'année, compris dans netApresImpots : épargne bloquée jusqu'à la retraite. Le détail par personne est dans expliquer_resultat."), resultatConserve: z.number(), avertissements: z.array(z.string()) })
 
 function resumeDuFoyer(session: SessionState, foyer: FoyerFiscalResult): z.infer<typeof FoyerSchema> {
   return {
@@ -45,6 +46,8 @@ function resumeDuFoyer(session: SessionState, foyer: FoyerFiscalResult): z.infer
     impotSurLeRevenu: arrondir(foyer.impotSurLeRevenu),
     versementLiberatoire: arrondir(foyer.versementLiberatoire ?? 0),
     impotEconomiseEpargneRetraite: arrondir(foyer.impotEconomiseEpargneRetraite ?? 0),
+    contributionExceptionnelle: arrondir(foyer.contributionExceptionnelle ?? 0),
+    contributionDifferentielle: arrondir(foyer.contributionDifferentielle ?? 0),
     prelevementsSociaux: arrondir(foyer.prelevementsSociaux),
     optionDividendes: foyer.optionDividendes,
     netApresImpots: arrondir(foyer.netApresImpots),
@@ -309,17 +312,32 @@ function epargneRetraiteDeLaPersonne(session: SessionState, rapport: SimulationR
   }
 }
 
+/** Les contributions sur les hauts revenus du foyer (ADR 022), quand il dépasse le seuil. */
+function lignesDesHautsRevenus(foyer: FoyerFiscalResult): Ligne[] {
+  if (foyer.contributionExceptionnelle === undefined) return []
+  return [ligne("Foyer : contribution exceptionnelle sur les hauts revenus", foyer.contributionExceptionnelle), ...(foyer.contributionDifferentielle === undefined ? [] : [ligne("Foyer : contribution différentielle sur les hauts revenus", foyer.contributionDifferentielle)])]
+}
+
+/** L'option des dividendes du foyer, et le calcul de ses contributions sur les hauts revenus quand il en a. */
+function informationsDuFoyer(foyer: FoyerFiscalResult, annee: number): string[] {
+  const hautsRevenus = blocDesHautsRevenus(foyer, annee)
+  return [
+    ...(foyer.optionDividendes ? [`Dividendes imposés ${foyer.optionDividendes === "pfu" ? "au prélèvement forfaitaire unique" : "au barème"}, l'option la plus favorable au foyer, contributions sur les hauts revenus comprises.`] : []),
+    ...(hautsRevenus ? [...hautsRevenus.lignes.map(l => enTexteBrut(`Hauts revenus, ${l.libelle} : ${l.valeur}${l.precision ? ` (${l.precision})` : ""}.`)), ...hautsRevenus.hypotheses] : [])
+  ]
+}
+
 function expliquerPersonne(session: SessionState, rapport: SimulationReport, p: PersonResult) {
   const d = p.detail
   const revenus = ligne("Revenus de l'année, nets de cotisations", p.revenusDirects + p.revenusActivites, [composante("Salaires", d.salaires), composante("Allocations chômage", d.allocationsChomage), composante("Autres revenus", d.autresRevenus), composante("Rémunérations de dirigeant", d.remunerationsDirigeant), composante("Dividendes", d.dividendes), composante("Bénéfices", d.benefices), ...(d.salairesPortage ? [composante("Salaire en portage salarial", d.salairesPortage)] : [])])
   const f = p.fraisProfessionnels
   const frais = f ? [ligne(`Frais professionnels retenus (${f.retenue === "reels" ? "frais réels" : `déduction forfaitaire de ${pourcent(f.tauxDeductionForfaitaire)}`})`, f.deduction, [composante("Déduction forfaitaire", f.deductionForfaitaire), composante("Frais réels", f.fraisReels), composante("dont trajets domicile-travail", f.fraisDeTrajet)])] : []
   const foyer = rapport.foyers.find(fo => fo.personIds.includes(p.entityId))
-  const lignesFoyer = foyer ? [ligne(`Foyer fiscal (${foyer.personIds.map(id => nomDe(session, id)).join(", ")}, ${foyer.totalParts} ${foyer.totalParts > 1 ? "parts" : "part"}) : revenu imposable`, foyer.revenuImposableGlobal), ligne("Foyer : impôt sur le revenu", foyer.impotSurLeRevenu), ligne("Foyer : prélèvements sociaux", foyer.prelevementsSociaux), ligne("Foyer : net après impôts", foyer.netApresImpots)] : []
+  const lignesFoyer = foyer ? [ligne(`Foyer fiscal (${foyer.personIds.map(id => nomDe(session, id)).join(", ")}, ${foyer.totalParts} ${foyer.totalParts > 1 ? "parts" : "part"}) : revenu imposable`, foyer.revenuImposableGlobal), ligne("Foyer : impôt sur le revenu", foyer.impotSurLeRevenu), ...lignesDesHautsRevenus(foyer), ligne("Foyer : prélèvements sociaux", foyer.prelevementsSociaux), ligne("Foyer : net après impôts", foyer.netApresImpots)] : []
   const epargne = foyer ? epargneRetraiteDeLaPersonne(session, rapport, foyer, p.entityId) : { lignes: [], informations: [] }
   return {
     lignes: [revenus, ligne("Cotisations salariales", p.cotisationsSalariales), ligne("Dépenses personnelles", p.depenses), ...frais, ...lignesFoyer, ...epargne.lignes],
-    informations: [...(foyer?.optionDividendes ? [`Dividendes imposés ${foyer.optionDividendes === "pfu" ? "au prélèvement forfaitaire unique" : "au barème"}, l'option la plus favorable au foyer.`] : []), ...epargne.informations],
+    informations: [...(foyer ? informationsDuFoyer(foyer, rapport.annee) : []), ...epargne.informations],
     avertissements: foyer?.warnings ?? []
   }
 }
@@ -330,7 +348,7 @@ export const expliquerResultat = definirOutil({
   description: [
     "Détaille le résultat calculé par le moteur pour un acteur et une année.",
     "Activité : chiffre d'affaires, charges, cotisations ligne à ligne (caisse d'un libéral réglementé comprise), impôt sur les sociétés, partage du bénéfice, portage salarial pas à pas, versement libératoire, ACRE, avertissements.",
-    "Personne : revenus par nature, cotisations salariales, frais professionnels retenus, épargne retraite (plafonds, versements PER déduits), et l'impôt de son foyer fiscal.",
+    "Personne : revenus par nature, cotisations salariales, frais professionnels retenus, épargne retraite (plafonds, versements PER déduits), et l'impôt de son foyer fiscal, contributions sur les hauts revenus et leur calcul compris.",
     "Montants annuels en euros, arrondis. Pour répondre à « pourquoi ce montant ? » sans refaire le calcul."
   ].join(" "),
   lecture: true,

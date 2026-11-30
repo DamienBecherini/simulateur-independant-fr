@@ -41,7 +41,9 @@ export function ecartDeRepartition(result: ComparaisonResult, scenario: Scenario
   const prelevement = (libelle: string, avant: number, apres: number): PosteDeLEcart => ({ libelle, saisie: arrondi(avant), colonne: arrondi(apres), effet: arrondi(avant) - arrondi(apres) })
   const remuneration = revenu("Rémunération nette", saisie.remunerationNette, partage.remunerationNette)
   const dividendes = revenu("Dividendes", saisie.dividendes, partage.dividendesNets)
-  const postes = [remuneration, dividendes, prelevement("Impôt sur le revenu", saisie.impotSurLeRevenu, scenario.impotSurLeRevenu), prelevement("Prélèvements sociaux", saisie.prelevementsSociaux, scenario.prelevementsSociaux)]
+  // Les contributions sur les hauts revenus (ADR 022) ne font un poste que si l'une des deux situations en paie.
+  const hautsRevenus = saisie.contributionsHautsRevenus + scenario.contributionsHautsRevenus > 0 ? [prelevement("Contributions sur les hauts revenus", saisie.contributionsHautsRevenus, scenario.contributionsHautsRevenus)] : []
+  const postes = [remuneration, dividendes, prelevement("Impôt sur le revenu", saisie.impotSurLeRevenu, scenario.impotSurLeRevenu), ...hautsRevenus, prelevement("Prélèvements sociaux", saisie.prelevementsSociaux, scenario.prelevementsSociaux)]
 
   const change = [remuneration, dividendes].find(poste => poste.effet !== 0)
   if (!change) return null

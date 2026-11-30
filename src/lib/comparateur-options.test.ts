@@ -75,7 +75,7 @@ describe("avecRemuneration", () => {
 })
 
 describe("appliquerRemuneration", () => {
-  const point = (remunerationNette: number, trimestres: number): PointRemuneration => ({ remunerationNette, dividendes: 0, netApresImpots: 0, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, prelevementsSociaux: 0, trimestres })
+  const point = (remunerationNette: number, trimestres: number): PointRemuneration => ({ remunerationNette, dividendes: 0, netApresImpots: 0, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, contributionsHautsRevenus: 0, prelevementsSociaux: 0, trimestres })
   const optimisation: OptimisationRemuneration = { statut: "SASU", remunerationMaximale: 30000, points: [], meilleur: point(0, 0), meilleurAvecRetraite: point(5800, 4), warnings: [] }
   const options = (mode: ComparaisonOptions["repartition"]["mode"], avecRetraite?: boolean): ComparaisonOptions => ({ activityId: "s1", remunerationNette: 1000, repartition: { mode, partDistribuee: 1, ...(avecRetraite === undefined ? {} : { avecRetraite }) }, partBncPrestations: 1 })
 

@@ -71,6 +71,8 @@ const LIGNES = [
   { id: "cotisations", libelle: "Cotisations sociales", champs: ["cotisationsSociales"], nature: "euros", valeur: s => s.cotisationsSociales, sorties: PARTOUT },
   { id: "impotSocietes", libelle: "Impôt sur les sociétés", champs: ["impotSocietes"], nature: "euros", valeur: s => s.impotSocietes, sorties: PARTOUT },
   { id: "impotSurLeRevenu", libelle: "Impôt sur le revenu", champs: ["impotSurLeRevenu"], nature: "euros", valeur: s => s.impotSurLeRevenu, sorties: PARTOUT },
+  // Les deux contributions sur les hauts revenus, réunies (ADR 022) : seulement quand une colonne en paie.
+  { id: "hautsRevenus", libelle: "Contributions sur les hauts revenus", champs: ["contributionsHautsRevenus"], nature: "euros", valeur: s => s.contributionsHautsRevenus, sorties: PARTOUT, si: r => r.scenarios.some(s => s.contributionsHautsRevenus > 0) },
   { id: "prelevementsSociaux", libelle: "Prélèvements sociaux", champs: ["prelevementsSociaux"], nature: "euros", valeur: s => s.prelevementsSociaux, sorties: PARTOUT },
   { id: "total", libelle: "Total des prélèvements", champs: ["totalPrelevements"], nature: "euros", valeur: s => s.totalPrelevements, sorties: EXPORTS },
   { id: "conserve", libelle: (nomActivite: string) => `Conservé dans « ${nomActivite} »`, champs: ["resultatConserveActivite"], nature: "euros", valeur: s => s.resultatConserveActivite, sorties: PARTOUT },

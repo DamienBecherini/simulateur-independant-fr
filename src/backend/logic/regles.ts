@@ -1,6 +1,6 @@
 // src/backend/logic/regles.ts
 
-import type { CaisseLiberale, CotisationSalarie, EffectifPortage, PuissanceFiscale, StatutJuridique } from "../../types.js"
+import type { CaisseLiberale, CotisationSalarie, EffectifPortage, PuissanceFiscale, SituationDuFoyer, StatutJuridique } from "../../types.js"
 import { ANNEE_COURANTE, FICHIERS_DE_REGLES } from "../regles/index.js"
 
 export { ANNEE_COURANTE }
@@ -322,6 +322,35 @@ export interface ReglesDeductionDuRevenuProfessionnel {
   minimumPartDuPlafond: number
 }
 
+/** Une tranche du barème de la contribution exceptionnelle : le taux de ce qui dépasse `aPartirDe`, jusqu'à la tranche suivante. */
+export interface TrancheDeContribution {
+  aPartirDe: number
+  taux: number
+}
+
+/** Contributions sur les hauts revenus (ADR 022). */
+export interface ReglesHautsRevenus {
+  /** Contribution exceptionnelle (article 223 sexies du CGI). Le premier seuil du barème est celui du lissage. */
+  contributionExceptionnelle: {
+    bareme: Record<SituationDuFoyer, TrancheDeContribution[]>
+    /** Lissage : le revenu fiscal de référence atteint `bond` fois la moyenne de ceux des deux années précédentes. */
+    lissage: { bond: number }
+  }
+  /** Contribution différentielle (article 224 du CGI), revenus 2025 et suivants. */
+  contributionDifferentielle: {
+    /** `false` pour une année où elle n'existe pas (2024). */
+    enVigueur: boolean
+    tauxMinimal: number
+    seuil: Record<SituationDuFoyer, number>
+    /** Entrée progressive : jusqu'à `jusquA`, l'imposition minimale vaut `taux` de ce qui dépasse le seuil. */
+    decote: { jusquA: Record<SituationDuFoyer, number>; taux: number }
+    majorations: { couple: number; parPersonneACharge: number }
+    /** La contribution exceptionnelle retenue est diminuée de la part des éléments retirés du revenu de référence (depuis 2026). */
+    contributionExceptionnelleAuProrata: boolean
+    acompte: { part: number }
+  }
+}
+
 /** Marque des règles d'une période (`ReglesDeLaPeriode`). Elle n'existe qu'à la compilation : aucun objet ne porte cette clé. */
 declare const PERIODE: unique symbol
 
@@ -348,6 +377,8 @@ export interface ReglesFiscales {
     reportEnAvantDesDeficits: { plafondFixe: number; partAuDela: number }
   }
   dividendes: { tauxIrForfaitaire: number; prelevementsSociaux: number; abattementBareme: number; csgDeductible: number }
+  /** Contributions sur les hauts revenus, par foyer fiscal (ADR 022). */
+  hautsRevenus: ReglesHautsRevenus
   regimeGeneral: ReglesRegimeGeneral
   /** Portage salarial : convention de branche et cotisations propres au salarié porté (voir l'ADR 016). */
   portageSalarial: ReglesPortageSalarial

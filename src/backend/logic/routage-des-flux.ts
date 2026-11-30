@@ -245,6 +245,11 @@ export interface ContexteDeLAnnee {
    */
   rfrN2?: { annee: number; parPersonne: Record<string, number> }
   /**
+   * Revenu fiscal de référence calculé pour l'année N-1, quand elle fait partie de la session : celui du foyer de chaque
+   * personne. Avec celui de N-2, il décide du lissage de la contribution exceptionnelle sur les hauts revenus (ADR 022).
+   */
+  rfrN1?: { annee: number; parPersonne: Record<string, number> }
+  /**
    * Régime des micro-entreprises cette année, d'après les années de la session (voir sortie-du-regime-micro.ts) : celles qui en
    * sont sorties sont déjà converties en entreprise individuelle au réel dans les données de l'année.
    */

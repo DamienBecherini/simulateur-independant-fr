@@ -336,7 +336,7 @@ function TableDesValeurs({ resultat, onExporter }: { resultat: OptimisationRemun
                 <td className="py-1 pr-3">{euros(p.dividendes)}</td>
                 <td className="py-1 pr-3">{euros(p.netApresImpots)}</td>
                 <td className="py-1 pr-3">{euros(p.cotisationsSociales)}</td>
-                <td className="py-1 pr-3">{euros(p.impotSocietes + p.impotSurLeRevenu + p.prelevementsSociaux)}</td>
+                <td className="py-1 pr-3">{euros(p.impotSocietes + p.impotSurLeRevenu + p.contributionsHautsRevenus + p.prelevementsSociaux)}</td>
                 <td className="py-1">{p.trimestres}</td>
               </tr>
             ))}

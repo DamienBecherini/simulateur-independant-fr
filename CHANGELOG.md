@@ -8,6 +8,15 @@ La section « Non publié » recueille les changements en attente de la prochain
 
 ### Ajouté
 
+- **Contributions sur les hauts revenus** ([ADR 022](./documentation/adr/022-hauts-revenus-et-prelevements-sociaux.md)). Chaque foyer fiscal paie maintenant, au-delà des seuils :
+  - **la contribution exceptionnelle** (CEHR, article 223 sexies du CGI) : 3 % puis 4 % du revenu fiscal de référence au-delà de 250 000 € et 500 000 € pour une personne seule, du double pour un couple. Le lissage s'applique quand le revenu fait un bond et que les deux années précédentes sont dans la simulation ; sans elles, la carte dit qu'il n'a pas pu être vérifié ;
+  - **la contribution différentielle** (CDHR, article 224, à partir des revenus 2025) : l'impôt sur le revenu et la CEHR doivent atteindre 20 % du revenu de référence, avec l'entrée progressive jusqu'à 330 000 € (660 000 € pour un couple), 12 500 € de plus pour un couple et 1 500 € par personne à charge. La carte donne l'acompte de 95 % à payer en décembre.
+
+  Les deux viennent en moins du net du foyer. La carte du foyer a une ligne pour chacune, et le détail un bloc « Hauts revenus » avec le calcul et ses hypothèses. Le bilan les réunit en une ligne, comme le tableau du comparateur et la colonne « Impôts » de « Rémunération ou dividendes ? ». Les exports CSV et Markdown les donnent séparément, par foyer et au bilan. Les outils des IA les connaissent : `simuler`, `expliquer_resultat` et `regles_de_l_annee`.
+
+  L'option pour le barème des dividendes se choisit désormais sur le total de l'impôt sur le revenu et des deux contributions, et l'impôt économisé par un versement PER se mesure sur ce même total. Au-dessus du seuil, la contribution différentielle peut reprendre une partie de l'économie : la précision de la ligne le dit, et un avertissement quand elle la reprend toute.
+
+  Sous 250 000 € de revenu fiscal de référence (500 000 € pour un couple), aucun montant ne change. Il n'y a aucune saisie nouvelle et le format de fichier ne change pas.
 - **Épargne retraite (PER) dans le comparateur.** C'est la troisième livraison de l'[ADR 021](./documentation/adr/021-epargne-retraite.md). Un réglage de l'étape « Activité comparée » choisit les versements du dirigeant dans chaque colonne :
   - **comme dans la simulation** (par défaut) ;
   - **aucun versement** ;

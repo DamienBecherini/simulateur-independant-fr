@@ -10,7 +10,7 @@ import { avecSaRaison } from "@/backend/logic/testing/colonne-de-test"
 const espaces = (texte: string | null) => texte?.replace(/\s/g, " ") ?? null
 
 function scenario(statut: StatutCompare, libelle: string, net: number, actuel = false): ScenarioStatut {
-  return avecSaRaison({ statut, libelle, actuel, telleQueSaisie: actuel, ecartDeFrais: { total: 0, postes: {} }, resultatConserveActivite: 0, horsPlafond: false, protectionSociale: { etoiles: 2, trimestres: 4, resume: "", garanties: GARANTIES_DE_TEST }, netApresImpots: net, revenusAvantPrelevements: 50000, totalPrelevements: 50000 - net, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, prelevementsSociaux: 0, resultatConserve: 0, warnings: [] })
+  return avecSaRaison({ statut, libelle, actuel, telleQueSaisie: actuel, ecartDeFrais: { total: 0, postes: {} }, resultatConserveActivite: 0, horsPlafond: false, protectionSociale: { etoiles: 2, trimestres: 4, resume: "", garanties: GARANTIES_DE_TEST }, netApresImpots: net, revenusAvantPrelevements: 50000, totalPrelevements: 50000 - net, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, contributionsHautsRevenus: 0, prelevementsSociaux: 0, resultatConserve: 0, warnings: [] })
 }
 
 function comparaison(meilleur: StatutCompare): ComparaisonResult {
@@ -191,7 +191,7 @@ describe("coût des 4 trimestres de retraite", () => {
   })
 
   it("donne la rémunération au meilleur net de l'arbitrage, rien tant qu'il n'a pas de résultat", () => {
-    const point = { remunerationNette: 5800, dividendes: 40000, netApresImpots: 45780, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, prelevementsSociaux: 0, trimestres: 4 }
+    const point = { remunerationNette: 5800, dividendes: 40000, netApresImpots: 45780, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, contributionsHautsRevenus: 0, prelevementsSociaux: 0, trimestres: 4 }
     const optimisation = { statut: "SASU" as const, remunerationMaximale: 60000, points: [point], meilleur: point, meilleurAvecRetraite: point, warnings: [] }
     expect(remunerationOptimale(undefined)).toBeNull()
     expect(remunerationOptimale(null)).toBeNull()
@@ -200,7 +200,7 @@ describe("coût des 4 trimestres de retraite", () => {
   })
 
   it("quand la colonne de la société a gardé la répartition saisie, c'est sa rémunération : la barre ne conseille pas un autre salaire que le tableau", () => {
-    const point = { remunerationNette: 400, dividendes: 73211, netApresImpots: 55206, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, prelevementsSociaux: 0, trimestres: 0 }
+    const point = { remunerationNette: 400, dividendes: 73211, netApresImpots: 55206, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, contributionsHautsRevenus: 0, prelevementsSociaux: 0, trimestres: 0 }
     const optimisation = { statut: "SASU" as const, remunerationMaximale: 60000, points: [point], meilleur: point, meilleurAvecRetraite: null, warnings: [] }
     const gardee: ScenarioStatut = { ...scenario("SASU", "SASU", 55191, true), saisieAuMeilleurNet: true, remunerationOptimale: { remunerationNette: 0, avecRetraite: false, retraiteHorsDAtteinte: false } }
     expect(remunerationOptimale(optimisation, { ...comparaison("SASU"), scenarios: [gardee] })).toBe(0)

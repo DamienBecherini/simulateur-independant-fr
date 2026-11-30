@@ -1,7 +1,7 @@
 # ADR-022: Hauts revenus (CEHR, CDHR) et prélèvements sociaux par catégorie
 
 - **Date :** 2026-11-30
-- **Statut :** Proposé (2026-11-30), en attente des décisions du propriétaire et de la maquette.
+- **Statut :** Accepté (2026-11-30). Le propriétaire a retenu les sept recommandations et validé la maquette ; point 2 livré et point 3 marqué fait pour les dividendes le même jour (voir « Réalisation »).
 
 ## Contexte
 
@@ -20,9 +20,9 @@ La recherche est dans `documentation/recherche/hauts-revenus-et-prelevements-soc
 - **CDHR** : revenus 2025 et suivants, sans terme fixe depuis la loi de finances pour 2026. Au-delà de 250 000 € (personne seule) ou 500 000 € (couple) de revenu de référence, l'impôt sur le revenu et la CEHR doivent atteindre 20 % de ce revenu, après une décote d'entrée et des majorations (12 500 € pour un couple, 1 500 € par personne à charge) ; sinon la différence est due, avec un acompte de 95 % en décembre.
 - **Prélèvements sociaux** : les taux du simulateur pour les dividendes sont justes (17,2 % pour ceux versés en 2024 et 2025, 18,6 % depuis 2026 ; CSG déductible de 6,8 points). Les autres catégories ont d'autres taux et d'autres dates (revenus fonciers toujours à 17,2 % ; revenus du patrimoine à 18,6 % dès 2025), mais le simulateur n'a encore aucun de ces revenus.
 
-## Décisions à prendre par le propriétaire
+## Décisions du propriétaire
 
-Chacune avec ma recommandation.
+Les sept recommandations ci-dessous ont été retenues telles quelles le 2026-11-30.
 
 1. **Lissage de la CEHR.** Recommandé : le calculer quand les deux années précédentes sont dans la session (leur RFR est connu, comme le RFR N-2 du versement libératoire). Sans elles, la CEHR est calculée sans lissage, et la carte le dit quand le foyer dépasse le seuil.
 2. **Option pour le barème des dividendes.** Recommandé : la choisir sur le total de l'impôt sur le revenu, de la CEHR et de la CDHR, plus seulement sur l'impôt sur le revenu. Le barème retire de l'assiette de la CDHR l'abattement de 40 %, le prélèvement forfaitaire non.
@@ -50,7 +50,7 @@ Après l'impôt sur le revenu du foyer :
 1. **CEHR** sur le RFR déjà calculé, avec le barème « couple » pour un foyer de deux déclarants. Lissage selon la décision 1.
 2. **CDHR**, si les règles de l'année en ont une :
    - revenu de référence : le RFR, moins l'abattement de 40 % des dividendes imposés au barème, moins les bénéfices exonérés en zone ;
-   - impôt comparé : l'impôt sur le revenu (barème et part de 12,8 % du prélèvement forfaitaire, versement libératoire selon la décision 4) plus la CEHR sans lissage, réduite en 2026 au prorata des bénéfices exonérés en zone ;
+   - impôt comparé : l'impôt sur le revenu (barème et part de 12,8 % du prélèvement forfaitaire, versement libératoire selon la décision 4) plus la CEHR sans lissage, diminuée à partir de 2026 « de la part de son montant se rapportant » aux éléments retirés du revenu de référence (article 224, IV, B, 2°, relu sur Légifrance le 2026-11-30). Ces éléments sont ceux du II, 1° à 7° : l'abattement de 40 % des dividendes au barème en fait partie, pas seulement les bénéfices exonérés en zone, comme le disait la première version de cette ADR. Le texte ne donne pas de formule ; le simulateur prend la proportion du revenu de référence dans le revenu fiscal de référence (hypothèse, le commentaire du BOFiP n'ayant pas pu être relu) ;
    - majorations : 12 500 € pour deux déclarants, 1 500 € par enfant rattaché.
 3. **Option des dividendes** selon la décision 2 : les deux options sont calculées en entier.
 4. Le résultat du foyer gagne `contributionExceptionnelle` et `contributionDifferentielle`, avec leur détail (assiette, lissage, acompte). Les deux viennent en moins du net et s'ajoutent aux prélèvements.
@@ -75,3 +75,12 @@ Les revenus exceptionnels de la CDHR et le quotient de l'impôt sur le revenu ; 
 
 - Les nets des foyers à hauts revenus baissent ; « Sur toutes les années » peut désigner une autre stratégie de distribution.
 - `impot-du-foyer.ts` grossit : les deux contributions vivent dans un module à part (`hauts-revenus.ts`), qui ne connaît ni la grille ni les activités.
+
+## Réalisation (2026-11-30)
+
+- **Règles :** bloc `hautsRevenus` dans les règles 2024 à 2026. La forme des fichiers devant rester la même, la contribution différentielle de 2024 porte `enVigueur: false` au lieu de `null`. `contributionExceptionnelleAuProrata` vaut `true` à partir de 2026.
+- **Calcul :** `hauts-revenus.ts` (barème, lissage, contribution différentielle) ; `impot-du-foyer.ts` calcule chaque option des dividendes en entier (impôt, revenu fiscal de référence, contributions) et garde le total le plus bas. Le lissage lit le revenu fiscal de référence des deux années précédentes du foyer (`rfrN1` rejoint `rfrN2` dans le contexte de l'année). Les relations, donc les foyers, sont les mêmes toutes les années d'une session : le revenu du premier déclarant suffit.
+- **Résultats :** `contributionExceptionnelle`, `contributionDifferentielle` et le détail `hautsRevenus` sur le foyer ; les deux au bilan ; `contributionsHautsRevenus` sur chaque colonne du comparateur, chaque point de l'optimiseur et la répartition saisie ; `contributionDifferentielleEnPlus` dans l'épargne retraite du foyer.
+- **Textes :** `hauts-revenus-en-clair.ts`, partagé par la carte du foyer et `expliquer_resultat`.
+- **Vérification :** les cas de la recherche (`hauts-revenus.test.ts`, `references/hauts-revenus.reference.test.ts`), dont un couple avec quatre enfants pour qui le barème l'emporte grâce à la contribution différentielle, et un versement PER entièrement repris par elle. Caractérisation : seuls des champs à zéro s'ajoutent sous le seuil ; la session maximale gagne un foyer au-dessus (Dan et Chloé).
+- **Point 3 :** un test des règles fige les taux des dividendes et la CSG déductible (décision 6).

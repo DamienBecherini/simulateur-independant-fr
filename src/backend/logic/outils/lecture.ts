@@ -201,6 +201,8 @@ function reglesCles(r: ReglesFiscales): z.infer<typeof RegleSchema>[] {
     { sujet: "Impôt sur les sociétés : déficit d'une année imputé sur les bénéfices suivants (au plus le plafond fixe, plus cette part du bénéfice au-delà)", valeurs: valeurs(r.IS.reportEnAvantDesDeficits), source: source(r.IS.reportEnAvantDesDeficits) },
     { sujet: "Réserve légale des sociétés à l'IS : part du bénéfice mise en réserve jusqu'à cette part du capital", valeurs: valeurs(r.reserveLegale), source: source(r.reserveLegale) },
     { sujet: "Dividendes : prélèvement forfaitaire unique ou barème", valeurs: valeurs(r.dividendes), source: source(r.dividendes) },
+    { sujet: "Contribution exceptionnelle sur les hauts revenus (CEHR) : taux de ce qui dépasse aPartirDe dans le revenu fiscal de référence, personne seule ou couple ; lissage quand le revenu atteint bond fois la moyenne des deux années précédentes", valeurs: { bareme: r.hautsRevenus.contributionExceptionnelle.bareme, bond: r.hautsRevenus.contributionExceptionnelle.lissage.bond }, source: source(r.hautsRevenus.contributionExceptionnelle) },
+    { sujet: "Contribution différentielle sur les hauts revenus (CDHR, imposition minimale) : enVigueur (false : n'existe pas cette année), taux minimal du revenu de référence au-delà du seuil, entrée progressive (decote), majorations, CEHR retenue au prorata, part de l'acompte de décembre", valeurs: { ...valeurs(r.hautsRevenus.contributionDifferentielle), decote: valeurs(r.hautsRevenus.contributionDifferentielle.decote), acompte: valeurs(r.hautsRevenus.contributionDifferentielle.acompte) }, source: source(r.hautsRevenus.contributionDifferentielle) },
     { sujet: "EURL : dividendes soumis à cotisations au-delà de cette part du capital", valeurs: valeurs(r.EURL), source: source(r.EURL) },
     { sujet: "Micro-entreprise : plafonds de chiffre d'affaires", valeurs: valeurs(micro.plafonds), source: source(micro.plafonds) },
     { sujet: "Micro-entreprise : taux de cotisations sur le chiffre d'affaires", valeurs: valeurs(micro.cotisations), source: source(micro.cotisations) },
@@ -236,7 +238,7 @@ export const reglesDeLAnneeOutil = definirOutil({
   nom: "regles_de_l_annee",
   titre: "Règles fiscales et sociales d'une année",
   description: [
-    "Donne les principaux seuils et taux que le simulateur applique pour une année (barème de l'impôt sur le revenu, plafond de la sécurité sociale, impôt sur les sociétés, dividendes, micro-entreprise, TVA, caisses des libéraux réglementés), avec leur source officielle.",
+    "Donne les principaux seuils et taux que le simulateur applique pour une année (barème de l'impôt sur le revenu, plafond de la sécurité sociale, impôt sur les sociétés, dividendes, contributions sur les hauts revenus, micro-entreprise, TVA, caisses des libéraux réglementés), avec leur source officielle.",
     "Pour expliquer un résultat ou vérifier une hypothèse, jamais pour refaire un calcul : les montants viennent de simuler, comparer_statuts et expliquer_resultat.",
     "Taux en fraction (0,15 = 15 %), montants annuels en euros. Une année postérieure aux dernières règles connues les reprend, avec un avertissement ; une année antérieure aux premières est refusée."
   ].join(" "),

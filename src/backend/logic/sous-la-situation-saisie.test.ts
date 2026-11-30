@@ -9,7 +9,7 @@ import { avecSaRaison } from "./testing/colonne-de-test.js"
 const espaces = (texte: string | undefined) => texte?.replace(/\s/g, " ")
 
 function scenario(statut: StatutCompare, net: number, autres: Partial<ScenarioStatut> = {}): ScenarioStatut {
-  return avecSaRaison({ statut, libelle: statut, actuel: false, telleQueSaisie: false, ecartDeFrais: { total: 0, postes: {} }, resultatConserveActivite: 0, horsPlafond: false, protectionSociale: { etoiles: 2, trimestres: 0, resume: "", garanties: GARANTIES_DE_TEST }, netApresImpots: net, revenusAvantPrelevements: 60000, totalPrelevements: 60000 - net, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, prelevementsSociaux: 0, resultatConserve: 0, warnings: [], ...autres })
+  return avecSaRaison({ statut, libelle: statut, actuel: false, telleQueSaisie: false, ecartDeFrais: { total: 0, postes: {} }, resultatConserveActivite: 0, horsPlafond: false, protectionSociale: { etoiles: 2, trimestres: 0, resume: "", garanties: GARANTIES_DE_TEST }, netApresImpots: net, revenusAvantPrelevements: 60000, totalPrelevements: 60000 - net, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, contributionsHautsRevenus: 0, prelevementsSociaux: 0, resultatConserve: 0, warnings: [], ...autres })
 }
 
 /** Une société au meilleur net avec 4 trimestres exigés, qui coûtent `cout` de net. */

@@ -44,6 +44,8 @@ export function rapportExemple(): SimulationReport {
       cotisationsSociales: 8000,
       impotSocietes: 1000,
       impotSurLeRevenu: 1500,
+      contributionExceptionnelle: 0,
+      contributionDifferentielle: 0,
       prelevementsSociaux: 0,
       totalPrelevements: 10500,
       resultatConserve: 400,
@@ -185,6 +187,7 @@ function scenario(statut: ScenarioStatut["statut"], libelle: string, net: number
     cotisationsSociales: 6000,
     impotSocietes: 0,
     impotSurLeRevenu: 1500,
+    contributionsHautsRevenus: 0,
     prelevementsSociaux: 0,
     resultatConserve: 0,
     warnings: [],
@@ -213,7 +216,7 @@ export function optionsExemple(): ComparaisonOptions {
 }
 
 export function optimisationExemple(): OptimisationRemuneration {
-  const point = (remunerationNette: number, netApresImpots: number, trimestres: number) => ({ remunerationNette, dividendes: 10000 - remunerationNette, netApresImpots, cotisationsSociales: remunerationNette * 0.8, impotSocietes: 500, impotSurLeRevenu: 300, prelevementsSociaux: 100, trimestres })
+  const point = (remunerationNette: number, netApresImpots: number, trimestres: number) => ({ remunerationNette, dividendes: 10000 - remunerationNette, netApresImpots, cotisationsSociales: remunerationNette * 0.8, impotSocietes: 500, impotSurLeRevenu: 300, contributionsHautsRevenus: 0, prelevementsSociaux: 100, trimestres })
   const points = [point(0, 9000, 0), point(5000, 9500, 4), point(10000, 9200, 4)]
   return { statut: "SASU", remunerationMaximale: 10000, points, meilleur: points[1], meilleurAvecRetraite: points[1], warnings: [] }
 }

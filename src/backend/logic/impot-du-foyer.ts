@@ -3,8 +3,9 @@
 // professionnels, forfaitaire ou aux frais réels), puis impôt de chaque foyer sur l'ensemble des revenus de ses membres
 // (barème, dividendes au prélèvement forfaitaire ou au barème, versement libératoire, revenu fiscal de référence).
 
-import type { DeductionDuRevenuProfessionnel, EpargneRetraiteDeLaPersonne, EpargneRetraiteDuFoyer, FoyerFiscalResult, FraisProfessionnelsResult, Person, PersonResult } from "../../types.js"
+import type { DeductionDuRevenuProfessionnel, EpargneRetraiteDeLaPersonne, EpargneRetraiteDuFoyer, FoyerFiscalResult, FraisProfessionnelsResult, HautsRevenusDuFoyer, Person, PersonResult, RevenusPrecedentsDuFoyer } from "../../types.js"
 import { calculerIR, trancheMarginale } from "./calculsIR.js"
+import { hautsRevenusArrondis, hautsRevenusDuFoyer, totalDesHautsRevenus } from "./hauts-revenus.js"
 import { avertissementsEpargneRetraite, deductionDuRevenuProfessionnel, epargneRetraiteDesMembres, excedentsSurLesPlafonds, plafondSaisiDeLAnnee, type MembreDuFoyer, type RevenuDeductible, type RevenuProfessionnelDeLActivite, type VersantDuFoyer } from "./epargne-retraite.js"
 import type { Foyer } from "./foyers.js"
 import { fraisReelsDeLaPersonne } from "./frais-kilometriques.js"
@@ -245,25 +246,84 @@ function deduire(impute: number, revenuAvantDeduction: number) {
   return { revenuAvantDeduction, deduction, revenuImposable: revenuAvantDeduction - deduction }
 }
 
+/** Les champs du résultat du foyer pour les contributions sur les hauts revenus : aucun sous le seuil. */
+function champsDesHautsRevenus(hautsRevenus: HautsRevenusDuFoyer | null): Pick<FoyerFiscalResult, "contributionExceptionnelle" | "contributionDifferentielle" | "hautsRevenus"> {
+  if (!hautsRevenus) return {}
+  const arrondis = hautsRevenusArrondis(hautsRevenus)
+  const cdhr = arrondis.contributionDifferentielle
+  return { contributionExceptionnelle: arrondis.contributionExceptionnelle.montant, ...(cdhr ? { contributionDifferentielle: cdhr.montant } : {}), hautsRevenus: arrondis }
+}
+
+/** La contribution différentielle d'une imposition, non arrondie ; 0 sans elle. */
+function differentielle(imposition: ReturnType<typeof imposer>): number {
+  return imposition.hautsRevenus?.contributionDifferentielle?.montant ?? 0
+}
+
 /** Les revenus du foyer, tels que `revenusDuFoyer` les additionne. */
 type RevenusDuFoyer = ReturnType<typeof revenusDuFoyer>
 
 /**
- * L'impôt au barème et sur les dividendes d'un foyer, pour un montant de versements d'épargne retraite imputé sur les
- * plafonds du revenu global. Les dividendes sont imposés de la façon la plus favorable entre le prélèvement forfaitaire
- * et l'option pour le barème (abattement, CSG en partie déductible). Au prélèvement forfaitaire, ils ne sont pas dans le
- * revenu global : la déduction ne porte que sur les autres revenus.
+ * Le revenu fiscal de référence du foyer les deux années précédentes, pour le lissage de la contribution
+ * exceptionnelle : celui de son premier déclarant, puisque les foyers sont les mêmes toutes les années de la session.
+ */
+function revenusPrecedents(ctx: Contexte, foyer: Foyer): RevenusPrecedentsDuFoyer {
+  const [declarant] = foyer.declarantIds
+  const n1 = ctx.annee.rfrN1?.parPersonne[declarant]
+  const n2 = ctx.annee.rfrN2?.parPersonne[declarant]
+  return n1 === undefined || n2 === undefined ? null : { n1, n2 }
+}
+
+/**
+ * Une imposition des dividendes, en entier : l'impôt sur le revenu, le revenu fiscal de référence et les contributions
+ * sur les hauts revenus qui en découlent (ADR 022).
+ */
+function avecLesHautsRevenus(ctx: Contexte, foyer: Foyer, revenus: RevenusDuFoyer, imposition: { optionBareme: boolean; impot: number } & ReturnType<typeof deduire>) {
+  const reglesDividendes = ctx.regles.dividendes
+  // Revenu fiscal de référence : on rajoute ce que le barème ne voit pas. Au prélèvement forfaitaire, les dividendes
+  // bruts ; au barème, l'abattement de 40 % (le reste y est déjà, net de la CSG déductible).
+  const abattementDesDividendes = imposition.optionBareme ? revenus.dividendes * reglesDividendes.abattementBareme : 0
+  const dividendesHorsBareme = imposition.optionBareme ? abattementDesDividendes : revenus.dividendes
+  // Les bénéfices exonérés d'impôt en zone (ZFU-TE, QPV) y reviennent aussi (article 1417, IV, 1°, b du CGI), comme
+  // les versements d'épargne retraite déduits du revenu global (1°, a du même IV) : ils ne le font donc pas baisser.
+  const revenuFiscalDeReference = Math.max(0, imposition.revenuImposable) + imposition.deduction + dividendesHorsBareme + revenus.revenusAuVersementLiberatoire + revenus.beneficesExoneres
+  const hautsRevenus = hautsRevenusDuFoyer(
+    {
+      situation: foyer.nombreDeclarants >= 2 ? "couple" : "seul",
+      personnesACharge: foyer.enfantIds.length,
+      revenuFiscalDeReference,
+      abattementDesDividendes,
+      beneficesExoneres: revenus.beneficesExoneres,
+      impotSurLeRevenu: imposition.impot,
+      versementLiberatoire: revenus.versementLiberatoire,
+      revenusPrecedents: revenusPrecedents(ctx, foyer)
+    },
+    ctx.regles.hautsRevenus
+  )
+  // Ce que l'imposition coûte au foyer : c'est sur ce total que se choisit l'option et que se mesure l'épargne retraite.
+  const total = imposition.impot + totalDesHautsRevenus(hautsRevenus)
+  return { ...imposition, revenuFiscalDeReference, hautsRevenus, total }
+}
+
+/**
+ * L'impôt au barème et sur les dividendes d'un foyer, avec les contributions sur les hauts revenus, pour un montant de
+ * versements d'épargne retraite imputé sur les plafonds du revenu global. Les dividendes sont imposés de la façon la
+ * plus favorable entre le prélèvement forfaitaire et l'option pour le barème (abattement, CSG en partie déductible),
+ * sur le total : le barème retire l'abattement de 40 % de l'assiette de la contribution différentielle (ADR 022,
+ * décision 2). Au prélèvement forfaitaire, ils ne sont pas dans le revenu global : la déduction ne porte que sur les
+ * autres revenus.
  */
 function imposer(ctx: Contexte, foyer: Foyer, revenus: RevenusDuFoyer, impute: number) {
   const { IR, dividendes: reglesDividendes } = ctx.regles
   const quotient = { partsFiscales: foyer.totalParts, nombreDeclarants: foyer.nombreDeclarants }
-  const baseAvecDividendes = revenus.baseBareme + revenus.dividendes * (1 - reglesDividendes.abattementBareme) - revenus.dividendesSoumisPS * reglesDividendes.csgDeductible
   const auForfait = deduire(impute, revenus.baseBareme)
-  const auBareme = deduire(impute, baseAvecDividendes)
   const impotForfaitaire = calculerIR({ revenuNetGlobalImposable: auForfait.revenuImposable, ...quotient }, IR) + revenus.dividendes * reglesDividendes.tauxIrForfaitaire
+  const forfait = avecLesHautsRevenus(ctx, foyer, revenus, { optionBareme: false, impot: impotForfaitaire, ...auForfait })
+  if (revenus.dividendes <= 0) return forfait
+  const baseAvecDividendes = revenus.baseBareme + revenus.dividendes * (1 - reglesDividendes.abattementBareme) - revenus.dividendesSoumisPS * reglesDividendes.csgDeductible
+  const auBareme = deduire(impute, baseAvecDividendes)
   const impotAuBareme = calculerIR({ revenuNetGlobalImposable: auBareme.revenuImposable, ...quotient }, IR)
-  const optionBareme = revenus.dividendes > 0 && impotAuBareme < impotForfaitaire
-  return optionBareme ? { optionBareme, impot: impotAuBareme, ...auBareme } : { optionBareme, impot: impotForfaitaire, ...auForfait }
+  const bareme = avecLesHautsRevenus(ctx, foyer, revenus, { optionBareme: true, impot: impotAuBareme, ...auBareme })
+  return bareme.total < forfait.total ? bareme : forfait
 }
 
 /**
@@ -285,23 +345,21 @@ export function calculerFoyer(ctx: Contexte, foyer: Foyer, avantDeduction: Conte
   const duRevenuProfessionnel = somme(personnes, personne => personne.deduitDuRevenuProfessionnel?.montant ?? 0)
   const retenu = imposer(ctx, foyer, revenus, impute)
   const sansVersement = sansAucunVersement(ctx, foyer, { revenus, impute, duRevenuProfessionnel, retenu, avantDeduction })
-  const impotEconomise = Math.round(sansVersement.impot - retenu.impot)
+  // Sur le total, contributions sur les hauts revenus comprises (ADR 022, décision 5).
+  const impotEconomise = Math.round(sansVersement.total - retenu.total)
+  const contributionDifferentielleEnPlus = Math.round(differentielle(retenu) - differentielle(sansVersement))
 
   const impotSurLeRevenu = retenu.impot + revenus.versementLiberatoire
+  const hautsRevenus = totalDesHautsRevenus(retenu.hautsRevenus)
   const prelevementsSociaux = revenus.dividendesSoumisPS * reglesDividendes.prelevementsSociaux
   const optionDividendes = retenu.optionBareme ? "bareme" : "pfu"
   const revenuImposableGlobal = Math.max(0, retenu.revenuImposable)
-  // Revenu fiscal de référence : on rajoute ce que le barème ne voit pas. Au prélèvement forfaitaire, les dividendes
-  // bruts ; au barème, l'abattement de 40 % (le reste y est déjà, net de la CSG déductible).
-  const dividendesHorsBareme = retenu.optionBareme ? revenus.dividendes * reglesDividendes.abattementBareme : revenus.dividendes
-  // Les bénéfices exonérés d'impôt en zone (ZFU-TE, QPV) y reviennent aussi (article 1417, IV, 1°, b du CGI), comme
-  // les versements d'épargne retraite déduits du revenu global (1°, a du même IV) : ils ne le font donc pas baisser.
-  const revenuFiscalDeReference = revenuImposableGlobal + retenu.deduction + dividendesHorsBareme + revenus.revenusAuVersementLiberatoire + revenus.beneficesExoneres
 
   const epargneRetraite: EpargneRetraiteDuFoyer = {
     trancheMarginale: trancheMarginale({ revenuNetGlobalImposable: sansVersement.revenuAvantDeduction, ...quotient }, IR),
     partDesRevenus: IR.epargneRetraite.partDesRevenus,
-    ...(prisSurLeConjoint > 0 ? { miseEnCommun: miseEnCommun(avantDeduction, personnes, prisSurLeConjoint, Math.round(imposer(ctx, foyer, revenus, impute - prisSurLeConjoint).impot - retenu.impot)) } : {}),
+    ...(prisSurLeConjoint > 0 ? { miseEnCommun: miseEnCommun(avantDeduction, personnes, prisSurLeConjoint, Math.round(imposer(ctx, foyer, revenus, impute - prisSurLeConjoint).total - retenu.total)) } : {}),
+    ...(verse > 0 && contributionDifferentielleEnPlus > 0 ? { contributionDifferentielleEnPlus } : {}),
     personnes
   }
   const avertissements = avertissementsEpargneRetraite({
@@ -313,6 +371,7 @@ export function calculerFoyer(ctx: Contexte, foyer: Foyer, avantDeduction: Conte
     revenuAvantDeduction: Math.max(0, retenu.revenuAvantDeduction),
     revenuSansAucuneDeduction: Math.max(0, sansVersement.revenuAvantDeduction),
     impotEconomise,
+    contributionDifferentielleEnPlus,
     auVersementLiberatoire: revenus.revenusAuVersementLiberatoire > 0
   })
 
@@ -322,19 +381,20 @@ export function calculerFoyer(ctx: Contexte, foyer: Foyer, avantDeduction: Conte
     revenusEncaisses: Math.round(revenus.encaisse),
     revenuImposableGlobal: Math.round(revenuImposableGlobal),
     ...(verse > 0 ? { deductionEpargneRetraite: Math.round(retenu.deduction) } : {}),
-    revenuFiscalDeReference: Math.round(revenuFiscalDeReference),
+    revenuFiscalDeReference: Math.round(retenu.revenuFiscalDeReference),
     ...(revenus.beneficesExoneres > 0 ? { beneficesExoneres: Math.round(revenus.beneficesExoneres) } : {}),
     impotSurLeRevenu: Math.round(impotSurLeRevenu),
     ...(revenus.versementLiberatoire > 0 ? { versementLiberatoire: Math.round(revenus.versementLiberatoire) } : {}),
     ...(verse > 0 ? { impotEconomiseEpargneRetraite: impotEconomise } : {}),
+    ...champsDesHautsRevenus(retenu.hautsRevenus),
     prelevementsSociaux: Math.round(prelevementsSociaux),
     optionDividendes: revenus.dividendes > 0 ? optionDividendes : null,
     // Les versements d'épargne retraite ne sont pas retranchés : l'argent reste au foyer, bloqué jusqu'à la retraite.
-    netApresImpots: Math.round(revenus.encaisse - impotSurLeRevenu - prelevementsSociaux),
+    netApresImpots: Math.round(revenus.encaisse - impotSurLeRevenu - hautsRevenus - prelevementsSociaux),
     ...(verse > 0 ? { versementsEpargneRetraite: verse } : {}),
     // Tout ce que le foyer produit se retrouve soit encaissé, soit prélevé en amont, soit conservé en société.
     revenusAvantPrelevements: Math.round(revenus.encaisse + revenus.prelevementsActivites + revenus.resultatConserve),
-    totalPrelevements: Math.round(revenus.prelevementsActivites + impotSurLeRevenu + prelevementsSociaux),
+    totalPrelevements: Math.round(revenus.prelevementsActivites + impotSurLeRevenu + hautsRevenus + prelevementsSociaux),
     resultatConserve: Math.round(revenus.resultatConserve),
     depenses: Math.round(revenus.depenses),
     epargneRetraite,

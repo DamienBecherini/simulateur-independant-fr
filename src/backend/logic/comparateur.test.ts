@@ -221,7 +221,7 @@ describe("comparerStatuts", () => {
       // En société seulement, ce que la grille verse au dirigeant : une colonne du même statut s'y compare poste par poste.
       const partage = actuelle[0].partage
       expect(resultat.situationSaisie?.repartition).toEqual(
-        partage ? { remunerationNette: partage.remunerationNette, dividendes: partage.dividendesNets, impotSurLeRevenu: actuelle[0].impotSurLeRevenu, prelevementsSociaux: actuelle[0].prelevementsSociaux, resultatConserve: partage.resultatConserve } : undefined
+        partage ? { remunerationNette: partage.remunerationNette, dividendes: partage.dividendesNets, impotSurLeRevenu: actuelle[0].impotSurLeRevenu, contributionsHautsRevenus: 0, prelevementsSociaux: actuelle[0].prelevementsSociaux, resultatConserve: partage.resultatConserve } : undefined
       )
     })
 
@@ -594,7 +594,7 @@ describe("au meilleur net", () => {
   })
 
   it("ne donne aucun coût quand le meilleur net valide déjà 4 trimestres, ou qu'aucune rémunération ne les valide", () => {
-    const point = (remunerationNette: number, netApresImpots: number, trimestres: number) => ({ remunerationNette, dividendes: 0, netApresImpots, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, prelevementsSociaux: 0, trimestres })
+    const point = (remunerationNette: number, netApresImpots: number, trimestres: number) => ({ remunerationNette, dividendes: 0, netApresImpots, cotisationsSociales: 0, impotSocietes: 0, impotSurLeRevenu: 0, contributionsHautsRevenus: 0, prelevementsSociaux: 0, trimestres })
     const optimisation = (meilleur: ReturnType<typeof point> | null, meilleurAvecRetraite: ReturnType<typeof point> | null) => ({ statut: "SASU" as const, remunerationMaximale: 30000, points: [], meilleur, meilleurAvecRetraite, warnings: [] })
     const valide = point(20000, 40000, 4)
 

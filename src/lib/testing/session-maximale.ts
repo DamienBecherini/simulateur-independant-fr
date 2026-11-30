@@ -26,7 +26,11 @@ const FLUX_PAR_ACTEUR: [FinancialFlow["entityId"], FinancialFlow["type"], number
   ["m-bnc", "ca_micro_vente", 600],
   ["po-dan", "ca_services", 6500],
   ["po-dan", "deductible_expense", 180],
-  ["p-alice", "versement_per", 450]
+  ["p-alice", "versement_per", 450],
+  // Assez pour que le foyer de Dan et Chloé dépasse le seuil des hauts revenus du couple (500 000 €) chaque année : la
+  // contribution exceptionnelle, la différentielle et le lissage (ADR 022) passent par la caractérisation. Pas dans le
+  // foyer d'Alice : son revenu fiscal de référence lui fermerait le versement libératoire deux ans plus tard.
+  ["p-dan", "other_taxable_income", 140000]
 ]
 
 function grilleDeLAnnee(annee: number, facteur: number): AnneeSimulee {

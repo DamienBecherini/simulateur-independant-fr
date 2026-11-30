@@ -34,7 +34,9 @@ function tableauMarkdown(resultat: ComparaisonResult): string {
 }
 
 describe("lignes du bilan", () => {
-  const report = rapportExemple()
+  // Avec des contributions sur les hauts revenus : leurs lignes ne sont écrites que quand elles ne sont pas nulles.
+  const exemple = rapportExemple()
+  const report: SimulationReport = { ...exemple, bilan: { ...exemple.bilan, contributionExceptionnelle: 1500, contributionDifferentielle: 1350 } }
   const champs = Object.keys(report.bilan) as (keyof SimulationBilan)[]
 
   it.each(champs)("%s : le changer change le bilan du CSV et celui du Markdown", champ => {
@@ -75,10 +77,10 @@ describe("lignes du bilan", () => {
 })
 
 describe("lignes du comparateur", () => {
-  /** Une comparaison où chaque colonne a tous ses champs, perte et bénéfice gardés compris. */
+  /** Une comparaison où chaque colonne a tous ses champs, perte et bénéfice gardés et contributions sur les hauts revenus compris. */
   function complete(): ComparaisonResult {
     const resultat = comparaisonExemple()
-    resultat.scenarios = resultat.scenarios.map((s, i) => ({ ...s, perteConservee: 300 + i, beneficeGarde: 2000 + i, resultatConserve: 500 + i }))
+    resultat.scenarios = resultat.scenarios.map((s, i) => ({ ...s, perteConservee: 300 + i, beneficeGarde: 2000 + i, resultatConserve: 500 + i, contributionsHautsRevenus: 1500 + i }))
     return resultat
   }
   const champsNumeriques = Object.entries(complete().scenarios[0])

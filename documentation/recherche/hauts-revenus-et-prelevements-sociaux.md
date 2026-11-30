@@ -135,6 +135,7 @@ Sans revenu exceptionnel, sans réduction d'impôt. « Tout au prélèvement for
 
 - **Non vérifié** : un enfant en résidence alternée compte-t-il 1 500 € ou 750 € ? (le simulateur ne connaît pas la résidence alternée) ; le versement libératoire entre-t-il dans IR1 ? ; le barème de l'impôt sur le revenu des revenus 2026 (fixé par la LF 2027, non promulguée) ; le sort des amendements au projet de LF 2027 sur la CDHR.
 - **Probable** : la formulation exacte de l'article 223 sexies sur les plus-values en report (sans effet ici).
+- **Relu le 2026-11-30 sur Légifrance** (article 224 du CGI, version du 21/02/2026) : à partir des revenus 2026, la CEHR retenue « est minorée de la part de son montant se rapportant aux éléments mentionnés aux 1° à 7° du II » (IV, B, 2°), donc l'abattement de 40 % des dividendes au barème compris, et pas seulement les bénéfices exonérés. Le texte ne donne pas la formule de cette part : le simulateur prend la proportion du revenu de référence dans le revenu fiscal de référence. Le BOFiP (BOI-IR-CDHR-10) refuse les lectures automatiques et n'a pas pu être relu sur ce point. La même relecture confirme que la CEHR retenue est sans lissage (IV, B, 1°).
 
 ## 8. Sources
 

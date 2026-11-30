@@ -77,6 +77,8 @@ export function emptyReport(): SimulationReport {
       cotisationsSociales: 0,
       impotSocietes: 0,
       impotSurLeRevenu: 0,
+      contributionExceptionnelle: 0,
+      contributionDifferentielle: 0,
       prelevementsSociaux: 0,
       totalPrelevements: 0,
       resultatConserve: 0,

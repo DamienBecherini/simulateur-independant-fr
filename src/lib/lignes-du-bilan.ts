@@ -40,6 +40,9 @@ const LIGNES = [
   { libelle: "Cotisations salariales", champs: ["cotisationsSalariales"], valeur: r => r.bilan.cotisationsSalariales, sorties: EXPORTS },
   { libelle: "Impôt sur les sociétés", champs: ["impotSocietes"], valeur: r => r.bilan.impotSocietes, sorties: EXPORTS },
   { libelle: "Impôt sur le revenu", champs: ["impotSurLeRevenu"], valeur: r => r.bilan.impotSurLeRevenu, sorties: EXPORTS },
+  // Les contributions sur les hauts revenus (ADR 022) : à part dans les exports, réunies en une ligne à l'écran.
+  { libelle: "Contribution exceptionnelle sur les hauts revenus", champs: ["contributionExceptionnelle"], valeur: r => r.bilan.contributionExceptionnelle, sorties: EXPORTS, siNonNulle: EXPORTS },
+  { libelle: "Contribution différentielle sur les hauts revenus", champs: ["contributionDifferentielle"], valeur: r => r.bilan.contributionDifferentielle, sorties: EXPORTS, siNonNulle: EXPORTS },
   { libelle: "Prélèvements sociaux sur dividendes", champs: ["prelevementsSociaux"], valeur: r => r.bilan.prelevementsSociaux, sorties: EXPORTS },
   { libelle: "Total des prélèvements", champs: ["totalPrelevements"], valeur: r => r.bilan.totalPrelevements, sorties: PARTOUT },
   { libelle: "Taux global de prélèvement", champs: [], valeur: r => tauxGlobalDePrelevement(r.bilan.totalPrelevements, r.bilan.revenusAvantPrelevements), sorties: EXPORTS, taux: true },
