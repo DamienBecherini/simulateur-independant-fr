@@ -27,7 +27,7 @@ Textes et réponses à recopier dans Partner Center pour la soumission de l'appl
 
 > Simulateur Indépendant FR aide les indépendants français à y voir clair : combien il reste vraiment dans la poche du foyer selon le statut juridique, la rémunération et les dividendes.
 >
-> Décrivez votre situation : les personnes du foyer, vos activités (micro-entreprise, entreprise individuelle au réel, EURL, SASU) et leurs liens (mariage, PACS, enfants, présidence, gérance). Saisissez vos revenus et charges mois par mois dans une grille annuelle. Le simulateur calcule les cotisations de chaque activité, puis l'impôt sur le revenu du foyer (quotient familial, décote, dividendes au prélèvement forfaitaire ou au barème, versements sur un plan d'épargne retraite), et affiche le net dans la poche et le taux global de prélèvement. Tout se recalcule à chaque modification.
+> Décrivez votre situation : les personnes du foyer, vos activités (micro-entreprise, entreprise individuelle au réel, EURL, SASU) et leurs liens (mariage, PACS, enfants, présidence, gérance). Saisissez vos revenus et charges mois par mois dans une grille annuelle. Le simulateur calcule les cotisations de chaque activité, puis l'impôt sur le revenu du foyer (quotient familial, décote, dividendes au prélèvement forfaitaire ou au barème, versements sur un plan d'épargne retraite, contributions sur les hauts revenus), et affiche le net dans la poche et le taux global de prélèvement. Tout se recalcule à chaque modification.
 >
 > Comparez les statuts : pour une activité, le net, les prélèvements, les frais de fonctionnement et les trimestres de retraite validés en SASU, EURL, EI au réel, micro-entreprise (avec ou sans versement libératoire) et portage salarial. En société, trouvez le partage entre rémunération et dividendes qui donne le meilleur net, avec ou sans l'exigence de valider quatre trimestres de retraite.
 >
@@ -46,6 +46,19 @@ Textes et réponses à recopier dans Partner Center pour la soumission de l'appl
 Pour la première soumission (version 0.11.0) : **laisser le champ vide**, comme le demande Partner Center.
 
 Pour les suivantes, reprendre la section de la version dans [CHANGELOG.md](../../CHANGELOG.md), en quelques lignes, du point de vue de l'utilisateur (1 500 caractères au plus).
+
+### Version 0.16.0
+
+```text
+Version 0.16.0
+
+- Contributions sur les hauts revenus : la contribution exceptionnelle (lissage compris quand les deux années précédentes sont simulées) et la contribution différentielle (20 % minimum, à partir des revenus 2025) sont calculées pour chaque foyer, avec l'acompte de décembre. Le choix entre barème et prélèvement forfaitaire des dividendes en tient compte.
+- Épargne retraite (PER) dans le comparateur : comme dans la simulation, aucun versement ou le maximum déductible, statut par statut, avec l'impôt économisé de chaque colonne.
+- Zone franche urbaine et quartier prioritaire : une activité peut s'installer dans la zone après sa création.
+- Démo web : les calculs ne figent plus la page ; « Calcul en cours… » s'affiche quand ils durent.
+- Comparateur et calcul à l'envers plus rapides.
+- Exports CSV et Markdown : les mêmes lignes et les mêmes noms qu'à l'écran ; le rapport détaille le calcul des contributions sur les hauts revenus.
+```
 
 ### Version 0.15.0
 
@@ -113,6 +126,7 @@ Une par ligne dans Partner Center (vingt au plus), dans l'ordre où elles y sont
 17. Exonération d'impôt en zone franche urbaine ou en quartier prioritaire
 18. Épargne retraite (PER) : versements déduits du revenu imposable, du bénéfice ou de la rémunération
 19. Activité créée en cours d'année, calculée sur ses mois d'activité
+20. Contributions sur les hauts revenus (exceptionnelle et différentielle), par foyer
 
 ## Mots-clés
 

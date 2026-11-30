@@ -6,6 +6,8 @@ La section « Non publié » recueille les changements en attente de la prochain
 
 ## [Non publié]
 
+## [0.16.0] — 2026-11-30
+
 ### Ajouté
 
 - **Contributions sur les hauts revenus** ([ADR 022](./documentation/adr/022-hauts-revenus-et-prelevements-sociaux.md)). Chaque foyer fiscal paie maintenant, au-delà des seuils :
@@ -407,7 +409,8 @@ Première version publiée : ces notes décrivent ce que contient l'application.
 - Calculs : abattement minimum de la micro-entreprise appliqué séparément à chaque nature d'activité, réduction générale éteinte à exactement 3 SMIC, micro-entreprise au-delà des plafonds jamais désignée meilleur net.
 - Sauvegardes : validation avant écriture, rien de perdu à la fermeture, copie importée numérotée au lieu d'empiler « (importée) ».
 
-[Non publié]: https://github.com/DamienBecherini/simulateur-independant-fr/compare/v0.15.0...HEAD
+[Non publié]: https://github.com/DamienBecherini/simulateur-independant-fr/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/DamienBecherini/simulateur-independant-fr/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/DamienBecherini/simulateur-independant-fr/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/DamienBecherini/simulateur-independant-fr/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/DamienBecherini/simulateur-independant-fr/compare/v0.12.0...v0.13.0
