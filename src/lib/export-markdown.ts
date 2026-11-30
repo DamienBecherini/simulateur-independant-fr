@@ -7,6 +7,7 @@ import { conditionsDuPortageEnPhrase, defaultFraisFonctionnement, libellesEpargn
 import { dateDeCreationLisible, dispositifsDesAnnees, exonerationsDeZone, fluxParActeur, fraisProfessionnelsDesPersonnes, hypothesesDesExonerationsDeZone, issueDuVersementLiberatoire, libelleDeduction, libellePuissance, libelleRetenue, libelleVoiture, MOIS, lignesDesCotisations, natureActeur, nomDeLActeur, nomDuFoyer, origineDuRfr, reservesDeLAnnee, reservesDesAnnees, rfrDesAnnees, type LigneDeFlux } from "./export-commun"
 import { epargneRetraiteDesFoyers, INTRODUCTION_DE_L_EPARGNE_RETRAITE } from "./epargne-retraite"
 import { TITRE_DE_LA_MISE_EN_COMMUN } from "@/backend/logic/epargne-retraite"
+import { blocDesHautsRevenus } from "@/backend/logic/hauts-revenus-en-clair"
 import { libelleDuMois } from "@/backend/logic/mois-civil"
 import { debutDansLaZone } from "@/backend/logic/exoneration-de-zone"
 import { LIMITES, TITRE_DES_LIMITES } from "./limites-du-modele"
@@ -216,6 +217,7 @@ function sectionResultats(session: SimulationAnnuelle, report: SimulationReport 
     sousSectionDispositifs(report),
     sousSectionExonerationsDeZone(report),
     sousSectionFoyers(session, report),
+    sousSectionHautsRevenus(session, report),
     sousSectionEpargneRetraite(session, report),
     sousSectionFraisProfessionnels(report)
   ].filter(Boolean)
@@ -286,6 +288,22 @@ function sousSectionEpargneRetraite(session: SimulationAnnuelle, report: Simulat
   const consignes = foyers.flatMap(({ foyer, bloc }) => (bloc.consigne ? [`- ${echapper(nomDuFoyer(session, foyer))} : **${TITRE_DE_LA_MISE_EN_COMMUN}** ${echapper(enTexteBrut(bloc.consigne))}`] : []))
   const blocConsignes = consignes.length > 0 ? `\n\n${consignes.join("\n")}` : ""
   return `### Épargne retraite (PER)\n\n${INTRODUCTION_DE_L_EPARGNE_RETRAITE}\n\n${tableau(["Foyer (membres)", "Ligne", "Montant", "Précision"], lignes, [2])}${blocConsignes}`
+}
+
+/**
+ * Contributions sur les hauts revenus des foyers au-dessus du seuil (ADR 022) : les lignes du bloc « Hauts revenus » de
+ * leur carte, puis les hypothèses du calcul ; rien quand aucun foyer ne dépasse le seuil.
+ */
+function sousSectionHautsRevenus(session: SimulationAnnuelle, report: SimulationReport): string {
+  const foyers = report.foyers.flatMap(foyer => {
+    const bloc = blocDesHautsRevenus(foyer, report.annee)
+    return bloc ? [{ nom: echapper(nomDuFoyer(session, foyer)), bloc }] : []
+  })
+  if (foyers.length === 0) return ""
+  const lignes = foyers.flatMap(({ nom, bloc }) => bloc.lignes.map(ligne => [nom, echapper(ligne.libelle), enTexteBrut(ligne.valeur), ligne.precision ? echapper(enTexteBrut(ligne.precision)) : "—"]))
+  const hypotheses = foyers.flatMap(({ nom, bloc }) => bloc.hypotheses.map(hypothese => `- ${nom} : ${echapper(hypothese)}`))
+  const blocHypotheses = hypotheses.length > 0 ? `\n\nCe que ce calcul suppose :\n\n${hypotheses.join("\n")}` : ""
+  return `### Hauts revenus\n\nContribution exceptionnelle (CEHR) et contribution différentielle (CDHR) des foyers dont le revenu fiscal de référence dépasse le seuil.\n\n${tableau(["Foyer (membres)", "Ligne", "Montant", "Précision"], lignes, [2])}${blocHypotheses}`
 }
 
 /** Frais réels des personnes qui en ont saisi, face à la déduction forfaitaire ; rien quand aucune n'en a. */

@@ -17,7 +17,10 @@ export interface RevenusDesHautsRevenus {
   beneficesExoneres: number
   /** Impôt sur le revenu au barème et au prélèvement forfaitaire. */
   impotSurLeRevenu: number
-  /** Versement libératoire des micro-entreprises, compté dans l'impôt comparé de la CDHR (hypothèse 4 de l'ADR 022). */
+  /**
+   * Versement libératoire des micro-entreprises, compté dans l'impôt comparé de la CDHR (décision 4 de l'ADR 022) :
+   * l'article 151-0 en fait un « versement libératoire de l'impôt sur le revenu », mais le BOFiP ne le cite pas.
+   */
   versementLiberatoire: number
   revenusPrecedents: RevenusPrecedentsDuFoyer
 }
@@ -71,8 +74,9 @@ function contributionExceptionnelle(revenus: RevenusDesHautsRevenus, regles: Reg
  * Contribution différentielle (article 224) : l'imposition minimale, 20 % du revenu de référence (ou, dans l'entrée
  * progressive, 82,5 % de ce qui dépasse le seuil), moins l'impôt sur le revenu, la contribution exceptionnelle sans
  * lissage et les majorations (12 500 € pour un couple, 1 500 € par personne à charge) ; jamais négative. Depuis 2026, la
- * contribution exceptionnelle retenue est diminuée de la part des éléments retirés du revenu de référence (IV, B, 2°),
- * comptée ici à proportion de leur part dans le revenu fiscal de référence.
+ * contribution exceptionnelle retenue est diminuée de la part des éléments retirés du revenu de référence (IV, B, 2°) :
+ * leur part dans le revenu fiscal de référence, comme dans l'exemple du BOFiP (BOI-IR-CDHR-10 § 380 :
+ * 9 000 − 9 000 × 60 000 / 800 000), donc la CEHR fois le revenu de référence sur le revenu fiscal de référence.
  */
 function contributionDifferentielle(revenus: RevenusDesHautsRevenus, cehrSansLissage: number, regles: ReglesHautsRevenus["contributionDifferentielle"]): ContributionDifferentielleDuFoyer | null {
   if (!regles.enVigueur) return null

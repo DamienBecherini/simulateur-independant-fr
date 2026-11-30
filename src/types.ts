@@ -1119,7 +1119,7 @@ export interface ContributionDifferentielleDuFoyer {
   decote: { jusquA: number; taux: number } | null
   /** Ce que l'impôt doit atteindre : 0 sous le seuil. */
   impositionMinimale: number
-  /** Impôt sur le revenu retenu : barème, prélèvement forfaitaire et versement libératoire (hypothèse 4 de l'ADR 022). */
+  /** Impôt sur le revenu retenu : barème, prélèvement forfaitaire et versement libératoire (décision 4 de l'ADR 022). */
   impotSurLeRevenu: number
   /** Part du versement libératoire dans `impotSurLeRevenu`, quand il y en a. */
   dontVersementLiberatoire?: number

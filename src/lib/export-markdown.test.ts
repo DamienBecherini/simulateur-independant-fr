@@ -5,6 +5,7 @@ import { reglesPubliees } from "@/backend/logic/regles"
 import type { ComparaisonOptions, SimulationAnnuelle } from "@/types"
 import { eurosEnTexteBrut as euros } from "@/backend/logic/format"
 import { avecSaRaison } from "@/backend/logic/testing/colonne-de-test"
+import { hautsRevenusArrondis, hautsRevenusDuFoyer } from "@/backend/logic/hauts-revenus"
 import { echapper, LIMITES, rapportMarkdown, repartition, type DonneesDuRapport } from "./export-markdown"
 import { comparaisonExemple, optionsExemple, pluriannuelleExemple, rapportAvecFrais, rapportAvecReserves, rapportExemple, sessionAvecFrais, sessionExemple } from "./testing/exports-fixtures"
 
@@ -486,6 +487,31 @@ Une ligne par année de la session, avec les mêmes acteurs et la grille de chaq
       const colonnes = tableau.split("\n").map(ligne => ligne.split(/(?<!\\)\|/).length)
       expect(new Set(colonnes).size, tableau).toBe(1)
     }
+  })
+})
+
+describe("hauts revenus", () => {
+  it("donne le calcul des deux contributions et ses hypothèses pour un foyer au-dessus du seuil", () => {
+    const report = rapportExemple()
+    // Une personne seule à 600 000 €, tout au prélèvement forfaitaire (cas de la recherche) : CEHR 11 500 €, CDHR 31 700 €.
+    const revenus = { situation: "seul" as const, personnesACharge: 0, revenuFiscalDeReference: 600000, abattementDesDividendes: 0, beneficesExoneres: 0, impotSurLeRevenu: 76800, versementLiberatoire: 0, revenusPrecedents: null }
+    const hautsRevenus = hautsRevenusArrondis(hautsRevenusDuFoyer(revenus, reglesPubliees(2026).hautsRevenus)!)
+    report.foyers = report.foyers.map(f => ({ ...f, revenuFiscalDeReference: 600000, contributionExceptionnelle: 11500, contributionDifferentielle: 31700, hautsRevenus }))
+    const rapport = rapportComplet({ report })
+
+    expect(rapport).toContain(`### Hauts revenus
+
+Contribution exceptionnelle (CEHR) et contribution différentielle (CDHR) des foyers dont le revenu fiscal de référence dépasse le seuil.
+
+| Foyer (membres) | Ligne | Montant | Précision |`)
+    expect(rapport).toMatch(/\| Contribution exceptionnelle \| 11 500 € \| 3 % × 250 000 € \+ 4 % × 100 000 € \|/)
+    expect(rapport).toMatch(/\| Contribution différentielle \| 31 700 € \| acompte de 95 % à payer du 1er au 15 décembre 2026 : 30 115 € \|/)
+    expect(rapport).toContain("Ce que ce calcul suppose :")
+    expect(rapport).toContain("Revenus exceptionnels comptés en entier")
+  })
+
+  it("rien quand aucun foyer ne dépasse le seuil", () => {
+    expect(rapportComplet()).not.toContain("### Hauts revenus")
   })
 })
 

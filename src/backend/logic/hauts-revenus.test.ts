@@ -93,7 +93,7 @@ describe("contribution différentielle sur les hauts revenus (article 224)", () 
     expect(totalDesHautsRevenus(lisse)).toBe(5700 + 31700)
   })
 
-  it("compte le versement libératoire dans l'impôt comparé (hypothèse 4 de l'ADR 022)", () => {
+  it("compte le versement libératoire dans l'impôt comparé (décision 4 de l'ADR 022)", () => {
     expect(cdhr(600000, "seul", { versementLiberatoire: 1700 })).toMatchObject({ impotSurLeRevenu: 78500, dontVersementLiberatoire: 1700, montant: 30000 })
   })
 
@@ -103,6 +103,20 @@ describe("contribution différentielle sur les hauts revenus (article 224)", () 
     expect(hautsRevenusDuFoyer(revenus, regles2026)?.contributionDifferentielle).toMatchObject({ revenuDeReference: 500000, contributionExceptionnelle: (11500 * 5) / 6 })
     // En 2025, la CEHR retenue est entière : 100 000 - 60 000 - 11 500 = 28 500 €.
     expect(hautsRevenusDuFoyer(revenus, regles2025)?.contributionDifferentielle).toMatchObject({ revenuDeReference: 500000, contributionExceptionnelle: 11500, montant: 28500 })
+  })
+
+  it("exemple officiel (BOI-IR-CDHR-10 § 380) : couple, un enfant, RFR 800 000 €, 60 000 € retirés, CEHR retenue 8 325 €, CDHR 31 074 €", () => {
+    // Les 60 000 € retirés sont, dans l'exemple, des produits de brevets à 10 % (II, 5°) ; le simulateur ne les connaît
+    // pas, mais les bénéfices exonérés en zone (II, 2°) se retirent de la même façon. IR1 est celui de l'exemple.
+    const revenus = auForfait(800000, "couple", { personnesACharge: 1, beneficesExoneres: 60000, impotSurLeRevenu: 94601 })
+    expect(hautsRevenusDuFoyer(revenus, regles2026)?.contributionDifferentielle).toMatchObject({
+      revenuDeReference: 740000,
+      decote: null,
+      impositionMinimale: 148000,
+      contributionExceptionnelle: 8325,
+      majorations: 14000,
+      montant: 31074
+    })
   })
 
   it("sous son seuil après retraitement, rien ; et rien du tout en 2024, où elle n'existe pas", () => {

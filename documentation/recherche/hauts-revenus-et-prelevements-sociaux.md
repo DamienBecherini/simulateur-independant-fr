@@ -125,7 +125,7 @@ Sans revenu exceptionnel, sans réduction d'impôt. « Tout au prélèvement for
 1. **Trois assiettes** : le revenu imposable pour l'impôt sur le revenu, le RFR pour la CEHR, le RFR retraité pour la CDHR (la FAQ d'impots.gouv.fr le souligne).
 2. **Dividendes au barème** : imposés sur 60 %, mais le RFR, donc la CEHR, compte les 100 % ; la CDHR, elle, retire les 40 %. L'option pour le barème peut donc changer la CDHR : le choix entre barème et prélèvement forfaitaire doit se faire sur le total (impôt sur le revenu, CEHR et CDHR).
 3. **PER** : la déduction est rajoutée au RFR, donc ne réduit ni la CEHR ni l'assiette de la CDHR ; mais elle réduit l'impôt sur le revenu, donc IR1, ce qui **augmente** la CDHR. Au-dessus du seuil, un versement peut économiser moins qu'en apparence.
-4. **Revenus au versement libératoire** : ils sont dans le RFR, donc dans les deux assiettes. Que le versement libératoire lui-même compte dans IR1 n'est pas écrit : point non vérifié.
+4. **Revenus au versement libératoire** : ils sont dans le RFR, donc dans les deux assiettes. Que le versement libératoire lui-même compte dans IR1 n'est pas écrit (voir § 7).
 5. **CEHR dans la CDHR** : toujours sans lissage.
 6. **Différences 2025 / 2026 de la CDHR** : dons rajoutés à IR1 et CEHR1 réduite au prorata des éléments exclus seulement à partir de 2026.
 7. **Prélèvements sociaux 2025** : année hybride, 17,2 % pour les dividendes et intérêts, 18,6 % pour les revenus du patrimoine. Une seule valeur par année ne suffit plus dès qu'une seconde catégorie arrive.
@@ -133,9 +133,12 @@ Sans revenu exceptionnel, sans réduction d'impôt. « Tout au prélèvement for
 
 ## 7. Incertitudes
 
-- **Non vérifié** : un enfant en résidence alternée compte-t-il 1 500 € ou 750 € ? (le simulateur ne connaît pas la résidence alternée) ; le versement libératoire entre-t-il dans IR1 ? ; le barème de l'impôt sur le revenu des revenus 2026 (fixé par la LF 2027, non promulguée) ; le sort des amendements au projet de LF 2027 sur la CDHR.
+- **Non vérifié** : un enfant en résidence alternée compte-t-il 1 500 € ou 750 € ? (le simulateur ne connaît pas la résidence alternée) ; le barème de l'impôt sur le revenu des revenus 2026 (fixé par la LF 2027, non promulguée) ; le sort des amendements au projet de LF 2027 sur la CDHR.
 - **Probable** : la formulation exacte de l'article 223 sexies sur les plus-values en report (sans effet ici).
-- **Relu le 2026-11-30 sur Légifrance** (article 224 du CGI, version du 21/02/2026) : à partir des revenus 2026, la CEHR retenue « est minorée de la part de son montant se rapportant aux éléments mentionnés aux 1° à 7° du II » (IV, B, 2°), donc l'abattement de 40 % des dividendes au barème compris, et pas seulement les bénéfices exonérés. Le texte ne donne pas la formule de cette part : le simulateur prend la proportion du revenu de référence dans le revenu fiscal de référence. Le BOFiP (BOI-IR-CDHR-10) refuse les lectures automatiques et n'a pas pu être relu sur ce point. La même relecture confirme que la CEHR retenue est sans lissage (IV, B, 1°).
+- **Relu le 2026-11-30 sur Légifrance** (article 224 du CGI, version du 21/02/2026) : à partir des revenus 2026, la CEHR retenue « est minorée de la part de son montant se rapportant aux éléments mentionnés aux 1° à 7° du II » (IV, B, 2°), donc l'abattement de 40 % des dividendes au barème compris, et pas seulement les bénéfices exonérés. La même relecture confirme que la CEHR retenue est sans lissage (IV, B, 1°).
+- **Relu le 2026-11-30 sur le BOFiP**, dans un navigateur (BOI-IR-CDHR-10, § 330 et 380) : la part retirée est celle des éléments exclus dans le revenu fiscal de référence (9 000 − 9 000 × 60 000 / 800 000 = 8 325 € dans l'exemple), soit la CEHR fois RREF / RFR. C'est ce que fait le simulateur, et un test refait l'exemple. En 2025, la CEHR retenue reste entière (BOI-IR-CDHR-20 § 200).
+- **Versement libératoire dans IR1** : l'article 151-0 parle d'un « versement libératoire de l'impôt sur le revenu ». L'article 1417, IV, 1°, c nomme ses revenus à côté des prélèvements libératoires, mais le BOFiP ne compte en plus de l'impôt que les prélèvements de l'assurance-vie, des placements à revenu fixe et des retraites en capital (§ 340), et ne parle pas du versement libératoire. Le simulateur le compte dans IR1 (décision 4 de l'ADR) : c'est une interprétation, que la carte dit.
+- **Revenus exceptionnels** (BOI-IR-CDHR-20) : des dividendes peuvent l'être quand ils ne reviennent pas chaque année (§ 30, 50) ; ils comptent alors pour le quart, avant l'abattement de 40 % (§ 150), avec le quart de l'impôt et de la CEHR qui s'y rapportent (§ 190, 200). Pas modélisé.
 
 ## 8. Sources
 

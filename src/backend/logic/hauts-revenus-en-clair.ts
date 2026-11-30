@@ -114,8 +114,12 @@ function hypotheses(hautsRevenus: HautsRevenusDuFoyer): string[] {
   const cdhr = hautsRevenus.contributionDifferentielle
   return [
     ...(hautsRevenus.contributionExceptionnelle.baseLissee !== undefined ? ["Le lissage suppose le foyer imposable en France les deux années précédentes."] : []),
-    ...(cdhr && cdhr.montant > 0 ? ["Revenus exceptionnels comptés en entier : le quart, à demander sur la déclaration, n'est pas simulé."] : []),
-    ...(cdhr && cdhr.impositionMinimale > 0 && cdhr.dontVersementLiberatoire ? ["Le versement libératoire des micro-entreprises est compté dans l'impôt sur le revenu de la contribution différentielle : le texte ne le dit pas."] : [])
+    ...(cdhr && cdhr.montant > 0
+      ? ["Revenus exceptionnels comptés en entier : un revenu qui ne revient pas chaque année (une distribution unique de dividendes, par exemple) et dépasse la moyenne des trois années précédentes peut, sur demande, n'être compté que pour le quart. Ce n'est pas simulé."]
+      : []),
+    ...(cdhr && cdhr.impositionMinimale > 0 && cdhr.dontVersementLiberatoire
+      ? ["Le versement libératoire des micro-entreprises est compté dans l'impôt sur le revenu de la contribution différentielle : la loi en fait un versement de l'impôt sur le revenu, mais l'administration ne l'a pas précisé."]
+      : [])
   ]
 }
 
