@@ -7,7 +7,7 @@
  */
 
 import { z } from "zod"
-import { ConditionsPortageSchema, FraisFonctionnementSchema, RepartitionBeneficeSchema, type ComparaisonOptions, type FormatFichierTexte } from "../../types.js"
+import { ConditionsPortageSchema, EPARGNE_RETRAITE_DU_COMPARATEUR, FraisFonctionnementSchema, RepartitionBeneficeSchema, type ComparaisonOptions, type FormatFichierTexte } from "../../types.js"
 import { CHIFFRE_D_AFFAIRES_MAXIMAL } from "./options-du-comparateur.js"
 
 /** Paramètre refusé : l'appel IPC échoue avec ce message, sans rien faire. */
@@ -18,16 +18,24 @@ export class EntreeIpcInvalide extends Error {
   }
 }
 
-/** Réglages du comparateur et de l'optimiseur : ceux de l'interface, bornés comme à l'enregistrement (ADR 009). */
-export const ComparaisonOptionsSchema = z.object({
+/**
+ * Réglages du comparateur et de l'optimiseur : ceux de l'interface, bornés comme à l'enregistrement (ADR 009). Un champ
+ * que le schéma ne nomme pas est retiré sans bruit : chaque champ de `ComparaisonOptions`, facultatif compris, doit donc
+ * y figurer, ce que le type de `CHAMPS_DES_REGLAGES` exige (un champ ajouté ne compile pas sans le sien).
+ */
+const CHAMPS_DES_REGLAGES = {
   activityId: z.string(),
   remunerationNette: z.number(),
   repartition: RepartitionBeneficeSchema,
   partBncPrestations: z.number().min(0).max(1),
   fraisFonctionnement: FraisFonctionnementSchema.optional(),
   // Conditions de la société de portage (ADR 016) : chacune bornée, écartée seule hors de ses bornes.
-  portage: ConditionsPortageSchema.optional()
-}) satisfies z.ZodType<ComparaisonOptions>
+  portage: ConditionsPortageSchema.optional(),
+  // Versements d'épargne retraite du dirigeant dans chaque colonne (ADR 021, livraison 3).
+  epargneRetraite: z.enum(EPARGNE_RETRAITE_DU_COMPARATEUR).optional()
+} satisfies { [Champ in keyof Required<ComparaisonOptions>]: z.ZodType }
+
+export const ComparaisonOptionsSchema = z.object(CHAMPS_DES_REGLAGES) satisfies z.ZodType<ComparaisonOptions>
 
 /** Année d'une session à comparer ou à optimiser. */
 export const AnneeSchema = z.number().int()

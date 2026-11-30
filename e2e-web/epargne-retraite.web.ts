@@ -72,6 +72,27 @@ test("un versement PER au-delà du plafond : le revenu global d'abord, puis le b
   await expect(ligne(foyer(page), "Revenu fiscal de référence")).toContainText("versement PER déduit, puis rajouté ; pour le versement libératoire dans deux ans")
 })
 
+test("le réglage « Épargne retraite (PER) » du comparateur change les colonnes : aucun versement, puis le maximum déductible de chaque statut", async ({ page }) => {
+  // Le réglage passe par le pont de calcul, qui le retirait faute de le connaître (entrees-ipc.ts) : le tableau ne
+  // changeait pas.
+  await ouvrir(page)
+  await verserChaqueMois(page, "500")
+  const tableau = page.getByRole("table").filter({ hasText: "Net dans la poche" })
+  const reglage = page.getByRole("group", { name: /Épargne retraite \(PER\)/ })
+  await expect(reglage.getByRole("radio", { name: /^Comme dans la simulation/ })).toBeChecked()
+  await expect(tableau).toContainText(/dont 6\s000\s€ d'épargne retraite/)
+
+  await reglage.getByRole("radio", { name: "Aucun versement", exact: true }).check()
+  await expect(tableau).not.toContainText("d'épargne retraite")
+
+  // Au maximum : le plafond du revenu global (4 710 €, le minimum légal) partout ; en EI et en EURL, plus la limite
+  // calculée sur le bénéfice ou la rémunération (4 806 €).
+  await reglage.getByRole("radio", { name: "Maximum déductible, statut par statut" }).check()
+  await expect(tableau).toContainText(/dont 9\s516\s€ d'épargne retraite/)
+  await expect(tableau).toContainText(/dont 4\s710\s€ d'épargne retraite/)
+  await expect(tableau).toContainText("EI au réel, épargne retraite au maximum")
+})
+
 test("le rapport Markdown reprend les montants du foyer et les deux déductions du bloc de l'épargne retraite", async ({ page }) => {
   await ouvrir(page)
   await verserChaqueMois(page, "500")

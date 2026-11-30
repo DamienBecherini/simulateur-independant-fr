@@ -28,6 +28,10 @@ describe("réglages du comparateur et de l'optimiseur", () => {
     expect(entreeValide(ComparaisonOptionsSchema, { ...options, portage: { tauxFraisDeGestion: 2, contrat: "CDD" } }, "compareStatuts").portage).toEqual({ contrat: "CDD" })
   })
 
+  it("transmettent le réglage d'épargne retraite des colonnes (il était retiré, et le réglage restait sans effet)", () => {
+    for (const epargneRetraite of ["simulation", "aucun", "maximum"] as const) expect(entreeValide(ComparaisonOptionsSchema, { ...options, epargneRetraite }, "compareStatuts").epargneRetraite).toBe(epargneRetraite)
+  })
+
   it("retirent un champ inconnu", () => {
     expect(entreeValide(ComparaisonOptionsSchema, { ...options, inconnu: true }, "compareStatuts")).toEqual(options)
   })
@@ -39,6 +43,7 @@ describe("réglages du comparateur et de l'optimiseur", () => {
     ["avec une rémunération infinie", { ...options, remunerationNette: Infinity }],
     ["avec un mode de répartition inconnu", { ...options, repartition: { mode: "tout", partDistribuee: 1 } }],
     ["avec une part BNC hors de 0 à 1", { ...options, partBncPrestations: 2 }],
+    ["avec un réglage d'épargne retraite inconnu", { ...options, epargneRetraite: "tout" }],
     ["avec des frais négatifs", { ...options, fraisFonctionnement: { ...options.fraisFonctionnement, SASU: { ...options.fraisFonctionnement.SASU, banque: -1 } } }]
   ])("sont refusés %s", (_cas, valeur) => {
     expect(() => entreeValide(ComparaisonOptionsSchema, valeur, "compareStatuts")).toThrow(EntreeIpcInvalide)
