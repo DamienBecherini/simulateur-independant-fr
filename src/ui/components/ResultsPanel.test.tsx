@@ -182,6 +182,19 @@ describe("ResultsPanel", () => {
     expect(rowValue(document.body, "Contributions sur les hauts revenus")).toHaveTextContent(`− ${money(43200)}CEHR ${money(11500)} et CDHR ${money(31700)}`)
   })
 
+  it("pensions : la pension et son abattement sur la carte de la personne, l'hypothèse dans le détail du foyer (ADR 023)", () => {
+    // Couple marié en 2026, 40 000 € et 12 000 € de pensions de retraite : 5 200 € ramenés au plafond de 4 439 €, partagé.
+    const donnees = session([personne("jean"), personne("claire")], [relation("jean", "claire", "Marié(e)")], [["jean", "pension_retraite", 40000], ["claire", "pension_retraite", 12000]])
+    render(<ResultsPanel report={runMetaSimulation(donnees, reglesPubliees(2026))} error={null} />)
+
+    const carte = screen.getAllByRole("article").find(a => a.textContent?.includes("Foyer fiscal"))!
+    const lignes = within(carte).getAllByText("Abattement de 10 % sur les pensions", { selector: "dt" }).map(dt => normalize(dt.nextElementSibling!.textContent ?? ""))
+    expect(lignes).toEqual([`− ${money(3415)}plafond de ${money(4439)} pour le foyer, partagé`, `− ${money(1024)}plafond de ${money(4439)} pour le foyer, partagé`])
+    expect(within(carte).getAllByText("Pensions de retraite", { selector: "dt" })).toHaveLength(2)
+    expect(rowValue(carte, "Impôt sur le revenu")).toHaveTextContent(`sur ${money(47561)} imposables au barème`)
+    expect(carte).toHaveTextContent("Pensions comptées à leur montant net imposable : le versement réel est un peu plus bas (CSG non déductible, CRDS et CASA).")
+  })
+
   it("donne le revenu fiscal de référence de chaque foyer", () => {
     render(<ResultsPanel report={makeReport()} error={null} />)
 

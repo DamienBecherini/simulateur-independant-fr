@@ -19,6 +19,7 @@ export const reglesDeTest: ReglesFiscales = {
     plafonnementQuotientFamilial: { avantageMaxParDemiPart: 1500 },
     decote: { taux: 0.5, forfaitSeul: 800, forfaitCouple: 1400 },
     abattementSalaires: { taux: 0.1, minimum: 500, maximum: 14000 },
+    abattementPensions: { taux: 0.1, minimum: 450, maximum: 4400 },
     partsParEnfant: { deuxPremiers: 0.5, suivants: 1 },
     // Épargne retraite : 10 % des revenus, retenus jusqu'à 8 plafonds de la sécurité sociale ; minimum de 10 % du
     // plafond (4 000 € sur le plafond de l'année, 40 000 € ; 3 900 € sur celui de l'année précédente) ; report de 3 ans.

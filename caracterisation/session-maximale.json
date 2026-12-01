@@ -533,8 +533,8 @@
      "nonRattache": 6985,
      "prelevementsSociaux": 0,
      "resultatConserve": 10600,
-     "revenusAvantPrelevements": 583925,
-     "revenusDirects": 515880,
+     "revenusAvantPrelevements": 585725,
+     "revenusDirects": 517680,
      "totalPrelevements": 220584
     },
     "foyers": [
@@ -590,7 +590,7 @@
       },
       "impotEconomiseEpargneRetraite": 0,
       "impotSurLeRevenu": 135,
-      "netApresImpots": 26041,
+      "netApresImpots": 27841,
       "optionDividendes": null,
       "personIds": [
        "p-alice",
@@ -598,10 +598,10 @@
       ],
       "prelevementsSociaux": 0,
       "resultatConserve": -1601,
-      "revenuFiscalDeReference": 13307,
-      "revenuImposableGlobal": 7727,
-      "revenusAvantPrelevements": 34981,
-      "revenusEncaisses": 26175,
+      "revenuFiscalDeReference": 14657,
+      "revenuImposableGlobal": 9077,
+      "revenusAvantPrelevements": 36781,
+      "revenusEncaisses": 27975,
       "totalParts": 2.5,
       "totalPrelevements": 10542,
       "versementLiberatoire": 135,
@@ -742,20 +742,31 @@
       "revenusDirects": 10800
      },
      {
+      "abattementPensions": {
+       "minimum": 450,
+       "montant": 450,
+       "pensions": 1800,
+       "plafond": 4399,
+       "retenu": "minimum",
+       "taux": 0.1,
+       "titulaires": 1
+      },
       "cotisationsSalariales": 0,
       "depenses": 144,
       "detail": {
        "allocationsChomage": 0,
+       "autresPensions": 360,
        "autresRevenus": 1080,
        "benefices": -763,
        "dividendes": 0,
+       "pensionsDeRetraite": 1440,
        "remunerationsDirigeant": 0,
        "salaires": 0
       },
       "entityId": "p-bob",
       "name": "Bob Martin",
       "revenusActivites": -763,
-      "revenusDirects": 1080
+      "revenusDirects": 2880
      },
      {
       "cotisationsSalariales": 0,
@@ -791,7 +802,7 @@
       "revenusDirects": 504000
      }
     ],
-    "totalNetApresImpots": 345756
+    "totalNetApresImpots": 347556
    }
   },
   {
@@ -1355,8 +1366,8 @@
      "nonRattache": 7618,
      "prelevementsSociaux": 0,
      "resultatConserve": 12421,
-     "revenusAvantPrelevements": 649547,
-     "revenusDirects": 573200,
+     "revenusAvantPrelevements": 651547,
+     "revenusDirects": 575200,
      "totalPrelevements": 254748
     },
     "foyers": [
@@ -1429,7 +1440,7 @@
       },
       "impotEconomiseEpargneRetraite": 0,
       "impotSurLeRevenu": 150,
-      "netApresImpots": 24741,
+      "netApresImpots": 26741,
       "optionDividendes": null,
       "personIds": [
        "p-alice",
@@ -1437,10 +1448,10 @@
       ],
       "prelevementsSociaux": 0,
       "resultatConserve": -1640,
-      "revenuFiscalDeReference": 11807,
-      "revenuImposableGlobal": 5607,
-      "revenusAvantPrelevements": 39110,
-      "revenusEncaisses": 24890,
+      "revenuFiscalDeReference": 13353,
+      "revenuImposableGlobal": 7153,
+      "revenusAvantPrelevements": 41110,
+      "revenusEncaisses": 26890,
       "totalParts": 2.5,
       "totalPrelevements": 16009,
       "versementLiberatoire": 150,
@@ -1620,20 +1631,31 @@
       "revenusDirects": 12000
      },
      {
+      "abattementPensions": {
+       "minimum": 454,
+       "montant": 454,
+       "pensions": 2000,
+       "plafond": 4439,
+       "retenu": "minimum",
+       "taux": 0.1,
+       "titulaires": 1
+      },
       "cotisationsSalariales": 0,
       "depenses": 160,
       "detail": {
        "allocationsChomage": 0,
+       "autresPensions": 400,
        "autresRevenus": 1200,
        "benefices": -5059,
        "dividendes": 0,
+       "pensionsDeRetraite": 1600,
        "remunerationsDirigeant": 0,
        "salaires": 0
       },
       "entityId": "p-bob",
       "name": "Bob Martin",
       "revenusActivites": -5059,
-      "revenusDirects": 1200
+      "revenusDirects": 3200
      },
      {
       "cotisationsSalariales": 0,
@@ -1669,7 +1691,7 @@
       "revenusDirects": 560000
      }
     ],
-    "totalNetApresImpots": 374761
+    "totalNetApresImpots": 376761
    }
   },
   {
@@ -2013,7 +2035,7 @@
        "origineRfr": "calcule",
        "partsFiscales": 2.5,
        "plafondRfr": 73288,
-       "rfrN2": 13307
+       "rfrN2": 14657
       },
       "warnings": [
        "Montants saisis avant la création (mars, juin 2026) : 4 840 € de chiffre d'affaires, comptés quand même. L'activité n'est créée qu'en septembre 2026 : corrigez sa date de création, ou déplacez ces montants."
@@ -2247,8 +2269,8 @@
      "nonRattache": 8379,
      "prelevementsSociaux": 0,
      "resultatConserve": 14253,
-     "revenusAvantPrelevements": 715169,
-     "revenusDirects": 630520,
+     "revenusAvantPrelevements": 717369,
+     "revenusDirects": 632720,
      "totalPrelevements": 283973
     },
     "foyers": [
@@ -2342,7 +2364,7 @@
       },
       "impotEconomiseEpargneRetraite": 0,
       "impotSurLeRevenu": 165,
-      "netApresImpots": 28201,
+      "netApresImpots": 30401,
       "optionDividendes": null,
       "personIds": [
        "p-alice",
@@ -2350,10 +2372,10 @@
       ],
       "prelevementsSociaux": 0,
       "resultatConserve": -1657,
-      "revenuFiscalDeReference": 14811,
-      "revenuImposableGlobal": 7991,
-      "revenusAvantPrelevements": 43272,
-      "revenusEncaisses": 28366,
+      "revenuFiscalDeReference": 16557,
+      "revenuImposableGlobal": 9737,
+      "revenusAvantPrelevements": 45472,
+      "revenusEncaisses": 30566,
       "totalParts": 2.5,
       "totalPrelevements": 16728,
       "versementLiberatoire": 165,
@@ -2556,20 +2578,31 @@
       "revenusDirects": 13200
      },
      {
+      "abattementPensions": {
+       "minimum": 454,
+       "montant": 454,
+       "pensions": 2200,
+       "plafond": 4439,
+       "retenu": "minimum",
+       "taux": 0.1,
+       "titulaires": 1
+      },
       "cotisationsSalariales": 0,
       "depenses": 176,
       "detail": {
        "allocationsChomage": 0,
+       "autresPensions": 440,
        "autresRevenus": 1320,
        "benefices": -4851,
        "dividendes": 0,
+       "pensionsDeRetraite": 1760,
        "remunerationsDirigeant": 0,
        "salaires": 0
       },
       "entityId": "p-bob",
       "name": "Bob Martin",
       "revenusActivites": -4851,
-      "revenusDirects": 1320
+      "revenusDirects": 3520
      },
      {
       "cotisationsSalariales": 0,
@@ -2605,7 +2638,7 @@
       "revenusDirects": 616000
      }
     ],
-    "totalNetApresImpots": 408566
+    "totalNetApresImpots": 410766
    }
   }
  ],
@@ -2617,9 +2650,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 197920,
-      "impotSurLeRevenuMaries": 182600,
-      "netApresImpotsActuel": 345756,
-      "netApresImpotsMaries": 360677,
+      "impotSurLeRevenuMaries": 183207,
+      "netApresImpotsActuel": 347556,
+      "netApresImpotsMaries": 361829,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -2635,7 +2668,7 @@
        "dividendes": 498,
        "impotSocietes": 88,
        "impotSurLeRevenu": 197920,
-       "netApresImpots": 358268,
+       "netApresImpots": 360068,
        "prelevementsSociaux": 86,
        "remunerationNette": 21100,
        "trimestres": 4
@@ -2646,7 +2679,7 @@
        "dividendes": 498,
        "impotSocietes": 88,
        "impotSurLeRevenu": 197920,
-       "netApresImpots": 358268,
+       "netApresImpots": 360068,
        "prelevementsSociaux": 86,
        "remunerationNette": 21100,
        "trimestres": 4
@@ -2661,7 +2694,7 @@
         "dividendes": 24398,
         "impotSocietes": 4306,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 355476,
+        "netApresImpots": 357276,
         "prelevementsSociaux": 86,
         "remunerationNette": 0,
         "trimestres": 4
@@ -2672,7 +2705,7 @@
         "dividendes": 20441,
         "impotSocietes": 3607,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 355944,
+        "netApresImpots": 357744,
         "prelevementsSociaux": 86,
         "remunerationNette": 4000,
         "trimestres": 4
@@ -2683,7 +2716,7 @@
         "dividendes": 16005,
         "impotSocietes": 2824,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 356466,
+        "netApresImpots": 358266,
         "prelevementsSociaux": 86,
         "remunerationNette": 8000,
         "trimestres": 4
@@ -2694,7 +2727,7 @@
         "dividendes": 11382,
         "impotSocietes": 2009,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 357007,
+        "netApresImpots": 358807,
         "prelevementsSociaux": 86,
         "remunerationNette": 12000,
         "trimestres": 4
@@ -2705,7 +2738,7 @@
         "dividendes": 6759,
         "impotSocietes": 1193,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 357545,
+        "netApresImpots": 359345,
         "prelevementsSociaux": 86,
         "remunerationNette": 16000,
         "trimestres": 4
@@ -2716,7 +2749,7 @@
         "dividendes": 1923,
         "impotSocietes": 339,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 358104,
+        "netApresImpots": 359904,
         "prelevementsSociaux": 86,
         "remunerationNette": 20000,
         "trimestres": 4
@@ -2727,7 +2760,7 @@
         "dividendes": 106,
         "impotSocietes": 19,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 358244,
+        "netApresImpots": 360044,
         "prelevementsSociaux": 18,
         "remunerationNette": 21400,
         "trimestres": 4
@@ -2742,7 +2775,7 @@
        "dividendes": 129,
        "impotSocietes": 23,
        "impotSurLeRevenu": 197920,
-       "netApresImpots": 353956,
+       "netApresImpots": 355756,
        "prelevementsSociaux": 0,
        "remunerationNette": 17200,
        "trimestres": 4
@@ -2753,7 +2786,7 @@
        "dividendes": 129,
        "impotSocietes": 23,
        "impotSurLeRevenu": 197920,
-       "netApresImpots": 353956,
+       "netApresImpots": 355756,
        "prelevementsSociaux": 0,
        "remunerationNette": 17200,
        "trimestres": 4
@@ -2768,7 +2801,7 @@
         "dividendes": 25450,
         "impotSocietes": 4491,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 336756,
+        "netApresImpots": 338556,
         "prelevementsSociaux": 0,
         "remunerationNette": 0,
         "trimestres": 0
@@ -2779,7 +2812,7 @@
         "dividendes": 21034,
         "impotSocietes": 3712,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 339756,
+        "netApresImpots": 341556,
         "prelevementsSociaux": 0,
         "remunerationNette": 3000,
         "trimestres": 2
@@ -2790,7 +2823,7 @@
         "dividendes": 17206,
         "impotSocietes": 3036,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 342356,
+        "netApresImpots": 344156,
         "prelevementsSociaux": 0,
         "remunerationNette": 5600,
         "trimestres": 4
@@ -2801,7 +2834,7 @@
         "dividendes": 13084,
         "impotSocietes": 2309,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 345156,
+        "netApresImpots": 346956,
         "prelevementsSociaux": 0,
         "remunerationNette": 8400,
         "trimestres": 4
@@ -2812,7 +2845,7 @@
         "dividendes": 8668,
         "impotSocietes": 1530,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 348156,
+        "netApresImpots": 349956,
         "prelevementsSociaux": 0,
         "remunerationNette": 11400,
         "trimestres": 4
@@ -2823,7 +2856,7 @@
         "dividendes": 4251,
         "impotSocietes": 750,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 351156,
+        "netApresImpots": 352956,
         "prelevementsSociaux": 0,
         "remunerationNette": 14400,
         "trimestres": 4
@@ -2834,7 +2867,7 @@
         "dividendes": 423,
         "impotSocietes": 75,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 353756,
+        "netApresImpots": 355556,
         "prelevementsSociaux": 0,
         "remunerationNette": 17000,
         "trimestres": 4
@@ -2845,7 +2878,7 @@
         "dividendes": 129,
         "impotSocietes": 23,
         "impotSurLeRevenu": 197920,
-        "netApresImpots": 353956,
+        "netApresImpots": 355756,
         "prelevementsSociaux": 0,
         "remunerationNette": 17200,
         "trimestres": 4
@@ -2867,7 +2900,7 @@
       "impotSocietes": 23,
       "impotSurLeRevenu": 197920,
       "libelle": "SASU, rémunération optimisée, sans épargne retraite",
-      "netApresImpots": 353956,
+      "netApresImpots": 355756,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 29941.2,
@@ -2925,7 +2958,7 @@
       },
       "resultatConserve": -1601,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 583925,
+      "revenusAvantPrelevements": 585725,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 224456,
@@ -2947,7 +2980,7 @@
       "impotSocietes": 88,
       "impotSurLeRevenu": 197920,
       "libelle": "EURL",
-      "netApresImpots": 358268,
+      "netApresImpots": 360068,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 29991.2,
@@ -3006,7 +3039,7 @@
       },
       "resultatConserve": -1601,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 583975,
+      "revenusAvantPrelevements": 585775,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 220323,
@@ -3028,7 +3061,7 @@
       "impotSocietes": 0,
       "impotSurLeRevenu": 197920,
       "libelle": "EI au réel",
-      "netApresImpots": 358787,
+      "netApresImpots": 360587,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -3056,7 +3089,7 @@
       },
       "resultatConserve": -1601,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 584825,
+      "revenusAvantPrelevements": 586625,
       "statut": "EI",
       "telleQueSaisie": false,
       "totalPrelevements": 220654,
@@ -3082,7 +3115,7 @@
       "impotSocietes": 0,
       "impotSurLeRevenu": 197920,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 361131,
+      "netApresImpots": 362931,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -3109,7 +3142,7 @@
       },
       "resultatConserve": -1601,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 585975,
+      "revenusAvantPrelevements": 587775,
       "statut": "micro",
       "telleQueSaisie": false,
       "totalPrelevements": 219460,
@@ -3136,7 +3169,7 @@
       "impotSocietes": 0,
       "impotSurLeRevenu": 198573,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 360477,
+      "netApresImpots": 362277,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -3163,7 +3196,7 @@
       },
       "resultatConserve": -1601,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 585975,
+      "revenusAvantPrelevements": 587775,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
       "totalPrelevements": 220113,
@@ -3192,7 +3225,7 @@
       "impotSocietes": 0,
       "impotSurLeRevenu": 197920,
       "libelle": "Portage salarial",
-      "netApresImpots": 349308,
+      "netApresImpots": 351108,
       "nonRetenue": "portageSalaries",
       "portageNonRetenu": "salaries",
       "prelevementsSociaux": 0,
@@ -3220,7 +3253,7 @@
       },
       "resultatConserve": -406,
       "resultatConserveActivite": 1195,
-      "revenusAvantPrelevements": 579207,
+      "revenusAvantPrelevements": 581007,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 223319,
@@ -3234,7 +3267,7 @@
     "situationSaisie": {
      "beneficeGarde": 12201,
      "libelle": "SASU",
-     "netApresImpots": 345756,
+     "netApresImpots": 347556,
      "repartition": {
       "contributionsHautsRevenus": 512,
       "dividendes": 0,
@@ -3255,9 +3288,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 197920,
-      "impotSurLeRevenuMaries": 182600,
-      "netApresImpotsActuel": 345756,
-      "netApresImpotsMaries": 360677,
+      "impotSurLeRevenuMaries": 183207,
+      "netApresImpotsActuel": 347556,
+      "netApresImpotsMaries": 361829,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -3287,7 +3320,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "SASU",
-      "netApresImpots": 345756,
+      "netApresImpots": 347556,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": -293.65,
@@ -3345,7 +3378,7 @@
       },
       "resultatConserve": 11907,
       "resultatConserveActivite": -294,
-      "revenusAvantPrelevements": 583945,
+      "revenusAvantPrelevements": 585745,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 219297,
@@ -3372,7 +3405,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "EURL, répartition sur mesure, épargne retraite au maximum",
-      "netApresImpots": 345756,
+      "netApresImpots": 347556,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": -313.65,
@@ -3431,7 +3464,7 @@
       },
       "resultatConserve": 10600,
       "resultatConserveActivite": -1601,
-      "revenusAvantPrelevements": 583925,
+      "revenusAvantPrelevements": 585725,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 220584,
@@ -3466,7 +3499,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "EI au réel",
-      "netApresImpots": 345083,
+      "netApresImpots": 346883,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -3494,7 +3527,7 @@
       },
       "resultatConserve": 12201,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 584775,
+      "revenusAvantPrelevements": 586575,
       "statut": "EI",
       "telleQueSaisie": false,
       "totalPrelevements": 220506,
@@ -3527,7 +3560,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 347512,
+      "netApresImpots": 349312,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -3554,7 +3587,7 @@
       },
       "resultatConserve": 12201,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 585995,
+      "revenusAvantPrelevements": 587795,
       "statut": "micro",
       "telleQueSaisie": false,
       "totalPrelevements": 219297,
@@ -3585,7 +3618,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 347512,
+      "netApresImpots": 349312,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -3612,7 +3645,7 @@
       },
       "resultatConserve": 12201,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 585995,
+      "revenusAvantPrelevements": 587795,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
       "totalPrelevements": 219297,
@@ -3645,7 +3678,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "Portage salarial",
-      "netApresImpots": 347043,
+      "netApresImpots": 348843,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -3672,7 +3705,7 @@
       },
       "resultatConserve": 12324,
       "resultatConserveActivite": 123,
-      "revenusAvantPrelevements": 586825,
+      "revenusAvantPrelevements": 588625,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 220474,
@@ -3683,7 +3716,7 @@
     ],
     "situationSaisie": {
      "libelle": "EURL",
-     "netApresImpots": 345756,
+     "netApresImpots": 347556,
      "perteConservee": 1600.95,
      "repartition": {
       "contributionsHautsRevenus": 512,
@@ -3708,9 +3741,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 197920,
-      "impotSurLeRevenuMaries": 182600,
-      "netApresImpotsActuel": 345756,
-      "netApresImpotsMaries": 360677,
+      "impotSurLeRevenuMaries": 183207,
+      "netApresImpotsActuel": 347556,
+      "netApresImpotsMaries": 361829,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -3737,7 +3770,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "SASU",
-      "netApresImpots": 346519,
+      "netApresImpots": 348319,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": -1613.2,
@@ -3791,7 +3824,7 @@
       },
       "resultatConserve": 8987,
       "resultatConserveActivite": -1613,
-      "revenusAvantPrelevements": 583075,
+      "revenusAvantPrelevements": 584875,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 220584,
@@ -3817,7 +3850,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "EURL",
-      "netApresImpots": 346519,
+      "netApresImpots": 348319,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": -1613.2,
@@ -3872,7 +3905,7 @@
       },
       "resultatConserve": 8987,
       "resultatConserveActivite": -1613,
-      "revenusAvantPrelevements": 583075,
+      "revenusAvantPrelevements": 584875,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 220584,
@@ -3895,7 +3928,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "EI au réel",
-      "netApresImpots": 345756,
+      "netApresImpots": 347556,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -3923,7 +3956,7 @@
       },
       "resultatConserve": 10600,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 583925,
+      "revenusAvantPrelevements": 585725,
       "statut": "EI",
       "telleQueSaisie": true,
       "totalPrelevements": 220584,
@@ -3949,7 +3982,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "Portage salarial",
-      "netApresImpots": 347013,
+      "netApresImpots": 348813,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -3976,7 +4009,7 @@
       },
       "resultatConserve": 10647,
       "resultatConserveActivite": 47,
-      "revenusAvantPrelevements": 585675,
+      "revenusAvantPrelevements": 587475,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 221029,
@@ -3988,7 +4021,7 @@
     ],
     "situationSaisie": {
      "libelle": "EI au réel",
-     "netApresImpots": 345756,
+     "netApresImpots": 347556,
      "statut": "EI"
     },
     "warnings": [
@@ -4004,9 +4037,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 197920,
-      "impotSurLeRevenuMaries": 182600,
-      "netApresImpotsActuel": 345756,
-      "netApresImpotsMaries": 360677,
+      "impotSurLeRevenuMaries": 183207,
+      "netApresImpotsActuel": 347556,
+      "netApresImpotsMaries": 361829,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -4040,7 +4073,7 @@
       "impotSocietes": 2178,
       "impotSurLeRevenu": 197785,
       "libelle": "SASU",
-      "netApresImpots": 343032,
+      "netApresImpots": 344832,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 5711.3,
@@ -4093,7 +4126,7 @@
       },
       "resultatConserve": 10744,
       "resultatConserveActivite": 144,
-      "revenusAvantPrelevements": 581875,
+      "revenusAvantPrelevements": 583675,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 221113,
@@ -4126,7 +4159,7 @@
       "impotSocietes": 2169,
       "impotSurLeRevenu": 197785,
       "libelle": "EURL",
-      "netApresImpots": 343932,
+      "netApresImpots": 345732,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 5711.3,
@@ -4180,7 +4213,7 @@
       },
       "resultatConserve": 10692,
       "resultatConserveActivite": 92,
-      "revenusAvantPrelevements": 581875,
+      "revenusAvantPrelevements": 583675,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 220265,
@@ -4212,7 +4245,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197785,
       "libelle": "EI au réel",
-      "netApresImpots": 344633,
+      "netApresImpots": 346433,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -4240,7 +4273,7 @@
       },
       "resultatConserve": 10600,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 582725,
+      "revenusAvantPrelevements": 584525,
       "statut": "EI",
       "telleQueSaisie": false,
       "totalPrelevements": 220506,
@@ -4267,7 +4300,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197785,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 345890,
+      "netApresImpots": 347690,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -4294,7 +4327,7 @@
       },
       "resultatConserve": 10600,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 583925,
+      "revenusAvantPrelevements": 585725,
       "statut": "micro",
       "telleQueSaisie": false,
       "totalPrelevements": 220449,
@@ -4320,7 +4353,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 345756,
+      "netApresImpots": 347556,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -4347,7 +4380,7 @@
       },
       "resultatConserve": 10600,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 583925,
+      "revenusAvantPrelevements": 585725,
       "statut": "micro-vfl",
       "telleQueSaisie": true,
       "totalPrelevements": 220584,
@@ -4377,7 +4410,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197785,
       "libelle": "Portage salarial",
-      "netApresImpots": 345274,
+      "netApresImpots": 347074,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -4404,7 +4437,7 @@
       },
       "resultatConserve": 10600,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 583921,
+      "revenusAvantPrelevements": 585721,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 221060,
@@ -4416,7 +4449,7 @@
     ],
     "situationSaisie": {
      "libelle": "Micro + versement libératoire",
-     "netApresImpots": 345756,
+     "netApresImpots": 347556,
      "statut": "micro-vfl"
     },
     "warnings": [
@@ -4431,9 +4464,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 197920,
-      "impotSurLeRevenuMaries": 182600,
-      "netApresImpotsActuel": 345756,
-      "netApresImpotsMaries": 360677,
+      "impotSurLeRevenuMaries": 183207,
+      "netApresImpotsActuel": 347556,
+      "netApresImpotsMaries": 361829,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -4460,7 +4493,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "SASU",
-      "netApresImpots": 345756,
+      "netApresImpots": 347556,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": 6590,
@@ -4513,7 +4546,7 @@
       },
       "resultatConserve": 17190,
       "resultatConserveActivite": 6590,
-      "revenusAvantPrelevements": 581875,
+      "revenusAvantPrelevements": 583675,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 218929,
@@ -4541,7 +4574,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "EURL",
-      "netApresImpots": 345756,
+      "netApresImpots": 347556,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": 6590,
@@ -4596,7 +4629,7 @@
       },
       "resultatConserve": 16403,
       "resultatConserveActivite": 5803,
-      "revenusAvantPrelevements": 581875,
+      "revenusAvantPrelevements": 583675,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 219716,
@@ -4624,7 +4657,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "EI au réel",
-      "netApresImpots": 345756,
+      "netApresImpots": 347556,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -4653,7 +4686,7 @@
       },
       "resultatConserve": 10600,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 582725,
+      "revenusAvantPrelevements": 584525,
       "statut": "EI",
       "telleQueSaisie": false,
       "totalPrelevements": 220772,
@@ -4675,7 +4708,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 345756,
+      "netApresImpots": 347556,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -4702,7 +4735,7 @@
       },
       "resultatConserve": 10600,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 583925,
+      "revenusAvantPrelevements": 585725,
       "statut": "micro",
       "telleQueSaisie": true,
       "totalPrelevements": 220584,
@@ -4724,7 +4757,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 345756,
+      "netApresImpots": 347556,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -4751,7 +4784,7 @@
       },
       "resultatConserve": 10600,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 583925,
+      "revenusAvantPrelevements": 585725,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
       "totalPrelevements": 220584,
@@ -4777,7 +4810,7 @@
       "impotSocietes": 2153,
       "impotSurLeRevenu": 197920,
       "libelle": "Portage salarial",
-      "netApresImpots": 345756,
+      "netApresImpots": 347556,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -4804,7 +4837,7 @@
       },
       "resultatConserve": 10928,
       "resultatConserveActivite": 328,
-      "revenusAvantPrelevements": 582161,
+      "revenusAvantPrelevements": 583961,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 222035,
@@ -4820,7 +4853,7 @@
     ],
     "situationSaisie": {
      "libelle": "Micro-entreprise",
-     "netApresImpots": 345756,
+     "netApresImpots": 347556,
      "statut": "micro"
     },
     "warnings": [
@@ -4837,9 +4870,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 223483,
-      "impotSurLeRevenuMaries": 207040,
-      "netApresImpotsActuel": 374761,
-      "netApresImpotsMaries": 390849,
+      "impotSurLeRevenuMaries": 207736,
+      "netApresImpotsActuel": 376761,
+      "netApresImpotsMaries": 392107,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -4855,7 +4888,7 @@
        "dividendes": 519,
        "impotSocietes": 92,
        "impotSurLeRevenu": 223483,
-       "netApresImpots": 388387,
+       "netApresImpots": 390387,
        "prelevementsSociaux": 86,
        "remunerationNette": 23200,
        "trimestres": 4
@@ -4866,7 +4899,7 @@
        "dividendes": 519,
        "impotSocietes": 92,
        "impotSurLeRevenu": 223483,
-       "netApresImpots": 388387,
+       "netApresImpots": 390387,
        "prelevementsSociaux": 86,
        "remunerationNette": 23200,
        "trimestres": 4
@@ -4881,7 +4914,7 @@
         "dividendes": 27697,
         "impotSocietes": 4888,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 385228,
+        "netApresImpots": 387228,
         "prelevementsSociaux": 86,
         "remunerationNette": 0,
         "trimestres": 4
@@ -4892,7 +4925,7 @@
         "dividendes": 23697,
         "impotSocietes": 4182,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 385697,
+        "netApresImpots": 387697,
         "prelevementsSociaux": 86,
         "remunerationNette": 4000,
         "trimestres": 4
@@ -4903,7 +4936,7 @@
         "dividendes": 19216,
         "impotSocietes": 3391,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 386221,
+        "netApresImpots": 388221,
         "prelevementsSociaux": 86,
         "remunerationNette": 8000,
         "trimestres": 4
@@ -4914,7 +4947,7 @@
         "dividendes": 14463,
         "impotSocietes": 2552,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 386774,
+        "netApresImpots": 388774,
         "prelevementsSociaux": 86,
         "remunerationNette": 12000,
         "trimestres": 4
@@ -4925,7 +4958,7 @@
         "dividendes": 9628,
         "impotSocietes": 1699,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 387336,
+        "netApresImpots": 389336,
         "prelevementsSociaux": 86,
         "remunerationNette": 16000,
         "trimestres": 4
@@ -4936,7 +4969,7 @@
         "dividendes": 4647,
         "impotSocietes": 820,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 387912,
+        "netApresImpots": 389912,
         "prelevementsSociaux": 86,
         "remunerationNette": 20000,
         "trimestres": 4
@@ -4947,7 +4980,7 @@
         "dividendes": 650,
         "impotSocietes": 115,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 388372,
+        "netApresImpots": 390372,
         "prelevementsSociaux": 86,
         "remunerationNette": 23100,
         "trimestres": 4
@@ -4958,7 +4991,7 @@
         "dividendes": 128,
         "impotSocietes": 23,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 388366,
+        "netApresImpots": 390366,
         "prelevementsSociaux": 22,
         "remunerationNette": 23500,
         "trimestres": 4
@@ -4973,7 +5006,7 @@
        "dividendes": 75,
        "impotSocietes": 13,
        "impotSurLeRevenu": 223483,
-       "netApresImpots": 384261,
+       "netApresImpots": 386261,
        "prelevementsSociaux": 0,
        "remunerationNette": 19500,
        "trimestres": 4
@@ -4984,7 +5017,7 @@
        "dividendes": 75,
        "impotSocietes": 13,
        "impotSurLeRevenu": 223483,
-       "netApresImpots": 384261,
+       "netApresImpots": 386261,
        "prelevementsSociaux": 0,
        "remunerationNette": 19500,
        "trimestres": 4
@@ -4999,7 +5032,7 @@
         "dividendes": 28782,
         "impotSocietes": 5079,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 364761,
+        "netApresImpots": 366761,
         "prelevementsSociaux": 0,
         "remunerationNette": 0,
         "trimestres": 0
@@ -5010,7 +5043,7 @@
         "dividendes": 22893,
         "impotSocietes": 4040,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 368761,
+        "netApresImpots": 370761,
         "prelevementsSociaux": 0,
         "remunerationNette": 4000,
         "trimestres": 2
@@ -5021,7 +5054,7 @@
         "dividendes": 18771,
         "impotSocietes": 3313,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 371561,
+        "netApresImpots": 373561,
         "prelevementsSociaux": 0,
         "remunerationNette": 6800,
         "trimestres": 4
@@ -5032,7 +5065,7 @@
         "dividendes": 12883,
         "impotSocietes": 2273,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 375561,
+        "netApresImpots": 377561,
         "prelevementsSociaux": 0,
         "remunerationNette": 10800,
         "trimestres": 4
@@ -5043,7 +5076,7 @@
         "dividendes": 6994,
         "impotSocietes": 1234,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 379561,
+        "netApresImpots": 381561,
         "prelevementsSociaux": 0,
         "remunerationNette": 14800,
         "trimestres": 4
@@ -5054,7 +5087,7 @@
         "dividendes": 1106,
         "impotSocietes": 195,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 383561,
+        "netApresImpots": 385561,
         "prelevementsSociaux": 0,
         "remunerationNette": 18800,
         "trimestres": 4
@@ -5065,7 +5098,7 @@
         "dividendes": 75,
         "impotSocietes": 13,
         "impotSurLeRevenu": 223483,
-        "netApresImpots": 384261,
+        "netApresImpots": 386261,
         "prelevementsSociaux": 0,
         "remunerationNette": 19500,
         "trimestres": 4
@@ -5087,7 +5120,7 @@
       "impotSocietes": 13,
       "impotSurLeRevenu": 223483,
       "libelle": "SASU, rémunération optimisée, sans épargne retraite",
-      "netApresImpots": 384261,
+      "netApresImpots": 386261,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 33861.2,
@@ -5145,7 +5178,7 @@
       },
       "resultatConserve": -1640,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 649547,
+      "revenusAvantPrelevements": 651547,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 259234,
@@ -5167,7 +5200,7 @@
       "impotSocietes": 92,
       "impotSurLeRevenu": 223483,
       "libelle": "EURL",
-      "netApresImpots": 388387,
+      "netApresImpots": 390387,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 33911.2,
@@ -5226,7 +5259,7 @@
       },
       "resultatConserve": -1640,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 649597,
+      "revenusAvantPrelevements": 651597,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 255233,
@@ -5248,7 +5281,7 @@
       "impotSocietes": 0,
       "impotSurLeRevenu": 223483,
       "libelle": "EI au réel",
-      "netApresImpots": 388910,
+      "netApresImpots": 390910,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -5276,7 +5309,7 @@
       },
       "resultatConserve": -1640,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 650447,
+      "revenusAvantPrelevements": 652447,
       "statut": "EI",
       "telleQueSaisie": false,
       "totalPrelevements": 255560,
@@ -5302,7 +5335,7 @@
       "impotSocietes": 0,
       "impotSurLeRevenu": 223483,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 391831,
+      "netApresImpots": 393831,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -5329,7 +5362,7 @@
       },
       "resultatConserve": -1640,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 651597,
+      "revenusAvantPrelevements": 653597,
       "statut": "micro",
       "telleQueSaisie": false,
       "totalPrelevements": 253788,
@@ -5356,7 +5389,7 @@
       "impotSocietes": 0,
       "impotSurLeRevenu": 224209,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 391105,
+      "netApresImpots": 393105,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -5383,7 +5416,7 @@
       },
       "resultatConserve": -1640,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 651597,
+      "revenusAvantPrelevements": 653597,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
       "totalPrelevements": 254514,
@@ -5412,7 +5445,7 @@
       "impotSocietes": 0,
       "impotSurLeRevenu": 223483,
       "libelle": "Portage salarial",
-      "netApresImpots": 378835,
+      "netApresImpots": 380835,
       "nonRetenue": "portageSalaries",
       "portageNonRetenu": "salaries",
       "prelevementsSociaux": 0,
@@ -5440,7 +5473,7 @@
       },
       "resultatConserve": -300,
       "resultatConserveActivite": 1340,
-      "revenusAvantPrelevements": 643977,
+      "revenusAvantPrelevements": 645977,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 257824,
@@ -5454,7 +5487,7 @@
     "situationSaisie": {
      "beneficeGarde": 14061,
      "libelle": "SASU",
-     "netApresImpots": 374761,
+     "netApresImpots": 376761,
      "repartition": {
       "contributionsHautsRevenus": 2236,
       "dividendes": 0,
@@ -5475,9 +5508,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 223483,
-      "impotSurLeRevenuMaries": 207040,
-      "netApresImpotsActuel": 374761,
-      "netApresImpotsMaries": 390849,
+      "impotSurLeRevenuMaries": 207736,
+      "netApresImpotsActuel": 376761,
+      "netApresImpotsMaries": 392107,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -5511,7 +5544,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "SASU",
-      "netApresImpots": 374761,
+      "netApresImpots": 376761,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": -293.65,
@@ -5565,7 +5598,7 @@
       },
       "resultatConserve": 13767,
       "resultatConserveActivite": -294,
-      "revenusAvantPrelevements": 649567,
+      "revenusAvantPrelevements": 651567,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 253422,
@@ -5595,7 +5628,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "EURL, répartition sur mesure, épargne retraite au maximum",
-      "netApresImpots": 374761,
+      "netApresImpots": 376761,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": -313.65,
@@ -5650,7 +5683,7 @@
       },
       "resultatConserve": 12421,
       "resultatConserveActivite": -1640,
-      "revenusAvantPrelevements": 649547,
+      "revenusAvantPrelevements": 651547,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 254748,
@@ -5684,7 +5717,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "EI au réel",
-      "netApresImpots": 374059,
+      "netApresImpots": 376059,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -5712,7 +5745,7 @@
       },
       "resultatConserve": 14061,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 650397,
+      "revenusAvantPrelevements": 652397,
       "statut": "EI",
       "telleQueSaisie": false,
       "totalPrelevements": 254660,
@@ -5749,7 +5782,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 376517,
+      "netApresImpots": 378517,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -5776,7 +5809,7 @@
       },
       "resultatConserve": 14061,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 651617,
+      "revenusAvantPrelevements": 653617,
       "statut": "micro",
       "telleQueSaisie": false,
       "totalPrelevements": 253422,
@@ -5811,7 +5844,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 376517,
+      "netApresImpots": 378517,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -5838,7 +5871,7 @@
       },
       "resultatConserve": 14061,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 651617,
+      "revenusAvantPrelevements": 653617,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
       "totalPrelevements": 253422,
@@ -5875,7 +5908,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "Portage salarial",
-      "netApresImpots": 376047,
+      "netApresImpots": 378047,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -5902,7 +5935,7 @@
       },
       "resultatConserve": 14184,
       "resultatConserveActivite": 123,
-      "revenusAvantPrelevements": 652447,
+      "revenusAvantPrelevements": 654447,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 254599,
@@ -5913,7 +5946,7 @@
     ],
     "situationSaisie": {
      "libelle": "EURL",
-     "netApresImpots": 374761,
+     "netApresImpots": 376761,
      "perteConservee": 1639.86,
      "repartition": {
       "contributionsHautsRevenus": 2236,
@@ -5938,9 +5971,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 223483,
-      "impotSurLeRevenuMaries": 207040,
-      "netApresImpotsActuel": 374761,
-      "netApresImpotsMaries": 390849,
+      "impotSurLeRevenuMaries": 207736,
+      "netApresImpotsActuel": 376761,
+      "netApresImpotsMaries": 392107,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -5967,7 +6000,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "SASU",
-      "netApresImpots": 379820,
+      "netApresImpots": 381820,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": -1613.2,
@@ -6025,7 +6058,7 @@
       },
       "resultatConserve": 10808,
       "resultatConserveActivite": -1613,
-      "revenusAvantPrelevements": 648697,
+      "revenusAvantPrelevements": 650697,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 250452,
@@ -6053,7 +6086,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "EURL",
-      "netApresImpots": 379820,
+      "netApresImpots": 381820,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": -1613.2,
@@ -6112,7 +6145,7 @@
       },
       "resultatConserve": 6158,
       "resultatConserveActivite": -6263,
-      "revenusAvantPrelevements": 648697,
+      "revenusAvantPrelevements": 650697,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 255102,
@@ -6138,7 +6171,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "EI au réel",
-      "netApresImpots": 374761,
+      "netApresImpots": 376761,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -6166,7 +6199,7 @@
       },
       "resultatConserve": 12421,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 649547,
+      "revenusAvantPrelevements": 651547,
       "statut": "EI",
       "telleQueSaisie": true,
       "totalPrelevements": 254748,
@@ -6195,7 +6228,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "Portage salarial",
-      "netApresImpots": 380314,
+      "netApresImpots": 382314,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -6222,7 +6255,7 @@
       },
       "resultatConserve": 12468,
       "resultatConserveActivite": 47,
-      "revenusAvantPrelevements": 651297,
+      "revenusAvantPrelevements": 653297,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 250898,
@@ -6235,7 +6268,7 @@
     ],
     "situationSaisie": {
      "libelle": "EI au réel",
-     "netApresImpots": 374761,
+     "netApresImpots": 376761,
      "statut": "EI"
     },
     "warnings": [
@@ -6251,9 +6284,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 223483,
-      "impotSurLeRevenuMaries": 207040,
-      "netApresImpotsActuel": 374761,
-      "netApresImpotsMaries": 390849,
+      "impotSurLeRevenuMaries": 207736,
+      "netApresImpotsActuel": 376761,
+      "netApresImpotsMaries": 392107,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -6287,7 +6320,7 @@
       "impotSocietes": 2482,
       "impotSurLeRevenu": 223333,
       "libelle": "SASU",
-      "netApresImpots": 371961,
+      "netApresImpots": 373961,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 6591.3,
@@ -6340,7 +6373,7 @@
       },
       "resultatConserve": 12429,
       "resultatConserveActivite": 8,
-      "revenusAvantPrelevements": 647497,
+      "revenusAvantPrelevements": 649497,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 255488,
@@ -6373,7 +6406,7 @@
       "impotSocietes": 2494,
       "impotSurLeRevenu": 223333,
       "libelle": "EURL",
-      "netApresImpots": 372861,
+      "netApresImpots": 374861,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 6591.3,
@@ -6427,7 +6460,7 @@
       },
       "resultatConserve": 12496,
       "resultatConserveActivite": 75,
-      "revenusAvantPrelevements": 647497,
+      "revenusAvantPrelevements": 649497,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 254522,
@@ -6459,7 +6492,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223333,
       "libelle": "EI au réel",
-      "netApresImpots": 373539,
+      "netApresImpots": 375539,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -6487,7 +6520,7 @@
       },
       "resultatConserve": 12421,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 648347,
+      "revenusAvantPrelevements": 650347,
       "statut": "EI",
       "telleQueSaisie": false,
       "totalPrelevements": 254769,
@@ -6514,7 +6547,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223333,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 374910,
+      "netApresImpots": 376910,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -6541,7 +6574,7 @@
       },
       "resultatConserve": 12421,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 649547,
+      "revenusAvantPrelevements": 651547,
       "statut": "micro",
       "telleQueSaisie": false,
       "totalPrelevements": 254598,
@@ -6567,7 +6600,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 374761,
+      "netApresImpots": 376761,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -6594,7 +6627,7 @@
       },
       "resultatConserve": 12421,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 649547,
+      "revenusAvantPrelevements": 651547,
       "statut": "micro-vfl",
       "telleQueSaisie": true,
       "totalPrelevements": 254748,
@@ -6624,7 +6657,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223333,
       "libelle": "Portage salarial",
-      "netApresImpots": 374175,
+      "netApresImpots": 376175,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -6651,7 +6684,7 @@
       },
       "resultatConserve": 12421,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 649481,
+      "revenusAvantPrelevements": 651481,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 255267,
@@ -6663,7 +6696,7 @@
     ],
     "situationSaisie": {
      "libelle": "Micro + versement libératoire",
-     "netApresImpots": 374761,
+     "netApresImpots": 376761,
      "statut": "micro-vfl"
     },
     "warnings": [
@@ -6678,9 +6711,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 223483,
-      "impotSurLeRevenuMaries": 207040,
-      "netApresImpotsActuel": 374761,
-      "netApresImpotsMaries": 390849,
+      "impotSurLeRevenuMaries": 207736,
+      "netApresImpotsActuel": 376761,
+      "netApresImpotsMaries": 392107,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -6707,7 +6740,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "SASU",
-      "netApresImpots": 374761,
+      "netApresImpots": 376761,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": 7550,
@@ -6760,7 +6793,7 @@
       },
       "resultatConserve": 19971,
       "resultatConserveActivite": 7550,
-      "revenusAvantPrelevements": 647497,
+      "revenusAvantPrelevements": 649497,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 252766,
@@ -6788,7 +6821,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "EURL",
-      "netApresImpots": 374761,
+      "netApresImpots": 376761,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": 7550,
@@ -6843,7 +6876,7 @@
       },
       "resultatConserve": 19143,
       "resultatConserveActivite": 6722,
-      "revenusAvantPrelevements": 647497,
+      "revenusAvantPrelevements": 649497,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 253594,
@@ -6871,7 +6904,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "EI au réel",
-      "netApresImpots": 374761,
+      "netApresImpots": 376761,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -6900,7 +6933,7 @@
       },
       "resultatConserve": 12421,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 648347,
+      "revenusAvantPrelevements": 650347,
       "statut": "EI",
       "telleQueSaisie": false,
       "totalPrelevements": 254973,
@@ -6922,7 +6955,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 374761,
+      "netApresImpots": 376761,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -6949,7 +6982,7 @@
       },
       "resultatConserve": 12421,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 649547,
+      "revenusAvantPrelevements": 651547,
       "statut": "micro",
       "telleQueSaisie": true,
       "totalPrelevements": 254748,
@@ -6971,7 +7004,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 374761,
+      "netApresImpots": 376761,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -6998,7 +7031,7 @@
       },
       "resultatConserve": 12421,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 649547,
+      "revenusAvantPrelevements": 651547,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
       "totalPrelevements": 254748,
@@ -7024,7 +7057,7 @@
       "impotSocietes": 2481,
       "impotSurLeRevenu": 223483,
       "libelle": "Portage salarial",
-      "netApresImpots": 374761,
+      "netApresImpots": 376761,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -7051,7 +7084,7 @@
       },
       "resultatConserve": 12781,
       "resultatConserveActivite": 360,
-      "revenusAvantPrelevements": 647493,
+      "revenusAvantPrelevements": 649493,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 256176,
@@ -7067,7 +7100,7 @@
     ],
     "situationSaisie": {
      "libelle": "Micro-entreprise",
-     "netApresImpots": 374761,
+     "netApresImpots": 376761,
      "statut": "micro"
     },
     "warnings": [
@@ -7084,9 +7117,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 249629,
-      "impotSurLeRevenuMaries": 234259,
-      "netApresImpotsActuel": 408566,
-      "netApresImpotsMaries": 427915,
+      "impotSurLeRevenuMaries": 235045,
+      "netApresImpotsActuel": 410766,
+      "netApresImpotsMaries": 429329,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -7102,7 +7135,7 @@
        "dividendes": 480,
        "impotSocietes": 85,
        "impotSurLeRevenu": 249629,
-       "netApresImpots": 423757,
+       "netApresImpots": 425957,
        "prelevementsSociaux": 89,
        "remunerationNette": 25800,
        "trimestres": 4
@@ -7113,7 +7146,7 @@
        "dividendes": 480,
        "impotSocietes": 85,
        "impotSurLeRevenu": 249629,
-       "netApresImpots": 423757,
+       "netApresImpots": 425957,
        "prelevementsSociaux": 89,
        "remunerationNette": 25800,
        "trimestres": 4
@@ -7128,7 +7161,7 @@
         "dividendes": 31015,
         "impotSocietes": 5473,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 420257,
+        "netApresImpots": 422457,
         "prelevementsSociaux": 93,
         "remunerationNette": 0,
         "trimestres": 4
@@ -7139,7 +7172,7 @@
         "dividendes": 26033,
         "impotSocietes": 4594,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 420834,
+        "netApresImpots": 423034,
         "prelevementsSociaux": 93,
         "remunerationNette": 5000,
         "trimestres": 4
@@ -7150,7 +7183,7 @@
         "dividendes": 20187,
         "impotSocietes": 3562,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 421509,
+        "netApresImpots": 423709,
         "prelevementsSociaux": 93,
         "remunerationNette": 10000,
         "trimestres": 4
@@ -7161,7 +7194,7 @@
         "dividendes": 14179,
         "impotSocietes": 2502,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 422199,
+        "netApresImpots": 424399,
         "prelevementsSociaux": 93,
         "remunerationNette": 15000,
         "trimestres": 4
@@ -7172,7 +7205,7 @@
         "dividendes": 8006,
         "impotSocietes": 1413,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 422905,
+        "netApresImpots": 425105,
         "prelevementsSociaux": 93,
         "remunerationNette": 20000,
         "trimestres": 4
@@ -7183,7 +7216,7 @@
         "dividendes": 1536,
         "impotSocietes": 271,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 423641,
+        "netApresImpots": 425841,
         "prelevementsSociaux": 93,
         "remunerationNette": 25000,
         "trimestres": 4
@@ -7194,7 +7227,7 @@
         "dividendes": 83,
         "impotSocietes": 15,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 423734,
+        "netApresImpots": 425934,
         "prelevementsSociaux": 15,
         "remunerationNette": 26100,
         "trimestres": 4
@@ -7209,7 +7242,7 @@
        "dividendes": 147,
        "impotSocietes": 26,
        "impotSurLeRevenu": 249629,
-       "netApresImpots": 419266,
+       "netApresImpots": 421466,
        "prelevementsSociaux": 0,
        "remunerationNette": 21700,
        "trimestres": 4
@@ -7220,7 +7253,7 @@
        "dividendes": 147,
        "impotSocietes": 26,
        "impotSurLeRevenu": 249629,
-       "netApresImpots": 419266,
+       "netApresImpots": 421466,
        "prelevementsSociaux": 0,
        "remunerationNette": 21700,
        "trimestres": 4
@@ -7235,7 +7268,7 @@
         "dividendes": 32114,
         "impotSocietes": 5667,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 397566,
+        "netApresImpots": 399766,
         "prelevementsSociaux": 0,
         "remunerationNette": 0,
         "trimestres": 0
@@ -7246,7 +7279,7 @@
         "dividendes": 26222,
         "impotSocietes": 4627,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 401566,
+        "netApresImpots": 403766,
         "prelevementsSociaux": 0,
         "remunerationNette": 4000,
         "trimestres": 2
@@ -7257,7 +7290,7 @@
         "dividendes": 22097,
         "impotSocietes": 3899,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 404366,
+        "netApresImpots": 406566,
         "prelevementsSociaux": 0,
         "remunerationNette": 6800,
         "trimestres": 4
@@ -7268,7 +7301,7 @@
         "dividendes": 16204,
         "impotSocietes": 2860,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 408366,
+        "netApresImpots": 410566,
         "prelevementsSociaux": 0,
         "remunerationNette": 10800,
         "trimestres": 4
@@ -7279,7 +7312,7 @@
         "dividendes": 10312,
         "impotSocietes": 1820,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 412366,
+        "netApresImpots": 414566,
         "prelevementsSociaux": 0,
         "remunerationNette": 14800,
         "trimestres": 4
@@ -7290,7 +7323,7 @@
         "dividendes": 4419,
         "impotSocietes": 780,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 416366,
+        "netApresImpots": 418566,
         "prelevementsSociaux": 0,
         "remunerationNette": 18800,
         "trimestres": 4
@@ -7301,7 +7334,7 @@
         "dividendes": 295,
         "impotSocietes": 52,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 419166,
+        "netApresImpots": 421366,
         "prelevementsSociaux": 0,
         "remunerationNette": 21600,
         "trimestres": 4
@@ -7312,7 +7345,7 @@
         "dividendes": 147,
         "impotSocietes": 26,
         "impotSurLeRevenu": 249629,
-        "netApresImpots": 419266,
+        "netApresImpots": 421466,
         "prelevementsSociaux": 0,
         "remunerationNette": 21700,
         "trimestres": 4
@@ -7334,7 +7367,7 @@
       "impotSocietes": 26,
       "impotSurLeRevenu": 249629,
       "libelle": "SASU, rémunération optimisée, sans épargne retraite",
-      "netApresImpots": 419266,
+      "netApresImpots": 421466,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 37781.2,
@@ -7392,7 +7425,7 @@
       },
       "resultatConserve": -1657,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 715169,
+      "revenusAvantPrelevements": 717369,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 289035,
@@ -7414,7 +7447,7 @@
       "impotSocietes": 85,
       "impotSurLeRevenu": 249629,
       "libelle": "EURL",
-      "netApresImpots": 423757,
+      "netApresImpots": 425957,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 37831.2,
@@ -7473,7 +7506,7 @@
       },
       "resultatConserve": -1657,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 715219,
+      "revenusAvantPrelevements": 717419,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 284741,
@@ -7495,7 +7528,7 @@
       "impotSocietes": 0,
       "impotSurLeRevenu": 249629,
       "libelle": "EI au réel",
-      "netApresImpots": 424272,
+      "netApresImpots": 426472,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -7523,7 +7556,7 @@
       },
       "resultatConserve": -1657,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 716069,
+      "revenusAvantPrelevements": 718269,
       "statut": "EI",
       "telleQueSaisie": false,
       "totalPrelevements": 285076,
@@ -7549,7 +7582,7 @@
       "impotSocietes": 0,
       "impotSurLeRevenu": 249629,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 427554,
+      "netApresImpots": 429754,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -7576,7 +7609,7 @@
       },
       "resultatConserve": -1657,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 717219,
+      "revenusAvantPrelevements": 719419,
       "statut": "micro",
       "telleQueSaisie": false,
       "totalPrelevements": 282944,
@@ -7603,7 +7636,7 @@
       "impotSocietes": 0,
       "impotSurLeRevenu": 250427,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 426755,
+      "netApresImpots": 428955,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -7630,7 +7663,7 @@
       },
       "resultatConserve": -1657,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 717219,
+      "revenusAvantPrelevements": 719419,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
       "totalPrelevements": 283742,
@@ -7658,7 +7691,7 @@
       "impotSocietes": 0,
       "impotSurLeRevenu": 249629,
       "libelle": "Portage salarial",
-      "netApresImpots": 413163,
+      "netApresImpots": 415363,
       "nonRetenue": "portageSalaries",
       "portageNonRetenu": "salaries",
       "prelevementsSociaux": 0,
@@ -7686,7 +7719,7 @@
       },
       "resultatConserve": -172,
       "resultatConserveActivite": 1485,
-      "revenusAvantPrelevements": 708747,
+      "revenusAvantPrelevements": 710947,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 287378,
@@ -7700,7 +7733,7 @@
     "situationSaisie": {
      "beneficeGarde": 15910,
      "libelle": "SASU",
-     "netApresImpots": 408566,
+     "netApresImpots": 410766,
      "repartition": {
       "contributionsHautsRevenus": 3979,
       "dividendes": 0,
@@ -7721,9 +7754,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 249629,
-      "impotSurLeRevenuMaries": 234259,
-      "netApresImpotsActuel": 408566,
-      "netApresImpotsMaries": 427915,
+      "impotSurLeRevenuMaries": 235045,
+      "netApresImpotsActuel": 410766,
+      "netApresImpotsMaries": 429329,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -7757,7 +7790,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "SASU",
-      "netApresImpots": 408566,
+      "netApresImpots": 410766,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": -293.65,
@@ -7815,7 +7848,7 @@
       },
       "resultatConserve": 15616,
       "resultatConserveActivite": -294,
-      "revenusAvantPrelevements": 715189,
+      "revenusAvantPrelevements": 717389,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 282630,
@@ -7846,7 +7879,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "EURL, répartition sur mesure, épargne retraite au maximum",
-      "netApresImpots": 408566,
+      "netApresImpots": 410766,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": -313.65,
@@ -7905,7 +7938,7 @@
       },
       "resultatConserve": 14253,
       "resultatConserveActivite": -1657,
-      "revenusAvantPrelevements": 715169,
+      "revenusAvantPrelevements": 717369,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 283973,
@@ -7940,7 +7973,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "EI au réel",
-      "netApresImpots": 407848,
+      "netApresImpots": 410048,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -7968,7 +8001,7 @@
       },
       "resultatConserve": 15910,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 716019,
+      "revenusAvantPrelevements": 718219,
       "statut": "EI",
       "telleQueSaisie": false,
       "totalPrelevements": 283885,
@@ -8005,7 +8038,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 410322,
+      "netApresImpots": 412522,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -8032,7 +8065,7 @@
       },
       "resultatConserve": 15910,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 717239,
+      "revenusAvantPrelevements": 719439,
       "statut": "micro",
       "telleQueSaisie": false,
       "totalPrelevements": 282630,
@@ -8067,7 +8100,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 410322,
+      "netApresImpots": 412522,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -8094,7 +8127,7 @@
       },
       "resultatConserve": 15910,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 717239,
+      "revenusAvantPrelevements": 719439,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
       "totalPrelevements": 282630,
@@ -8130,7 +8163,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "Portage salarial",
-      "netApresImpots": 409852,
+      "netApresImpots": 412052,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -8157,7 +8190,7 @@
       },
       "resultatConserve": 16033,
       "resultatConserveActivite": 123,
-      "revenusAvantPrelevements": 718069,
+      "revenusAvantPrelevements": 720269,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 283808,
@@ -8168,7 +8201,7 @@
     ],
     "situationSaisie": {
      "libelle": "EURL",
-     "netApresImpots": 408566,
+     "netApresImpots": 410766,
      "perteConservee": 1656.89,
      "repartition": {
       "contributionsHautsRevenus": 3979,
@@ -8193,9 +8226,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 249629,
-      "impotSurLeRevenuMaries": 234259,
-      "netApresImpotsActuel": 408566,
-      "netApresImpotsMaries": 427915,
+      "impotSurLeRevenuMaries": 235045,
+      "netApresImpotsActuel": 410766,
+      "netApresImpotsMaries": 429329,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -8222,7 +8255,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "SASU",
-      "netApresImpots": 413417,
+      "netApresImpots": 415617,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": -1613.2,
@@ -8276,7 +8309,7 @@
       },
       "resultatConserve": 12640,
       "resultatConserveActivite": -1613,
-      "revenusAvantPrelevements": 714319,
+      "revenusAvantPrelevements": 716519,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 279885,
@@ -8302,7 +8335,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "EURL",
-      "netApresImpots": 413417,
+      "netApresImpots": 415617,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": -1613.2,
@@ -8357,7 +8390,7 @@
       },
       "resultatConserve": 8215,
       "resultatConserveActivite": -6038,
-      "revenusAvantPrelevements": 714319,
+      "revenusAvantPrelevements": 716519,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 284310,
@@ -8381,7 +8414,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "EI au réel",
-      "netApresImpots": 408566,
+      "netApresImpots": 410766,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -8409,7 +8442,7 @@
       },
       "resultatConserve": 14253,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 715169,
+      "revenusAvantPrelevements": 717369,
       "statut": "EI",
       "telleQueSaisie": true,
       "totalPrelevements": 283973,
@@ -8438,7 +8471,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "Portage salarial",
-      "netApresImpots": 413986,
+      "netApresImpots": 416186,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -8465,7 +8498,7 @@
       },
       "resultatConserve": 14307,
       "resultatConserveActivite": 54,
-      "revenusAvantPrelevements": 717069,
+      "revenusAvantPrelevements": 719269,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 280398,
@@ -8478,7 +8511,7 @@
     ],
     "situationSaisie": {
      "libelle": "EI au réel",
-     "netApresImpots": 408566,
+     "netApresImpots": 410766,
      "statut": "EI"
     },
     "warnings": [
@@ -8494,9 +8527,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 249629,
-      "impotSurLeRevenuMaries": 234259,
-      "netApresImpotsActuel": 408566,
-      "netApresImpotsMaries": 427915,
+      "impotSurLeRevenuMaries": 235045,
+      "netApresImpotsActuel": 410766,
+      "netApresImpotsMaries": 429329,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -8530,7 +8563,7 @@
       "impotSocietes": 2810,
       "impotSurLeRevenu": 249464,
       "libelle": "SASU",
-      "netApresImpots": 405334,
+      "netApresImpots": 407534,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 7471.3,
@@ -8583,7 +8616,7 @@
       },
       "resultatConserve": 14265,
       "resultatConserveActivite": 12,
-      "revenusAvantPrelevements": 713119,
+      "revenusAvantPrelevements": 715319,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 285142,
@@ -8616,7 +8649,7 @@
       "impotSocietes": 2819,
       "impotSurLeRevenu": 249464,
       "libelle": "EURL",
-      "netApresImpots": 406134,
+      "netApresImpots": 408334,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 7471.3,
@@ -8670,7 +8703,7 @@
       },
       "resultatConserve": 14315,
       "resultatConserveActivite": 62,
-      "revenusAvantPrelevements": 713119,
+      "revenusAvantPrelevements": 715319,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 284293,
@@ -8702,7 +8735,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249464,
       "libelle": "EI au réel",
-      "netApresImpots": 406777,
+      "netApresImpots": 408977,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -8730,7 +8763,7 @@
       },
       "resultatConserve": 14253,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 713969,
+      "revenusAvantPrelevements": 716169,
       "statut": "EI",
       "telleQueSaisie": false,
       "totalPrelevements": 284561,
@@ -8757,7 +8790,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249464,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 408731,
+      "netApresImpots": 410931,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -8784,7 +8817,7 @@
       },
       "resultatConserve": 14253,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 715169,
+      "revenusAvantPrelevements": 717369,
       "statut": "micro",
       "telleQueSaisie": false,
       "totalPrelevements": 283808,
@@ -8812,7 +8845,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 408566,
+      "netApresImpots": 410766,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -8839,7 +8872,7 @@
       },
       "resultatConserve": 14253,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 715169,
+      "revenusAvantPrelevements": 717369,
       "statut": "micro-vfl",
       "telleQueSaisie": true,
       "totalPrelevements": 283973,
@@ -8871,7 +8904,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249464,
       "libelle": "Portage salarial",
-      "netApresImpots": 408114,
+      "netApresImpots": 410314,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -8898,7 +8931,7 @@
       },
       "resultatConserve": 14253,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 715042,
+      "revenusAvantPrelevements": 717242,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 284297,
@@ -8910,7 +8943,7 @@
     ],
     "situationSaisie": {
      "libelle": "Micro + versement libératoire",
-     "netApresImpots": 408566,
+     "netApresImpots": 410766,
      "statut": "micro-vfl"
     },
     "warnings": [
@@ -8925,9 +8958,9 @@
     "couples": [
      {
       "impotSurLeRevenuActuel": 249629,
-      "impotSurLeRevenuMaries": 234259,
-      "netApresImpotsActuel": 408566,
-      "netApresImpotsMaries": 427915,
+      "impotSurLeRevenuMaries": 235045,
+      "netApresImpotsActuel": 410766,
+      "netApresImpotsMaries": 429329,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -8954,7 +8987,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "SASU",
-      "netApresImpots": 408566,
+      "netApresImpots": 410766,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": 8510,
@@ -9007,7 +9040,7 @@
       },
       "resultatConserve": 22763,
       "resultatConserveActivite": 8510,
-      "revenusAvantPrelevements": 713119,
+      "revenusAvantPrelevements": 715319,
       "statut": "SASU",
       "telleQueSaisie": false,
       "totalPrelevements": 281792,
@@ -9035,7 +9068,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "EURL",
-      "netApresImpots": 408566,
+      "netApresImpots": 410766,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": 8510,
@@ -9090,7 +9123,7 @@
       },
       "resultatConserve": 21923,
       "resultatConserveActivite": 7670,
-      "revenusAvantPrelevements": 713119,
+      "revenusAvantPrelevements": 715319,
       "statut": "EURL",
       "telleQueSaisie": false,
       "totalPrelevements": 282632,
@@ -9118,7 +9151,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "EI au réel",
-      "netApresImpots": 408566,
+      "netApresImpots": 410766,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -9147,7 +9180,7 @@
       },
       "resultatConserve": 14253,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 713969,
+      "revenusAvantPrelevements": 716169,
       "statut": "EI",
       "telleQueSaisie": false,
       "totalPrelevements": 284227,
@@ -9169,7 +9202,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 408566,
+      "netApresImpots": 410766,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -9196,7 +9229,7 @@
       },
       "resultatConserve": 14253,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 715169,
+      "revenusAvantPrelevements": 717369,
       "statut": "micro",
       "telleQueSaisie": true,
       "totalPrelevements": 283973,
@@ -9218,7 +9251,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 408566,
+      "netApresImpots": 410766,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -9245,7 +9278,7 @@
       },
       "resultatConserve": 14253,
       "resultatConserveActivite": 0,
-      "revenusAvantPrelevements": 715169,
+      "revenusAvantPrelevements": 717369,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
       "totalPrelevements": 283973,
@@ -9271,7 +9304,7 @@
       "impotSocietes": 2808,
       "impotSurLeRevenu": 249629,
       "libelle": "Portage salarial",
-      "netApresImpots": 408566,
+      "netApresImpots": 410766,
       "nonRetenue": null,
       "prelevementsSociaux": 0,
       "protectionSociale": {
@@ -9298,7 +9331,7 @@
       },
       "resultatConserve": 14644,
       "resultatConserveActivite": 391,
-      "revenusAvantPrelevements": 712825,
+      "revenusAvantPrelevements": 715025,
       "statut": "portage",
       "telleQueSaisie": false,
       "totalPrelevements": 285506,
@@ -9314,7 +9347,7 @@
     ],
     "situationSaisie": {
      "libelle": "Micro-entreprise",
-     "netApresImpots": 408566,
+     "netApresImpots": 410766,
      "statut": "micro"
     },
     "warnings": [

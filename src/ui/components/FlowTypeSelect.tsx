@@ -1,7 +1,7 @@
 // src/ui/components/FlowTypeSelect.tsx
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { libelleDuType, isOutgoingFlowType, type FlowType } from "@/lib/flow-constants"
+import { AIDE_DU_TYPE, libelleDuType, isOutgoingFlowType, type FlowType } from "@/lib/flow-constants"
 import { LIGNE_DE_FLUX, type FormeDeLigneDeFlux } from "@/lib/ligne-de-flux"
 import { cn } from "@/lib/utils"
 import type { Entity } from "@/types"
@@ -36,7 +36,8 @@ export function RetourALaLigneSurTelephone({ forme }: { forme: FormeDeLigneDeFlu
 export function FlowTypeSelect({ value, options, onChange, typeActeur, forme }: FlowTypeSelectProps) {
   return (
     <Select value={value} onValueChange={type => onChange(type as FlowType)}>
-      <SelectTrigger className={cn("min-h-9 min-w-0 flex-1 whitespace-normal bg-background py-1 text-left data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-2", LIGNE_DE_FLUX[forme].type)} aria-label="Type de flux">
+      {/* L'aide d'un type se lit dans la liste ouverte ; le champ fermé ne montre que le libellé. */}
+      <SelectTrigger className={cn("min-h-9 min-w-0 flex-1 whitespace-normal bg-background py-1 text-left data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-2 [&_[data-aide-du-type]]:hidden", LIGNE_DE_FLUX[forme].type)} aria-label="Type de flux">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -44,7 +45,14 @@ export function FlowTypeSelect({ value, options, onChange, typeActeur, forme }: 
           <SelectItem key={type} value={type}>
             <div className="flex min-w-0 items-center gap-2">
               {isOutgoingFlowType(type) ? <ChevronDown className="h-4 w-4 text-red-500 stroke-[3px] flex-shrink-0" /> : <ChevronUp className="h-4 w-4 text-green-500 stroke-[3px] flex-shrink-0" />}
-              <span>{libelleDuType(type, typeActeur)}</span>
+              <span>
+                {libelleDuType(type, typeActeur)}
+                {AIDE_DU_TYPE[type] ? (
+                  <span data-aide-du-type className="block max-w-80 text-xs text-slate-600 dark:text-slate-400">
+                    {AIDE_DU_TYPE[type]}
+                  </span>
+                ) : null}
+              </span>
             </div>
           </SelectItem>
         ))}

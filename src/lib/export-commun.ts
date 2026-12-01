@@ -1,7 +1,7 @@
 // src/lib/export-commun.ts
 // Briques partagées par les exports CSV et Markdown : noms de fichiers, nature des acteurs, flux regroupés par acteur.
 
-import { estEntrepriseOuMicro, type Entity, type ExonerationDeZoneDeLActivite, type FinancialFlow, type FoyerFiscalResult, type FraisProfessionnelsResult, type PuissanceFiscale, type SimulationAnnuelle, type SimulationPluriannuelle, type SimulationReport, type VersementLiberatoireInfo } from "@/types"
+import { estEntrepriseOuMicro, type AbattementPensionsResult, type Entity, type ExonerationDeZoneDeLActivite, type FinancialFlow, type FoyerFiscalResult, type FraisProfessionnelsResult, type PuissanceFiscale, type SimulationAnnuelle, type SimulationPluriannuelle, type SimulationReport, type VersementLiberatoireInfo } from "@/types"
 import { flowTypeLabels, libelleDuType, isOutgoingFlowType, type FlowType } from "./flow-constants"
 import { libelleDuMois, lireMois } from "@/backend/logic/mois-civil"
 import { pourcent } from "@/backend/logic/format"
@@ -113,6 +113,19 @@ export interface FraisDUnePersonne {
 /** Personnes qui ont saisi des frais réels et perçoivent des revenus imposés comme des salaires, avec leur déduction. */
 export function fraisProfessionnelsDesPersonnes(report: SimulationReport): FraisDUnePersonne[] {
   return report.persons.flatMap(p => (p.fraisProfessionnels ? [{ name: p.name, frais: p.fraisProfessionnels }] : []))
+}
+
+/** Les pensions d'une personne et sa part de l'abattement de 10 % du foyer (ADR 023). */
+export interface PensionsDUnePersonne {
+  name: string
+  pensionsDeRetraite: number
+  autresPensions: number
+  abattement: AbattementPensionsResult
+}
+
+/** Personnes qui ont des pensions, avec leur abattement ; vide sans pension. */
+export function pensionsDesPersonnes(report: SimulationReport): PensionsDUnePersonne[] {
+  return report.persons.flatMap(p => (p.abattementPensions ? [{ name: p.name, pensionsDeRetraite: p.detail.pensionsDeRetraite ?? 0, autresPensions: p.detail.autresPensions ?? 0, abattement: p.abattementPensions }] : []))
 }
 
 /** « Déduction de 10 % », au taux de l'année du résultat. */

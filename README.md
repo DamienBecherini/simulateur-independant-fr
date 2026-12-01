@@ -70,7 +70,7 @@ Le même foyer en union libre : le comparateur dit ce que changerait un mariage 
 
 **Et aussi**
 
-- Professions libérales réglementées (CIPAV, CARPIMKO), frais réels et kilométriques, zone franche urbaine.
+- Professions libérales réglementées (CIPAV, CARPIMKO), frais réels et kilométriques, zone franche urbaine, pensions de retraite pour le cumul emploi-retraite.
 - Sauvegardes nommées, annuler et rétablir, sauvegarde automatique.
 - Exports PDF, Excel (CSV), et un rapport à lire ou à confier à une IA.
 - Avec une IA de bureau (une IA locale est recommandée : vos données sont sensibles), qui lit vos factures et propose les montants : vous validez chaque ajout, ou la laissez modifier directement la simulation (sauf suppression).
@@ -94,6 +94,7 @@ La même liste est affichée dans l'application (« Hypothèses et limites », s
 - La note de protection sociale du comparateur est indicative (régime et trimestres de retraite validés) ; l'arbitrage rémunération / dividendes porte sur une seule année, sans les droits à la retraite complémentaire ni le lissage sur plusieurs années.
 - Épargne retraite (PER) : les versements se déduisent du revenu imposable du foyer, dans la limite du plafond de chaque personne ; pour l'entrepreneur individuel au réel et le gérant d'EURL, ce qui dépasse ce plafond se déduit ensuite du bénéfice ou de la rémunération, dans sa propre limite, sans choix de l'ordre inverse. Sans plafond saisi pour elle, la première année retient le minimum légal ; le reste d'un plafond saisi n'est pas reporté sur les années suivantes. Ne sont pas modélisés : la sortie du plan et son imposition, l'option pour la non-déduction, la fin de la déduction à partir d'un certain âge, l'épargne salariale et l'abondement de l'employeur, les contrats plus anciens (PERP, Madelin).
 - Contributions sur les hauts revenus : la contribution exceptionnelle (lissage compris, quand les deux années précédentes sont dans la simulation) et la contribution différentielle (les années où elle existe) sont calculées par foyer ; un revenu exceptionnel (une distribution unique de dividendes, par exemple) y compte en entier (le quart, à demander sur la déclaration, n'est pas simulé), et le versement libératoire d'une micro-entreprise est compté dans l'impôt que la contribution différentielle prend en compte.
+- Pensions (retraite, invalidité, pension alimentaire reçue) : saisies à leur montant net imposable et comptées ainsi dans le net, avec leur abattement propre (un minimum par personne, un plafond pour le foyer) ; ni la CSG sur les pensions, ni les retraites versées en capital, ni les rentes viagères d'une assurance-vie.
 - Non modélisés : prévoyance et mutuelle, réductions et crédits d'impôt, résidence alternée, report sur les années suivantes du déficit d'une entreprise individuelle supérieur aux autres revenus du foyer (celui d'une société à l'IS est reporté), TVA (seul le dépassement des seuils de franchise est signalé ; les soins exonérés des professions de santé n'y comptent pas, et tout le chiffre d'affaires BNC de leur micro-entreprise est tenu pour des soins), répartition du capital entre associés (dividendes partagés à parts égales).
 
 ## 📖 Guides

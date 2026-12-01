@@ -515,6 +515,25 @@ Contribution exceptionnelle (CEHR) et contribution différentielle (CDHR) des fo
   })
 })
 
+describe("pensions", () => {
+  it("donne les pensions de chaque personne qui en a, leur abattement, ce qui le fixe et l'hypothèse", () => {
+    const report = rapportExemple()
+    const [premiere, ...autres] = report.persons
+    const abattementPensions = { pensions: 24000, montant: 2400, retenu: "taux" as const, titulaires: 1, taux: 0.1, minimum: 454, plafond: 4439 }
+    report.persons = [{ ...premiere, detail: { ...premiere.detail, pensionsDeRetraite: 20000, autresPensions: 4000 }, abattementPensions }, ...autres]
+    const rapport = rapportComplet({ report })
+
+    expect(rapport).toContain("### Pensions\n\nPensions de retraite, d'invalidité et pensions alimentaires reçues, au montant net imposable, et leur abattement de 10 %")
+    expect(rapport).toContain("| Personne | Pensions de retraite | Autres pensions | Abattement de 10 % sur les pensions | Précision |")
+    expect(rapport).toContain(`| ${premiere.name} | 20 000 € | 4 000 € | − 2 400 € | 10 % de 24 000 € |`)
+    expect(rapport).toContain("Pensions comptées à leur montant net imposable : le versement réel est un peu plus bas (CSG non déductible, CRDS et CASA).")
+  })
+
+  it("rien sans pension", () => {
+    expect(rapportComplet()).not.toContain("### Pensions")
+  })
+})
+
 describe("réserves des sociétés", () => {
   it("donne les réserves de départ dans les acteurs, et les réserves de l'année et de chaque année", () => {
     const session = sessionExemple()

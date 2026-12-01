@@ -13,6 +13,9 @@ export const DEFAULT_FLOW_COLORS: Record<FinancialFlow["type"], string> = {
   salary: "#22c55e", // green-500
   are: "#0284c7", // sky-600
   other_taxable_income: "#facc15", // yellow-400
+  // Pensions (ADR 023) : deux tons de brun, à l'écart des verts des salaires et du jaune des autres revenus.
+  pension_retraite: "#b45309", // amber-700
+  autre_pension: "#a8a29e", // stone-400
 
   // --- Chiffre d'affaires d'une société ---
   ca_services: "#1d4ed8", // blue-700

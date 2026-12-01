@@ -66,7 +66,8 @@ function renderModal({ flows = [] as FinancialFlow[], entity = makePerson() as E
 async function chooseType(user: UserEvent, label: string, index = -1) {
   const selects = screen.getAllByRole("combobox", { name: "Type de flux" })
   await user.click(selects[index < 0 ? selects.length + index : index])
-  await user.click(await screen.findByRole("option", { name: label }))
+  // Le nom d'une option commence par son libellé ; certaines y ajoutent leur aide (AIDE_DU_TYPE).
+  await user.click(await screen.findByRole("option", { name: nom => nom.startsWith(label) }))
 }
 
 const textbox = (name: string) => screen.getByRole("textbox", { name })

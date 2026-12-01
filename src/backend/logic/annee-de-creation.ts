@@ -233,6 +233,8 @@ const NATURE_DU_FLUX: Record<FinancialFlow["type"], Nature> = {
   are: "d'autres montants",
   salary: "d'autres montants",
   other_taxable_income: "d'autres montants",
+  pension_retraite: "d'autres montants",
+  autre_pension: "d'autres montants",
   versement_per: "d'autres montants",
   income: "d'autres montants"
 }

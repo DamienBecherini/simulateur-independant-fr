@@ -319,6 +319,10 @@ export const FinancialFlowSchema = z.object({
     "are",
     "salary",
     "other_taxable_income",
+    // Pensions, au montant net imposable, avec leur abattement de 10 % (ADR 023) : de retraite, et les autres
+    // (invalidité, pension alimentaire reçue), séparées parce que le plafond pourrait un jour ne viser que la retraite.
+    "pension_retraite",
+    "autre_pension",
     // Versement sur un plan d'épargne retraite (PER) : une sortie d'argent, déductible du revenu imposable (ADR 021).
     "versement_per",
     // Company
@@ -940,12 +944,38 @@ export interface PersonResult {
     benefices: number
     /** Salaires nets versés par ses activités en portage salarial ; absent sans portage. */
     salairesPortage?: number
+    /** Pensions de retraite, au montant net imposable ; absent sans pension. */
+    pensionsDeRetraite?: number
+    /** Pensions d'invalidité et pensions alimentaires reçues ; absent sans elles. */
+    autresPensions?: number
   }
+  /** Sa part de l'abattement de 10 % des pensions du foyer ; absent sans pension. */
+  abattementPensions?: AbattementPensionsResult
   /** Écart entre le brut et le net des salaires dont le brut est renseigné. */
   cotisationsSalariales: number
   depenses: number
   /** Personne qui a saisi des frais réels et perçoit des revenus imposés comme des salaires : la déduction retenue. */
   fraisProfessionnels?: FraisProfessionnelsResult
+}
+
+/**
+ * Part d'une personne dans l'abattement de 10 % des pensions de son foyer (article 158, 5, a du CGI ; ADR 023) : 10 % de
+ * ses pensions, au moins le minimum par titulaire sans dépasser ses pensions, puis, pour le foyer, au plus le plafond,
+ * partagé entre les membres au prorata de leur abattement (pour l'affichage : l'impôt ne dépend que du total).
+ */
+export interface AbattementPensionsResult {
+  /** Ses pensions de l'année, de retraite et autres. */
+  pensions: number
+  /** Sa part de l'abattement, déduite du revenu imposable. */
+  montant: number
+  /** Ce qui fixe le montant : 10 % des pensions, le minimum, la pension elle-même (sous le minimum), le plafond du foyer. */
+  retenu: "taux" | "minimum" | "pension" | "plafond"
+  /** Titulaires de pensions dans le foyer : à plusieurs, le plafond est partagé. */
+  titulaires: number
+  /** Règles de l'année, pour les textes qui les citent. */
+  taux: number
+  minimum: number
+  plafond: number
 }
 
 /**

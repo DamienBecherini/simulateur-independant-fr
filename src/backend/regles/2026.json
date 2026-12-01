@@ -30,6 +30,13 @@
       "minimum": 509,
       "maximum": 14555
     },
+    "abattementPensions": {
+      "description": "Abattement de 10 % sur les pensions, retraites et rentes, pensions d'invalidité et pensions alimentaires reçues (article 158, 5, a du CGI) : au moins 454 € par titulaire de pensions, sans dépasser sa pension, et au plus 4 439 € pour l'ensemble du foyer. Montants des revenus de 2025, repris en attendant la loi de finances pour 2027 (voir l'ADR 007). Son projet relève les deux montants de 2,1 % (article 2) et ajoute un plafond de 3 000 € pour les seules pensions de retraite (article 3) : rien n'est appliqué avant le vote (ADR 023).",
+      "source": "https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/07-pensions_115a120.pdf",
+      "taux": 0.1,
+      "minimum": 454,
+      "maximum": 4439
+    },
     "partsParEnfant": {
       "description": "Parts de quotient familial par enfant à charge, selon son rang.",
       "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2705",

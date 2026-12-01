@@ -30,6 +30,13 @@
       "minimum": 504,
       "maximum": 14426
     },
+    "abattementPensions": {
+      "description": "Abattement de 10 % sur les pensions, retraites et rentes, pensions d'invalidité et pensions alimentaires reçues (article 158, 5, a du CGI) : au moins 450 € par titulaire de pensions, sans dépasser sa pension, et au plus 4 399 € pour l'ensemble du foyer, pour les revenus de 2024 (aide du simulateur officiel de l'impôt 2025).",
+      "source": "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2025/aides/pensions.htm",
+      "taux": 0.1,
+      "minimum": 450,
+      "maximum": 4399
+    },
     "partsParEnfant": {
       "description": "Parts de quotient familial par enfant à charge, selon son rang.",
       "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2705",

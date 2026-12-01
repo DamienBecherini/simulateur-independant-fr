@@ -14,6 +14,7 @@ import { cleDeLActivite, cleDuFoyer, porteurDeLaPremiereAlerte } from "@/lib/res
 import { blocEpargneRetraite, ligneDEpargneRetraiteDeLActivite, mentionDeLEpargneDansLeNet, precisionDuRevenuFiscalDeReference, resteApresDepenses, type BlocEpargneRetraite } from "@/lib/epargne-retraite"
 import { TITRE_DE_LA_MISE_EN_COMMUN } from "@/backend/logic/epargne-retraite"
 import { blocDesHautsRevenus, precisionsDesHautsRevenus, type BlocDesHautsRevenus as BlocDesHautsRevenusEnClair } from "@/backend/logic/hauts-revenus-en-clair"
+import { HYPOTHESE_DES_PENSIONS, LIBELLE_ABATTEMENT_PENSIONS, precisionDeLAbattementDesPensions } from "@/backend/logic/pensions"
 import { AlerteCourte } from "./AlerteCourte"
 import { PastilleDuCalcul, ResultatDuCalcul } from "./CalculEnCours"
 import { useAffichageResume } from "../hooks/useAffichage"
@@ -215,7 +216,9 @@ const incomeLabels: Record<keyof PersonResult["detail"], string> = {
   remunerationsDirigeant: "Rémunération de dirigeant",
   dividendes: "Dividendes",
   benefices: "Bénéfices d'activité",
-  salairesPortage: "Salaire en portage salarial"
+  salairesPortage: "Salaire en portage salarial",
+  pensionsDeRetraite: "Pensions de retraite",
+  autresPensions: "Autres pensions"
 }
 
 /** Revenus d'un membre du foyer, ventilés par nature ; seules les lignes non nulles sont affichées. */
@@ -230,6 +233,7 @@ function PersonIncome({ person, showName }: { person: PersonResult; showName: bo
         {lines.map(key => (
           <Row key={key} label={incomeLabels[key]} value={euros(person.detail[key] ?? 0)} />
         ))}
+        {person.abattementPensions ? <Row label={LIBELLE_ABATTEMENT_PENSIONS} value={`− ${euros(person.abattementPensions.montant)}`} hint={precisionDeLAbattementDesPensions(person.abattementPensions)} /> : null}
         {person.fraisProfessionnels ? <FraisProfessionnelsRow frais={person.fraisProfessionnels} /> : null}
       </dl>
     </div>
@@ -380,6 +384,7 @@ function piecesDuFoyer(foyer: FoyerFiscalResult, members: PersonResult[], showRa
       <>
         {showRates ? <FoyerRates foyer={foyer} /> : null}
         {foyer.optionDividendes ? <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">{dividendOptionLabels[foyer.optionDividendes]}</p> : null}
+        {members.some(m => m.abattementPensions) ? <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">{HYPOTHESE_DES_PENSIONS}</p> : null}
       </>
     )
   }

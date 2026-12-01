@@ -494,3 +494,18 @@ describe("réserves des sociétés", () => {
     expect(csv).toEqual(expect.arrayContaining(["Année;Société;Réserves au 31 décembre;Réserve légale au 31 décembre", "2026;Ma SASU;1380,00;100,00", "2027;Ma SASU;1380,00;100,00"]))
   })
 })
+
+describe("pensions", () => {
+  it("ajoutent un tableau aux résultats de l'année : pensions, abattement et ce qui le fixe", () => {
+    const report = rapportExemple()
+    const [premiere, ...autres] = report.persons
+    report.persons = [{ ...premiere, detail: { ...premiere.detail, pensionsDeRetraite: 3000 }, abattementPensions: { pensions: 3000, montant: 454, retenu: "minimum", titulaires: 1, taux: 0.1, minimum: 454, plafond: 4439 } }, ...autres]
+    const fin = lignes(csvResultats(sessionExemple(), report)).slice(-2)
+
+    expect(fin).toEqual(["Pensions;Pensions de retraite;Autres pensions;Abattement de 10 % sur les pensions;Précision", `${premiere.name};3000,00;0,00;454,00;minimum de 454 € par personne`])
+  })
+
+  it("rien sans pension", () => {
+    expect(csvResultats(sessionExemple(), rapportExemple())).not.toContain("Pensions;")
+  })
+})

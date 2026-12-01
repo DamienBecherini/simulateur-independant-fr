@@ -365,6 +365,8 @@ export interface ReglesFiscales {
     plafonnementQuotientFamilial: { avantageMaxParDemiPart: number }
     decote: { taux: number; forfaitSeul: number; forfaitCouple: number }
     abattementSalaires: { taux: number; minimum: number; maximum: number }
+    /** Abattement de 10 % des pensions (ADR 023) : `minimum` par titulaire de pensions, `maximum` pour le foyer. */
+    abattementPensions: { taux: number; minimum: number; maximum: number }
     partsParEnfant: { deuxPremiers: number; suivants: number }
     epargneRetraite: ReglesEpargneRetraite
   }

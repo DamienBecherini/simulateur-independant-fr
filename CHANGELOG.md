@@ -6,6 +6,13 @@ La section « Non publié » recueille les changements en attente de la prochain
 
 ## [Non publié]
 
+### Ajouté
+
+- **Pensions de retraite** ([ADR 023](./documentation/adr/023-pensions-de-retraite.md)), pour le cumul emploi-retraite. Deux types de flux sur une personne, au montant net imposable : « Pension de retraite » et « Autre pension (invalidité, pension alimentaire reçue) ». Leur abattement de 10 % est déduit du revenu imposable : au moins 450 € (revenus 2024) ou 454 € (2025 et 2026) par personne, sans dépasser sa pension, et au plus 4 399 € ou 4 439 € pour le foyer, partagé entre ses membres. Une pension saisie en « Autre revenu imposable » garde l'ancien calcul, sans abattement : 24 000 € de pension y étaient imposés 2 400 € de trop. Pour 2026, les montants de 2025 restent appliqués jusqu'au vote de la loi de finances pour 2027, dont le projet les relève et ajoute un plafond de 3 000 € pour les seules pensions de retraite.
+  - Carte de la personne : ses pensions et sa part de l'abattement, avec ce qui la fixe (10 %, le minimum, le plafond du foyer) ; carte du foyer : l'hypothèse du montant net imposable. Exports CSV et Markdown : un tableau « Pensions ». Outils des IA : les deux types, l'abattement dans `expliquer_resultat`, son minimum et son plafond dans `regles_de_l_annee`.
+  - La liste des types de flux d'une personne donne une aide sous les pensions et « Autre revenu imposable ».
+  - Pas de nouveau format de fichier : une version précédente écarte ces flux au chargement et les compte dans « Flux invalides supprimés ».
+
 ## [0.16.0] — 2026-11-30
 
 ### Ajouté

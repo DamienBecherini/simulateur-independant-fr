@@ -4,7 +4,8 @@
 
 import { estSocieteIS, type ComparaisonOptions, type ComparaisonResult, type Company, type DeplacementsProfessionnels, type Entity, type FoyerFiscalResult, type FraisProfessionnelsResult, type MicroEntreprise, type ModeRepartition, type Person, type Relationship, type ScenarioStatut, type SimulationAnnuelle, type SimulationPluriannuelle, type SimulationReport } from "@/types"
 import { conditionsDuPortageEnPhrase, defaultFraisFonctionnement, libellesEpargneRetraite, libellesRepartition, posteFraisLabels, quatreTrimestresExiges, statutsFrais } from "./comparateur-options"
-import { dateDeCreationLisible, dispositifsDesAnnees, exonerationsDeZone, fluxParActeur, fraisProfessionnelsDesPersonnes, hypothesesDesExonerationsDeZone, issueDuVersementLiberatoire, libelleDeduction, libellePuissance, libelleRetenue, libelleVoiture, MOIS, lignesDesCotisations, natureActeur, nomDeLActeur, nomDuFoyer, origineDuRfr, reservesDeLAnnee, reservesDesAnnees, rfrDesAnnees, type LigneDeFlux } from "./export-commun"
+import { dateDeCreationLisible, dispositifsDesAnnees, exonerationsDeZone, fluxParActeur, fraisProfessionnelsDesPersonnes, hypothesesDesExonerationsDeZone, issueDuVersementLiberatoire, libelleDeduction, libellePuissance, libelleRetenue, libelleVoiture, MOIS, lignesDesCotisations, natureActeur, nomDeLActeur, nomDuFoyer, origineDuRfr, pensionsDesPersonnes, reservesDeLAnnee, reservesDesAnnees, rfrDesAnnees, type LigneDeFlux } from "./export-commun"
+import { HYPOTHESE_DES_PENSIONS, LIBELLE_ABATTEMENT_PENSIONS, precisionDeLAbattementDesPensions } from "@/backend/logic/pensions"
 import { epargneRetraiteDesFoyers, INTRODUCTION_DE_L_EPARGNE_RETRAITE } from "./epargne-retraite"
 import { TITRE_DE_LA_MISE_EN_COMMUN } from "@/backend/logic/epargne-retraite"
 import { blocDesHautsRevenus } from "@/backend/logic/hauts-revenus-en-clair"
@@ -219,6 +220,7 @@ function sectionResultats(session: SimulationAnnuelle, report: SimulationReport 
     sousSectionFoyers(session, report),
     sousSectionHautsRevenus(session, report),
     sousSectionEpargneRetraite(session, report),
+    sousSectionPensions(report),
     sousSectionFraisProfessionnels(report)
   ].filter(Boolean)
   return `## Résultats ${report.annee} (règles fiscales ${report.anneeDesRegles})\n\nMontants annuels, avant les éventuelles dépenses personnelles.\n\n${sousSections.join("\n\n")}`
@@ -304,6 +306,15 @@ function sousSectionHautsRevenus(session: SimulationAnnuelle, report: Simulation
   const hypotheses = foyers.flatMap(({ nom, bloc }) => bloc.hypotheses.map(hypothese => `- ${nom} : ${echapper(hypothese)}`))
   const blocHypotheses = hypotheses.length > 0 ? `\n\nCe que ce calcul suppose :\n\n${hypotheses.join("\n")}` : ""
   return `### Hauts revenus\n\nContribution exceptionnelle (CEHR) et contribution différentielle (CDHR) des foyers dont le revenu fiscal de référence dépasse le seuil.\n\n${tableau(["Foyer (membres)", "Ligne", "Montant", "Précision"], lignes, [2])}${blocHypotheses}`
+}
+
+/** Pensions des personnes qui en ont, et leur part de l'abattement de 10 % du foyer (ADR 023) ; rien sans pension. */
+function sousSectionPensions(report: SimulationReport): string {
+  const personnes = pensionsDesPersonnes(report)
+  if (personnes.length === 0) return ""
+  const lignes = personnes.map(({ name, pensionsDeRetraite, autresPensions, abattement }) => [echapper(name), eurosEnTexteBrut(pensionsDeRetraite), eurosEnTexteBrut(autresPensions), `− ${eurosEnTexteBrut(abattement.montant)}`, echapper(enTexteBrut(precisionDeLAbattementDesPensions(abattement)))])
+  const entete = ["Personne", "Pensions de retraite", "Autres pensions", LIBELLE_ABATTEMENT_PENSIONS, "Précision"]
+  return `### Pensions\n\nPensions de retraite, d'invalidité et pensions alimentaires reçues, au montant net imposable, et leur abattement de 10 % : au moins un minimum par personne, au plus un plafond pour le foyer.\n\n${tableau(entete, lignes, [1, 2, 3])}\n\n${echapper(HYPOTHESE_DES_PENSIONS)}`
 }
 
 /** Frais réels des personnes qui en ont saisi, face à la déduction forfaitaire ; rien quand aucune n'en a. */

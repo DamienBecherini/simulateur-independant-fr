@@ -4,7 +4,8 @@
 
 import type { ComparaisonOptions, ComparaisonResult, FoyerFiscalResult, OptimisationRemuneration, PointRemuneration, ScenarioStatut, SimulationAnnuelle, SimulationPluriannuelle, SimulationReport } from "@/types"
 import { documentCsv, montant, type CelluleCsv } from "./csv"
-import { dispositifsDesAnnees, exonerationsDeZone, fluxParActeur, fraisProfessionnelsDesPersonnes, issueDuVersementLiberatoire, libelleDeduction, libelleRetenue, libelleVoiture, MOIS, lignesDesCotisations, natureActeur, nomDeLActeur, nomDuFoyer, origineDuRfr, reservesDeLAnnee, reservesDesAnnees, rfrDesAnnees } from "./export-commun"
+import { dispositifsDesAnnees, exonerationsDeZone, fluxParActeur, fraisProfessionnelsDesPersonnes, issueDuVersementLiberatoire, libelleDeduction, libelleRetenue, libelleVoiture, MOIS, lignesDesCotisations, natureActeur, nomDeLActeur, nomDuFoyer, origineDuRfr, pensionsDesPersonnes, reservesDeLAnnee, reservesDesAnnees, rfrDesAnnees } from "./export-commun"
+import { LIBELLE_ABATTEMENT_PENSIONS, precisionDeLAbattementDesPensions } from "@/backend/logic/pensions"
 import { conditionsDuPortageEnPhrase, libellesEpargneRetraite, libellesRepartition, posteFraisLabels, quatreTrimestresExiges, statutsFrais } from "./comparateur-options"
 import { numeroterNotes } from "./notes"
 import { netDeLaSituationSaisie, raisonDeNonRetenue } from "./resume"
@@ -163,6 +164,12 @@ function lignesDeLEpargneRetraite(session: SimulationAnnuelle, report: Simulatio
   return tableauFacultatif(entete, lignes)
 }
 
+/** Pensions des personnes qui en ont, et leur part de l'abattement de 10 % du foyer (ADR 023) ; rien sans pension. */
+function lignesDesPensions(report: SimulationReport): Ligne[] {
+  const lignes = pensionsDesPersonnes(report).map(({ name, pensionsDeRetraite, autresPensions, abattement }): Ligne => [name, montant(pensionsDeRetraite), montant(autresPensions), montant(abattement.montant), enTexteBrut(precisionDeLAbattementDesPensions(abattement))])
+  return tableauFacultatif(["Pensions", "Pensions de retraite", "Autres pensions", LIBELLE_ABATTEMENT_PENSIONS, "Précision"], lignes)
+}
+
 /** Frais professionnels des personnes qui ont saisi des frais réels, puis leurs trajets au barème, voiture par voiture. */
 function lignesDesFraisProfessionnels(report: SimulationReport): Ligne[] {
   const personnes = fraisProfessionnelsDesPersonnes(report)
@@ -176,12 +183,12 @@ function lignesDesFraisProfessionnels(report: SimulationReport): Ligne[] {
 
 /**
  * Bilan, activités, personnes et foyers fiscaux, séparés par une ligne vide ; puis, quand la simulation en contient,
- * le versement libératoire, les bénéfices exonérés en zone, les déplacements professionnels, l'épargne retraite et les
- * frais professionnels.
+ * le versement libératoire, les bénéfices exonérés en zone, les déplacements professionnels, l'épargne retraite, les
+ * pensions et les frais professionnels.
  */
 export function csvResultats(session: SimulationAnnuelle, report: SimulationReport): string {
   const tableaux = [...lignesDuBilan(report), [], ...lignesDesActivites(session, report), [], ...lignesDesPersonnes(report), [], ...lignesDesFoyers(session, report)]
-  return documentCsv([...tableaux, ...lignesDesCaisses(report), ...lignesDesReserves(report), ...lignesDuVersementLiberatoire(report), ...lignesDesExonerationsDeZone(report), ...lignesDesDeplacements(report), ...lignesDeLEpargneRetraite(session, report), ...lignesDesFraisProfessionnels(report)])
+  return documentCsv([...tableaux, ...lignesDesCaisses(report), ...lignesDesReserves(report), ...lignesDuVersementLiberatoire(report), ...lignesDesExonerationsDeZone(report), ...lignesDesDeplacements(report), ...lignesDeLEpargneRetraite(session, report), ...lignesDesPensions(report), ...lignesDesFraisProfessionnels(report)])
 }
 
 // --- Toutes les années ---

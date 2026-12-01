@@ -1,7 +1,7 @@
 # ADR-023: Pensions de retraite et leur abattement de 10 %
 
 - **Date :** 2026-12-01
-- **Statut :** Proposé. Décisions et maquette à valider par le propriétaire.
+- **Statut :** Accepté (2026-12-01). Le propriétaire a retenu les six recommandations et validé la maquette ; point 4 livré le même jour (voir « Réalisation »).
 
 ## Contexte
 
@@ -17,7 +17,7 @@ La recherche est dans `documentation/recherche/pensions-de-retraite.md` : les r�
 
 ## Décisions du propriétaire
 
-Recommandations à valider.
+Les six recommandations ci-dessous ont été retenues telles quelles le 2026-12-01, avec une demande pour la fin de la phase 17 : relire le nombre de choix des listes déroulantes de saisie, pour qu'on ne s'y perde pas (feuille de route).
 
 1. **Saisie.** Recommandé : un type de flux « Pension de retraite » sur la personne, mois par mois comme un salaire, au montant net imposable (celui de la déclaration ou du relevé de la caisse). Le flux suit le reste de la grille : une pension qui commence en cours d'année se saisit à partir de son premier mois.
 2. **Les autres pensions.** Les pensions d'invalidité et les pensions alimentaires reçues ont le même abattement et partagent le même plafond. Recommandé : un second type, « Autre pension (invalidité, pension alimentaire reçue) », traité de la même façon. Deux types dès maintenant, parce que le sous-plafond du projet de loi de finances pour 2027 ne viserait que les pensions de retraite : s'il est voté, seul le calcul change, sans migration des fichiers. Variante écartée : un seul type « Pension », qu'il faudrait scinder plus tard.
@@ -64,3 +64,11 @@ Les prestations de retraite en capital (taux forfaitaire de 7,5 % ou part d'un r
 
 - L'impôt des retraités en cumul emploi-retraite baisse, s'ils ressaisissent leur pension avec le nouveau type ; une pension laissée en « Autre revenu imposable » garde l'ancien calcul.
 - Le vote de la loi de finances pour 2027 demandera, pour 2026, le relèvement du minimum et du plafond, et peut-être le sous-plafond des pensions de retraite : la séparation des deux types le permet sans migration.
+
+## Réalisation (2026-12-01)
+
+- **Règles** : `IR.abattementPensions` dans `2024.json` (450 € et 4 399 €), `2025.json` et `2026.json` (454 € et 4 439 €), chacun avec sa source ; la description de 2026 cite le projet de loi de finances pour 2027.
+- **Calcul** : `src/backend/logic/pensions.ts` (`abattementsDesPensions`), appelé par `impot-du-foyer.ts` pour la base du barème du foyer et pour le résultat de chaque personne (`detail.pensionsDeRetraite`, `detail.autresPensions`, `abattementPensions` avec ce qui fixe le montant). Les pensions comptent dans l'encaissé et les revenus directs ; elles n'entrent pas dans les revenus professionnels de l'épargne retraite.
+- **Saisie** : `pension_retraite` et `autre_pension` dans `FinancialFlowSchema`, après le salaire dans les types de la personne (`FLUX_PERMIS`, dont le premier type, celui d'un nouveau flux, reste l'allocation chômage). L'aide sous les pensions et « Autre revenu imposable » (`AIDE_DU_TYPE`) se lit dans la liste ouverte, pas dans le champ fermé ; elle s'ajoute au nom accessible de l'option.
+- **Affichage et sorties** : lignes de la carte de la personne et hypothèse de la carte du foyer selon la maquette ; tableau « Pensions » des exports CSV et Markdown (la maquette en montrait deux lignes par personne ; un tableau à part, comme les frais professionnels, évite d'ajouter des colonnes vides à toutes les sessions) ; outils des IA (`SENS_DES_TYPES` raccourcis pour tenir dans la taille du catalogue, `expliquer_resultat`, `regles_de_l_annee`).
+- **Vérification** : les cas de la recherche (`pensions.test.ts`, montants officiels de chaque année, et dans le moteur : couple, union libre, enfant rattaché, salaire à côté), deux cas de référence 2026 (`references/pensions.reference.test.ts` : retraité en micro-entreprise BNC, 5 524 € d'impôt au lieu de 6 244 € ; couple au plafond, 2 409 €), la carte (`ResultsPanel.test.tsx`), la liste des types (`FlowTypeSelect.test.tsx`), les exports. La session maximale gagne une pension de chaque type, en fin de liste pour ne pas décaler les autres flux ; la caractérisation ne change que par elles.

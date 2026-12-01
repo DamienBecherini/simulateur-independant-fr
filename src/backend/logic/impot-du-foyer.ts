@@ -3,12 +3,13 @@
 // professionnels, forfaitaire ou aux frais réels), puis impôt de chaque foyer sur l'ensemble des revenus de ses membres
 // (barème, dividendes au prélèvement forfaitaire ou au barème, versement libératoire, revenu fiscal de référence).
 
-import type { DeductionDuRevenuProfessionnel, EpargneRetraiteDeLaPersonne, EpargneRetraiteDuFoyer, FoyerFiscalResult, FraisProfessionnelsResult, HautsRevenusDuFoyer, Person, PersonResult, RevenusPrecedentsDuFoyer } from "../../types.js"
+import type { AbattementPensionsResult, DeductionDuRevenuProfessionnel, EpargneRetraiteDeLaPersonne, EpargneRetraiteDuFoyer, FoyerFiscalResult, FraisProfessionnelsResult, HautsRevenusDuFoyer, Person, PersonResult, RevenusPrecedentsDuFoyer } from "../../types.js"
 import { calculerIR, trancheMarginale } from "./calculsIR.js"
 import { hautsRevenusArrondis, hautsRevenusDuFoyer, totalDesHautsRevenus } from "./hauts-revenus.js"
 import { avertissementsEpargneRetraite, deductionDuRevenuProfessionnel, epargneRetraiteDesMembres, excedentsSurLesPlafonds, plafondSaisiDeLAnnee, type MembreDuFoyer, type RevenuDeductible, type RevenuProfessionnelDeLActivite, type VersantDuFoyer } from "./epargne-retraite.js"
 import type { Foyer } from "./foyers.js"
 import { fraisReelsDeLaPersonne } from "./frais-kilometriques.js"
+import { abattementsDesPensions } from "./pensions.js"
 import type { ReglesFiscales } from "./regles.js"
 import { anneeSimulee, encaisse, revenusDe, somme, total, type Contexte } from "./routage-des-flux.js"
 
@@ -17,12 +18,18 @@ function personneDe(ctx: Contexte, personId: string): Person | undefined {
   return ctx.session.entities.find((e): e is Person => e.id === personId && e.type === "person")
 }
 
+/** Revenus saisis directement sur une personne, hors de ses activités : comptés dans son encaissé. */
+const REVENUS_DIRECTS = ["salary", "are", "other_taxable_income", "pension_retraite", "autre_pension"] as const
+
 export function resultatPersonne(ctx: Contexte, personne: Person): PersonResult {
   const revenus = revenusDe(ctx, personne.id)
+  const pensionsDeRetraite = total(ctx, personne.id, "pension_retraite")
+  const autresPensions = total(ctx, personne.id, "autre_pension")
+  const abattement = abattementPensionsDe(ctx, personne.id)
   return {
     entityId: personne.id,
     name: personne.name,
-    revenusDirects: Math.round(total(ctx, personne.id, "salary", "are", "other_taxable_income")),
+    revenusDirects: Math.round(total(ctx, personne.id, ...REVENUS_DIRECTS)),
     revenusActivites: Math.round(encaisse(revenus)),
     detail: {
       salaires: Math.round(total(ctx, personne.id, "salary")),
@@ -31,12 +38,32 @@ export function resultatPersonne(ctx: Contexte, personne: Person): PersonResult 
       remunerationsDirigeant: Math.round(revenus.remunerations),
       dividendes: Math.round(revenus.dividendesEncaisses),
       benefices: Math.round(revenus.beneficesEncaisses),
-      ...(revenus.salairesPortes > 0 ? { salairesPortage: Math.round(revenus.salairesPortes) } : {})
+      ...(revenus.salairesPortes > 0 ? { salairesPortage: Math.round(revenus.salairesPortes) } : {}),
+      ...(pensionsDeRetraite !== 0 ? { pensionsDeRetraite: Math.round(pensionsDeRetraite) } : {}),
+      ...(autresPensions !== 0 ? { autresPensions: Math.round(autresPensions) } : {})
     },
+    ...(abattement ? { abattementPensions: { ...abattement, pensions: Math.round(abattement.pensions), montant: Math.round(abattement.montant) } } : {}),
     cotisationsSalariales: Math.round(ctx.cotisationsSalariales.get(personne.id) ?? 0),
     depenses: Math.round(total(ctx, personne.id, "expense")),
     ...detailFraisProfessionnels(ctx, personne)
   }
+}
+
+/** Les pensions de l'année d'une personne, de retraite et autres, au montant net imposable. */
+function pensionsDe(ctx: Contexte, personId: string): number {
+  return total(ctx, personId, "pension_retraite", "autre_pension")
+}
+
+/** L'abattement de 10 % des pensions d'un foyer, part de chaque titulaire (ADR 023). */
+function abattementsDuFoyer(ctx: Contexte, foyer: Foyer): Map<string, AbattementPensionsResult> {
+  const membres = [...foyer.declarantIds, ...foyer.enfantIds].map(id => ({ id, pensions: pensionsDe(ctx, id) }))
+  return abattementsDesPensions(membres, ctx.regles.IR.abattementPensions)
+}
+
+/** La part d'une personne dans l'abattement des pensions de son foyer ; rien sans pension ou hors de tout foyer. */
+function abattementPensionsDe(ctx: Contexte, personId: string): AbattementPensionsResult | undefined {
+  const foyer = ctx.foyers.find(f => f.declarantIds.includes(personId) || f.enfantIds.includes(personId))
+  return foyer ? abattementsDuFoyer(ctx, foyer).get(personId) : undefined
 }
 
 /** La déduction retenue, pour une personne qui a saisi des frais réels et perçoit des revenus imposés comme des salaires. */
@@ -108,25 +135,28 @@ function fraisProfessionnels(ctx: Contexte, personId: string): FraisProfessionne
  * d'activité professionnelle, dont dépend son plafond d'épargne retraite de l'année suivante (article 163 quatervicies,
  * II du CGI ; ADR 021, hypothèse 5) : revenus imposés comme des salaires après la déduction pour frais, bénéfices
  * imposables (déficits compris), bénéfices exonérés en zone et chiffre d'affaires après abattement d'une
- * micro-entreprise au versement libératoire. Ni les « autres revenus », de nature inconnue, ni les dividendes.
+ * micro-entreprise au versement libératoire. Ni les « autres revenus », de nature inconnue, ni les pensions, ni les
+ * dividendes. Les pensions entrent dans la base du barème après leur abattement de 10 % (ADR 023).
  */
 function revenusDuFoyer(ctx: Contexte, foyer: Foyer) {
   const cumul = { baseBareme: 0, dividendes: 0, dividendesSoumisPS: 0, versementLiberatoire: 0, revenusAuVersementLiberatoire: 0, beneficesExoneres: 0, encaisse: 0, depenses: 0, prelevementsActivites: 0, resultatConserve: 0 }
   const professionnels = new Map<string, number>()
+  const abattements = abattementsDuFoyer(ctx, foyer)
   for (const personId of [...foyer.declarantIds, ...foyer.enfantIds]) {
     const revenus = revenusDe(ctx, personId)
     const salarie = ctx.salaries.get(personId)?.bulletin
     const frais = fraisProfessionnels(ctx, personId)
     const autresRevenus = total(ctx, personId, "other_taxable_income")
+    const pensionsImposables = pensionsDe(ctx, personId) - (abattements.get(personId)?.montant ?? 0)
 
     professionnels.set(personId, frais.revenusSalariaux - frais.deduction + revenus.beneficesImposables + revenus.beneficesExoneres + revenus.revenusAuVersementLiberatoire)
-    cumul.baseBareme += frais.revenusSalariaux - frais.deduction + autresRevenus + revenus.beneficesImposables
+    cumul.baseBareme += frais.revenusSalariaux - frais.deduction + autresRevenus + pensionsImposables + revenus.beneficesImposables
     cumul.dividendes += revenus.dividendes
     cumul.dividendesSoumisPS += revenus.dividendesSoumisPS
     cumul.versementLiberatoire += revenus.versementLiberatoire
     cumul.revenusAuVersementLiberatoire += revenus.revenusAuVersementLiberatoire
     cumul.beneficesExoneres += revenus.beneficesExoneres
-    cumul.encaisse += total(ctx, personId, "salary", "are", "other_taxable_income") + encaisse(revenus)
+    cumul.encaisse += total(ctx, personId, ...REVENUS_DIRECTS) + encaisse(revenus)
     cumul.depenses += total(ctx, personId, "expense")
     // Les cotisations patronales de son salaire comptent parmi les prélèvements de son foyer.
     cumul.prelevementsActivites += revenus.prelevementsActivites + (ctx.cotisationsSalariales.get(personId) ?? 0) + (salarie ? salarie.coutEmployeur - salarie.brut : 0)

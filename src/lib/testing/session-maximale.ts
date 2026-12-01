@@ -30,7 +30,11 @@ const FLUX_PAR_ACTEUR: [FinancialFlow["entityId"], FinancialFlow["type"], number
   // Assez pour que le foyer de Dan et Chloé dépasse le seuil des hauts revenus du couple (500 000 €) chaque année : la
   // contribution exceptionnelle, la différentielle et le lissage (ADR 022) passent par la caractérisation. Pas dans le
   // foyer d'Alice : son revenu fiscal de référence lui fermerait le versement libératoire deux ans plus tard.
-  ["p-dan", "other_taxable_income", 140000]
+  ["p-dan", "other_taxable_income", 140000],
+  // Pensions (ADR 023), en fin de liste pour ne pas décaler les mois des flux précédents : l'abattement de 10 %, relevé
+  // au minimum, dans le foyer de Bob.
+  ["p-bob", "pension_retraite", 400],
+  ["p-bob", "autre_pension", 100]
 ]
 
 function grilleDeLAnnee(annee: number, facteur: number): AnneeSimulee {

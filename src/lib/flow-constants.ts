@@ -16,6 +16,8 @@ export const flowTypeLabels: Record<FlowType, string> = {
   // Personne
   are: "Allocation chômage (ARE)",
   salary: "Salaire (emploi tiers)",
+  pension_retraite: "Pension de retraite",
+  autre_pension: "Autre pension (invalidité, pension alimentaire reçue)",
   other_taxable_income: "Autre revenu imposable",
   versement_per: "Versement PER (épargne retraite)",
   // Société
@@ -31,6 +33,16 @@ export const flowTypeLabels: Record<FlowType, string> = {
   // Types de test (conservés pour la compatibilité des sauvegardes)
   income: "Revenu (Test)",
   expense: "Dépense (non déductible)"
+}
+
+/**
+ * Aide d'un type, sous son libellé dans la liste ouverte (pas dans le champ fermé) : seulement là où le choix hésite,
+ * entre une pension et un « autre revenu » (ADR 023).
+ */
+export const AIDE_DU_TYPE: Partial<Record<FlowType, string>> = {
+  pension_retraite: "Le montant net imposable, celui de la déclaration ou du relevé annuel de la caisse",
+  autre_pension: "Même abattement de 10 % que les retraites, même plafond",
+  other_taxable_income: "Pour une pension, choisissez « Pension de retraite » : elle a son abattement de 10 %"
 }
 
 /**
@@ -63,6 +75,8 @@ export function estLibelleParDefaut(flow: Pick<FinancialFlow, "type" | "label">,
 export const flowTypeShortLabels: Record<FlowType, string> = {
   are: "ARE",
   salary: "Salaire",
+  pension_retraite: "Retraite",
+  autre_pension: "Autre pension",
   other_taxable_income: "Autre Revenu",
   versement_per: "Versement PER",
   ca_services: "CA Services",
@@ -87,6 +101,8 @@ const EST_UNE_SORTIE: Record<FlowType, boolean> = {
   are: false,
   salary: false,
   other_taxable_income: false,
+  pension_retraite: false,
+  autre_pension: false,
   ca_services: false,
   ca_vente: false,
   ca_micro_services_bic: false,
