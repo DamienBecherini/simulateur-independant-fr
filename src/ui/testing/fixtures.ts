@@ -73,6 +73,7 @@ export function emptyReport(): SimulationReport {
       charges: 0,
       revenusDirects: 0,
       cotisationsSalariales: 0,
+      revenusFonciers: 0,
       revenusAvantPrelevements: 0,
       cotisationsSociales: 0,
       impotSocietes: 0,

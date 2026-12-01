@@ -379,6 +379,12 @@ export interface ReglesFiscales {
     reportEnAvantDesDeficits: { plafondFixe: number; partAuDela: number }
   }
   dividendes: { tauxIrForfaitaire: number; prelevementsSociaux: number; abattementBareme: number; csgDeductible: number }
+  /** Revenus fonciers de la location nue (ADR 024). */
+  revenusFonciers: {
+    microFoncier: { seuil: number; abattement: number }
+    deficit: { plafond: number; plafondMajore: number; derniereAnneeDesTravauxEnergetiques: number; dureeDuReport: number }
+    prelevementsSociaux: { taux: number; csgDeductible: number }
+  }
   /** Contributions sur les hauts revenus, par foyer fiscal (ADR 022). */
   hautsRevenus: ReglesHautsRevenus
   regimeGeneral: ReglesRegimeGeneral

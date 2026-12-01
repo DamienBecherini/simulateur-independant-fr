@@ -1,7 +1,7 @@
 # ADR-024: Revenus fonciers (location nue)
 
 - **Date :** 2026-12-01
-- **Statut :** Proposé. Décisions et maquette à valider par le propriétaire.
+- **Statut :** Accepté (2026-12-01). Le propriétaire a retenu les six recommandations et validé la maquette ; première livraison faite le même jour (voir « Réalisation »).
 
 ## Contexte
 
@@ -18,7 +18,7 @@ La recherche est dans `documentation/recherche/revenus-fonciers.md` : les règle
 
 ## Décisions du propriétaire
 
-Recommandations à valider.
+Les six recommandations ci-dessous ont été retenues telles quelles le 2026-12-01.
 
 1. **Saisie : un acteur « Bien loué ».** Recommandé : un nouveau type d'acteur dans la grille, « Bien loué (location nue) », relié à son ou ses propriétaires par la relation « Propriétaire ». Ses flux, mois par mois : « Loyers (charges non comprises) », « Charges déductibles » (gestion, assurance, taxe foncière, travaux…), « Intérêts d'emprunt », « Travaux de rénovation énergétique ». Il a sa carte, comme une activité, avec son résultat foncier. Deux propriétaires de foyers différents se partagent le résultat à parts égales, comme les dividendes entre associés. Variante écartée : des types de flux sur la personne, plus simple, mais sans vue par bien et avec des charges mélangées à celles de la personne.
 2. **Régime : celui du foyer.** Recommandé : micro-foncier quand les loyers du foyer ne dépassent pas 15 000 €, sauf option pour le réel, cochée dans la fiche d'un bien et valant pour tous les biens du foyer (la carte le dit) ; réel obligatoire au-delà. Au micro-foncier, les charges saisies ne comptent pas, mais la carte donne en une ligne le résultat qu'aurait le réel, pour juger de l'option.
@@ -58,3 +58,18 @@ Les cas calculés à la main de la recherche en tests du module et en cas de ré
 - Les loyers saisis en « Autre revenu imposable » gardent l'ancien calcul ; leur aide dans la liste renverra vers le bien loué.
 - La carte du foyer gagne une ligne de prélèvements sociaux qui ne porte plus seulement sur les dividendes.
 - Le point 8 (location meublée) pourra devenir une variante du même acteur.
+
+## Réalisation
+
+### Première livraison (2026-12-01)
+
+- **Saisie** : `BienLoueSchema` (`type: "bien-loue"`, `optionReel` facultatif), relation « Propriétaire », flux `loyers`, `charges_foncieres`, `interets_emprunt`, `travaux_energetiques` (`FLUX_PERMIS`). Bouton « + Ajouter un bien loué » de la grille : avec une seule personne dans la simulation, elle en devient propriétaire ; sinon, la relation se crée depuis la carte, et la carte de résultat le rappelle. Interrupteur « Opter pour le régime réel » dans la fiche du bien. Icône « House ». Un bien loué n'est pas une activité : le moteur, le comparateur et les filtres « tout ce qui n'est pas une personne » l'écartent (`Activite` exclut le bien).
+- **Règles** : bloc `revenusFonciers` des trois années, chaque valeur avec sa source.
+- **Calcul** : `revenus-fonciers.ts` (`revenusFonciersDuFoyer`), appelé par `impot-du-foyer.ts` sur la part du foyer dans chaque bien ; le revenu imposable s'ajoute à la base du barème, le déficit imputé s'en retire, ce que laissent les biens entre dans l'encaissé, les prélèvements sociaux dans ceux du foyer. `resultatsDesBiens` donne chaque bien au rapport (`report.biens`), le bilan gagne `revenusFonciers` (un bien sans propriétaire est compté comme non rattaché).
+- **Affichage et sorties** : `revenus-fonciers-en-clair.ts` (lignes de la carte du bien, lignes du foyer, origine des prélèvements sociaux), carte « Par bien loué », lignes de la carte du foyer, tableaux « Biens loués » des exports, `expliquer_resultat` d'un bien et `regles_de_l_annee`. Écart à la maquette : l'imputation et le report du déficit sont sur la carte du foyer (ils sont du foyer, qui peut avoir plusieurs biens), la carte du bien donne son déficit.
+- **Outils des IA** : une IA lit un bien, y propose des flux et la relation « Propriétaire », mais ne le crée pas encore (comme le portage). Le plafond de taille du catalogue est relevé d'environ 500 caractères (tests), les quatre types de flux revenant dans les schémas de quatre outils.
+- **Vérification** : les cas de la recherche (`revenus-fonciers.test.ts`), deux cas de référence 2026 de la maquette (`references/revenus-fonciers.reference.test.ts` : 2 842 € d'impôt au micro-foncier ; déficit de 17 000 €, 10 700 € imputés, l'impôt de 1 362 € à 0 €), la carte, les exports, la saisie, les outils des IA. La session maximale gagne un studio au réel (Bob) et un garage partagé entre deux foyers aux régimes différents.
+
+### Seconde livraison (à faire)
+
+Le report du déficit sur les années suivantes de la simulation (champ « Déficits fonciers à reporter » de la fiche de la personne pour la première année), la CSG déductible l'année suivante, une situation type.

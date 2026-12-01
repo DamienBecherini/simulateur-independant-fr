@@ -34,9 +34,10 @@ function tableauMarkdown(resultat: ComparaisonResult): string {
 }
 
 describe("lignes du bilan", () => {
-  // Avec des contributions sur les hauts revenus : leurs lignes ne sont écrites que quand elles ne sont pas nulles.
+  // Avec des contributions sur les hauts revenus et des revenus fonciers : leurs lignes ne sont écrites que quand elles ne
+  // sont pas nulles.
   const exemple = rapportExemple()
-  const report: SimulationReport = { ...exemple, bilan: { ...exemple.bilan, contributionExceptionnelle: 1500, contributionDifferentielle: 1350 } }
+  const report: SimulationReport = { ...exemple, bilan: { ...exemple.bilan, contributionExceptionnelle: 1500, contributionDifferentielle: 1350, revenusFonciers: 4200 } }
   const champs = Object.keys(report.bilan) as (keyof SimulationBilan)[]
 
   it.each(champs)("%s : le changer change le bilan du CSV et celui du Markdown", champ => {
@@ -70,7 +71,7 @@ describe("lignes du bilan", () => {
   })
 
   it("l'écran trouve le libellé de chaque champ qu'il montre seul, et pas celui d'un champ additionné à un autre", () => {
-    expect(libelleDuBilan("prelevementsSociaux")).toBe("Prélèvements sociaux sur dividendes")
+    expect(libelleDuBilan("prelevementsSociaux")).toBe("Prélèvements sociaux")
     expect(() => libelleDuBilan("revenusDirects")).toThrow("revenusDirects")
     expect(LIGNES_DU_BILAN.filter(ligne => ligne.fort)).toHaveLength(1)
   })

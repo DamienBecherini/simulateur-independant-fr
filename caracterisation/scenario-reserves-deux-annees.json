@@ -66,6 +66,7 @@
      "resultatConserve": 49250,
      "revenusAvantPrelevements": 60000,
      "revenusDirects": 0,
+     "revenusFonciers": 0,
      "totalPrelevements": 10750
     },
     "foyers": [
@@ -202,6 +203,7 @@
      "resultatConserve": -19400,
      "revenusAvantPrelevements": 36000,
      "revenusDirects": 0,
+     "revenusFonciers": 0,
      "totalPrelevements": 16200
     },
     "foyers": [

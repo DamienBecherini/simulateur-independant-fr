@@ -3,13 +3,14 @@
 // professionnels, forfaitaire ou aux frais réels), puis impôt de chaque foyer sur l'ensemble des revenus de ses membres
 // (barème, dividendes au prélèvement forfaitaire ou au barème, versement libératoire, revenu fiscal de référence).
 
-import type { AbattementPensionsResult, DeductionDuRevenuProfessionnel, EpargneRetraiteDeLaPersonne, EpargneRetraiteDuFoyer, FoyerFiscalResult, FraisProfessionnelsResult, HautsRevenusDuFoyer, Person, PersonResult, RevenusPrecedentsDuFoyer } from "../../types.js"
+import type { AbattementPensionsResult, BienLoueResult, RevenusFonciersDuFoyer, DeductionDuRevenuProfessionnel, EpargneRetraiteDeLaPersonne, EpargneRetraiteDuFoyer, FoyerFiscalResult, FraisProfessionnelsResult, HautsRevenusDuFoyer, Person, PersonResult, RevenusPrecedentsDuFoyer } from "../../types.js"
 import { calculerIR, trancheMarginale } from "./calculsIR.js"
 import { hautsRevenusArrondis, hautsRevenusDuFoyer, totalDesHautsRevenus } from "./hauts-revenus.js"
 import { avertissementsEpargneRetraite, deductionDuRevenuProfessionnel, epargneRetraiteDesMembres, excedentsSurLesPlafonds, plafondSaisiDeLAnnee, type MembreDuFoyer, type RevenuDeductible, type RevenuProfessionnelDeLActivite, type VersantDuFoyer } from "./epargne-retraite.js"
 import type { Foyer } from "./foyers.js"
 import { fraisReelsDeLaPersonne } from "./frais-kilometriques.js"
 import { abattementsDesPensions } from "./pensions.js"
+import { revenusFonciersArrondis, revenusFonciersDuFoyer, type PartDUnBien } from "./revenus-fonciers.js"
 import type { ReglesFiscales } from "./regles.js"
 import { anneeSimulee, encaisse, revenusDe, somme, total, type Contexte } from "./routage-des-flux.js"
 
@@ -47,6 +48,76 @@ export function resultatPersonne(ctx: Contexte, personne: Person): PersonResult 
     depenses: Math.round(total(ctx, personne.id, "expense")),
     ...detailFraisProfessionnels(ctx, personne)
   }
+}
+
+/**
+ * Les propriétaires d'un bien loué : les personnes reliées à lui par « Propriétaire », quel que soit le sens dans lequel
+ * la relation a été créée (ADR 024).
+ */
+export function proprietairesDuBien(ctx: Pick<Contexte, "session">, bienId: string): string[] {
+  const personnes = new Set(ctx.session.entities.filter(e => e.type === "person").map(e => e.id))
+  const ids = ctx.session.relationships.filter(r => r.type === "Propriétaire" && (r.toId === bienId || r.fromId === bienId)).map(r => (r.toId === bienId ? r.fromId : r.toId))
+  return [...new Set(ids)].filter(id => personnes.has(id))
+}
+
+/** La part d'un foyer dans chaque bien loué de la session : à parts égales entre propriétaires (ADR 024, décision 1). */
+function partsDesBiens(ctx: Contexte, foyer: Foyer): PartDUnBien[] {
+  const membres = new Set([...foyer.declarantIds, ...foyer.enfantIds])
+  return ctx.session.entities.flatMap(bien => {
+    if (bien.type !== "bien-loue") return []
+    const proprietaires = proprietairesDuBien(ctx, bien.id)
+    const part = proprietaires.filter(id => membres.has(id)).length / Math.max(1, proprietaires.length)
+    if (part === 0) return []
+    const montant = (type: "loyers" | "charges_foncieres" | "interets_emprunt" | "travaux_energetiques") => total(ctx, bien.id, type) * part
+    return [{ id: bien.id, loyers: montant("loyers"), charges: montant("charges_foncieres"), interets: montant("interets_emprunt"), travauxEnergetiques: montant("travaux_energetiques"), optionReel: bien.optionReel ?? false }]
+  })
+}
+
+/**
+ * Chaque bien loué de la session sur l'année (ADR 024) : ses montants entiers, ses propriétaires, et le régime de leur
+ * foyer (« mixte » s'ils sont de foyers aux régimes différents). Un bien sans propriétaire n'est imposé nulle part : un
+ * avertissement le dit.
+ */
+export function resultatsDesBiens(ctx: Contexte, foyers: readonly Foyer[]): BienLoueResult[] {
+  return ctx.session.entities.flatMap(bien => {
+    if (bien.type !== "bien-loue") return []
+    const proprietaireIds = proprietairesDuBien(ctx, bien.id)
+    const regimes = new Set(foyers.filter(f => [...f.declarantIds, ...f.enfantIds].some(id => proprietaireIds.includes(id))).map(f => revenusFonciersDe(ctx, f)?.regime ?? "micro"))
+    const montant = (type: "loyers" | "charges_foncieres" | "interets_emprunt" | "travaux_energetiques") => Math.round(total(ctx, bien.id, type))
+    const loyers = montant("loyers")
+    const charges = montant("charges_foncieres")
+    const interets = montant("interets_emprunt")
+    const travauxEnergetiques = montant("travaux_energetiques")
+    return [
+      {
+        entityId: bien.id,
+        name: bien.name,
+        proprietaireIds,
+        loyers,
+        charges,
+        interets,
+        travauxEnergetiques,
+        resultatAuReel: loyers - charges - interets - travauxEnergetiques,
+        regime: regimes.size > 1 ? "mixte" : regimes.has("reel") ? "reel" : "micro",
+        warnings: proprietaireIds.length === 0 ? ["Aucun propriétaire : reliez le bien à la personne qui le possède (relation « Propriétaire »), sans quoi ses loyers ne sont imposés nulle part."] : []
+      }
+    ]
+  })
+}
+
+/** Prélèvements sociaux du foyer : sur ses dividendes et sur ses revenus fonciers (ADR 024). */
+function prelevementsSociauxDuFoyer(revenus: Pick<ReturnType<typeof revenusDuFoyer>, "dividendesSoumisPS" | "fonciers">, regles: ReglesFiscales["dividendes"]): number {
+  return revenus.dividendesSoumisPS * regles.prelevementsSociaux + (revenus.fonciers?.prelevementsSociaux ?? 0)
+}
+
+/** Les revenus fonciers du résultat d'un foyer, arrondis ; rien sans bien loué. */
+function champsFonciers(fonciers: RevenusFonciersDuFoyer | null): Pick<FoyerFiscalResult, "revenusFonciers"> {
+  return fonciers ? { revenusFonciers: revenusFonciersArrondis(fonciers) } : {}
+}
+
+/** Les revenus fonciers d'un foyer cette année, ou `null` sans bien loué (ADR 024). */
+export function revenusFonciersDe(ctx: Contexte, foyer: Foyer): RevenusFonciersDuFoyer | null {
+  return revenusFonciersDuFoyer(partsDesBiens(ctx, foyer), anneeSimulee(ctx), ctx.regles.revenusFonciers)
 }
 
 /** Les pensions de l'année d'une personne, de retraite et autres, au montant net imposable. */
@@ -162,7 +233,14 @@ function revenusDuFoyer(ctx: Contexte, foyer: Foyer) {
     cumul.prelevementsActivites += revenus.prelevementsActivites + (ctx.cotisationsSalariales.get(personId) ?? 0) + (salarie ? salarie.coutEmployeur - salarie.brut : 0)
     cumul.resultatConserve += revenus.resultatConserve
   }
-  return { ...cumul, professionnels }
+  // Revenus fonciers (ADR 024) : le revenu imposable s'ajoute à la base du barème, le déficit imputé s'en retire ; ce
+  // que les biens laissent sur l'année (loyers moins charges, intérêts et travaux) entre dans l'encaissé.
+  const fonciers = revenusFonciersDe(ctx, foyer)
+  if (fonciers) {
+    cumul.baseBareme += fonciers.revenuImposable - fonciers.deficitImpute
+    cumul.encaisse += fonciers.resultatAuReel
+  }
+  return { ...cumul, professionnels, fonciers }
 }
 
 /** Chaque membre du foyer : ses versements d'épargne retraite de l'année, son plafond saisi, et ce qu'il reçoit de l'année précédente. */
@@ -381,7 +459,7 @@ export function calculerFoyer(ctx: Contexte, foyer: Foyer, avantDeduction: Conte
 
   const impotSurLeRevenu = retenu.impot + revenus.versementLiberatoire
   const hautsRevenus = totalDesHautsRevenus(retenu.hautsRevenus)
-  const prelevementsSociaux = revenus.dividendesSoumisPS * reglesDividendes.prelevementsSociaux
+  const prelevementsSociaux = prelevementsSociauxDuFoyer(revenus, reglesDividendes)
   const optionDividendes = retenu.optionBareme ? "bareme" : "pfu"
   const revenuImposableGlobal = Math.max(0, retenu.revenuImposable)
 
@@ -408,6 +486,7 @@ export function calculerFoyer(ctx: Contexte, foyer: Foyer, avantDeduction: Conte
   return {
     personIds: [...foyer.declarantIds, ...foyer.enfantIds],
     totalParts: foyer.totalParts,
+    ...champsFonciers(revenus.fonciers),
     revenusEncaisses: Math.round(revenus.encaisse),
     revenuImposableGlobal: Math.round(revenuImposableGlobal),
     ...(verse > 0 ? { deductionEpargneRetraite: Math.round(retenu.deduction) } : {}),

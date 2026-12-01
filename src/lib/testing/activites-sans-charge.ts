@@ -11,7 +11,7 @@ import type { SessionState } from "@/types"
 /** Les activités de l'année qui, choisies dans le comparateur avec leurs réglages, l'ouvrent sur l'alerte « aucune charge ». */
 export function activitesSansCharge(session: SessionState, annee: number): string[] {
   const vue = vueDeLAnnee(session, annee)
-  return session.entities.filter(acteur => acteur.type !== "person").map(acteur => acteur.id).filter(id => {
+  return session.entities.filter(acteur => acteur.type !== "person" && acteur.type !== "bien-loue").map(acteur => acteur.id).filter(id => {
     const reglages = reglagesDeLActiviteComparee(vue, { reglagesParActivite: {}, ...session.comparateur, activiteComparee: id })
     if (reglages?.activite.id !== id) throw new Error(`${id} : activité introuvable dans le comparateur`)
     return comparerStatutsDeLAnnee(session, reglages.options, annee).warnings.includes(AUCUNE_CHARGE)

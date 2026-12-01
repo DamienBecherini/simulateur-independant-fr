@@ -1,6 +1,6 @@
 // src/ui/components/ResultsPanel.tsx
 
-import type { ActivityResult, FoyerFiscalResult, FraisProfessionnelsResult, PersonResult, SalarieDeLActivite, SimulationReport, VersementLiberatoireInfo } from "@/types"
+import type { ActivityResult, BienLoueResult, FoyerFiscalResult, FraisProfessionnelsResult, PersonResult, SalarieDeLActivite, SimulationReport, VersementLiberatoireInfo } from "@/types"
 import { ANCRES } from "@/lib/ancres"
 import { libelleDuBilan } from "@/lib/lignes-du-bilan"
 import { libelleDeduction } from "@/lib/export-commun"
@@ -15,6 +15,7 @@ import { blocEpargneRetraite, ligneDEpargneRetraiteDeLActivite, mentionDeLEpargn
 import { TITRE_DE_LA_MISE_EN_COMMUN } from "@/backend/logic/epargne-retraite"
 import { blocDesHautsRevenus, precisionsDesHautsRevenus, type BlocDesHautsRevenus as BlocDesHautsRevenusEnClair } from "@/backend/logic/hauts-revenus-en-clair"
 import { HYPOTHESE_DES_PENSIONS, LIBELLE_ABATTEMENT_PENSIONS, precisionDeLAbattementDesPensions } from "@/backend/logic/pensions"
+import { HYPOTHESE_DU_CAPITAL, lignesDuBien, lignesFoncieresDuFoyer, origineDesPrelevementsSociaux } from "@/backend/logic/revenus-fonciers-en-clair"
 import { AlerteCourte } from "./AlerteCourte"
 import { PastilleDuCalcul, ResultatDuCalcul } from "./CalculEnCours"
 import { useAffichageResume } from "../hooks/useAffichage"
@@ -360,6 +361,7 @@ function BlocDeLEpargneRetraite({ bloc, cache, sansLImpotEconomise = false, clas
 /** Lignes et compléments d'une carte de foyer ; `cache`, les classes des lignes de détail dans l'affichage classique. */
 function piecesDuFoyer(foyer: FoyerFiscalResult, members: PersonResult[], showRates: boolean, cache: string | undefined, annee: number) {
   const reste = resteApresDepenses(foyer)
+  const fonciers = lignesFoncieresDuFoyer(foyer, annee)
   return {
     epargneRetraite: blocEpargneRetraite(foyer, annee, id => members.find(m => m.entityId === id)?.name ?? id),
     revenus: (
@@ -372,12 +374,15 @@ function piecesDuFoyer(foyer: FoyerFiscalResult, members: PersonResult[], showRa
     encaisse: <Row label="Total encaissé" value={euros(foyer.revenusEncaisses)} className={cache} />,
     impot: (
       <>
+        {fonciers.lignes.map(ligne => (
+          <Row key={ligne.libelle} label={ligne.libelle} value={ligne.valeur} hint={ligne.precision} />
+        ))}
         <LignesDeLImpot foyer={foyer} />
         <LignesDesHautsRevenus foyer={foyer} annee={annee} />
       </>
     ),
     hautsRevenus: blocDesHautsRevenus(foyer, annee),
-    prelevementsSociaux: foyer.prelevementsSociaux > 0 ? <Row label="Prélèvements sociaux sur dividendes" value={`− ${euros(foyer.prelevementsSociaux)}`} className={cache} /> : null,
+    prelevementsSociaux: foyer.prelevementsSociaux > 0 ? <Row label="Prélèvements sociaux" value={`− ${euros(foyer.prelevementsSociaux)}`} hint={origineDesPrelevementsSociaux(foyer)} className={cache} /> : null,
     rfr: <Row label="Revenu fiscal de référence" value={euros(foyer.revenuFiscalDeReference)} hint={precisionDuRevenuFiscalDeReference(foyer)} />,
     reste: reste ? <Row label={reste.libelle} value={euros(reste.montant)} hint={reste.precision} className={cache} /> : null,
     complements: (
@@ -385,6 +390,11 @@ function piecesDuFoyer(foyer: FoyerFiscalResult, members: PersonResult[], showRa
         {showRates ? <FoyerRates foyer={foyer} /> : null}
         {foyer.optionDividendes ? <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">{dividendOptionLabels[foyer.optionDividendes]}</p> : null}
         {members.some(m => m.abattementPensions) ? <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">{HYPOTHESE_DES_PENSIONS}</p> : null}
+        {fonciers.informations.map(information => (
+          <p key={information} className="mt-3 text-sm text-slate-600 dark:text-slate-400">
+            {information}
+          </p>
+        ))}
       </>
     )
   }
@@ -718,6 +728,34 @@ function cartesDesActivites(report: SimulationReport) {
   return report.activities.map(activity => <ActivityCard key={activity.entityId} activity={activity} annee={report.annee} nombre={report.foyers.length + report.activities.length} />)
 }
 
+/** Libellé du régime d'un bien, sous son nom. */
+const REGIME_DU_BIEN: Record<BienLoueResult["regime"], string> = { micro: "micro-foncier", reel: "régime réel", mixte: "régime de chaque foyer" }
+
+/**
+ * La carte d'un bien loué nu (ADR 024) : ses loyers et ce qu'ils donnent au régime du foyer de son propriétaire. Le
+ * déficit s'impute et les prélèvements sociaux se paient dans le foyer : leurs lignes sont sur sa carte.
+ */
+function BienCard({ bien, report }: { bien: BienLoueResult; report: SimulationReport }) {
+  const foyers = report.foyers.filter(f => f.personIds.some(id => bien.proprietaireIds.includes(id)))
+  const lignes = lignesDuBien(bien, foyers.length === 1 ? foyers[0].revenusFonciers : undefined)
+  const proprietaires = bien.proprietaireIds.map(id => report.persons.find(p => p.entityId === id)?.name ?? id).join(", ")
+  return (
+    <Card cle={cleDeLActivite(bien.entityId)} title={bien.name} subtitle={`Bien loué (location nue) · ${REGIME_DU_BIEN[bien.regime]}${proprietaires ? ` · ${proprietaires}` : ""}`} warnings={bien.warnings}>
+      <dl className="space-y-1 text-sm">
+        {lignes.map(ligne => (
+          <Row key={ligne.libelle} label={ligne.libelle} value={ligne.valeur} hint={ligne.precision} strong={ligne.forte} />
+        ))}
+      </dl>
+      <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">{HYPOTHESE_DU_CAPITAL}</p>
+    </Card>
+  )
+}
+
+/** Les cartes des biens loués. */
+function cartesDesBiens(report: SimulationReport) {
+  return (report.biens ?? []).map(bien => <BienCard key={bien.entityId} bien={bien} report={report} />)
+}
+
 // Le nombre de colonnes suit la largeur de la section (requêtes de conteneur), pas celle de la fenêtre : interface
 // agrandie, une fenêtre de 1 024 px zoomée à 200 % n'offre que 512 px, où trois cartes côte à côte seraient illisibles.
 const SECTION_DES_CARTES = "@container space-y-3"
@@ -740,6 +778,7 @@ function CartesDuResume({ report, sharedCompanies, conjoint }: CartesProps) {
       <div className={GRILLE_DES_CARTES}>
         {cartesDesFoyers(report, conjoint)}
         {cartesDesActivites(report)}
+        {cartesDesBiens(report)}
       </div>
     </div>
   )
@@ -761,6 +800,13 @@ function CartesClassiques({ report, sharedCompanies, conjoint }: CartesProps) {
         <div className={SECTION_DES_CARTES}>
           <h3 className={TITRE_DES_CARTES}>Par activité</h3>
           <div className={GRILLE_DES_CARTES}>{cartesDesActivites(report)}</div>
+        </div>
+      ) : null}
+
+      {report.biens?.length ? (
+        <div className={SECTION_DES_CARTES}>
+          <h3 className={TITRE_DES_CARTES}>Par bien loué</h3>
+          <div className={GRILLE_DES_CARTES}>{cartesDesBiens(report)}</div>
         </div>
       ) : null}
     </>

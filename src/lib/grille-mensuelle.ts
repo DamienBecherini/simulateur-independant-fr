@@ -102,7 +102,7 @@ export function versementsRecus(flux: FinancialFlow[], acteurs: Entity[], relati
   const session = { entities: acteurs, relationships: relations }
   for (const { type, amount, entityId } of flux) {
     if (type !== "director_remuneration" && type !== "dividends_payment") continue
-    const societe = acteurs.find((acteur): acteur is Activite => acteur.id === entityId && acteur.type !== "person")
+    const societe = acteurs.find((acteur): acteur is Activite => acteur.id === entityId && acteur.type !== "person" && acteur.type !== "bien-loue")
     if (!societe) continue
     const dirigeant = personnesQui(session, societe, "dirige").slice(0, 1)
     const beneficiaires = type === "director_remuneration" ? dirigeant : personnesQui(session, societe, "associe")

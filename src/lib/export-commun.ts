@@ -5,7 +5,7 @@ import { estEntrepriseOuMicro, type AbattementPensionsResult, type Entity, type 
 import { flowTypeLabels, libelleDuType, isOutgoingFlowType, type FlowType } from "./flow-constants"
 import { libelleDuMois, lireMois } from "@/backend/logic/mois-civil"
 import { pourcent } from "@/backend/logic/format"
-import { LIBELLE_DU_PORTAGE, LIBELLES_DES_STATUTS } from "@/backend/logic/statuts"
+import { LIBELLE_DU_BIEN_LOUE, LIBELLE_DU_PORTAGE, LIBELLES_DES_STATUTS } from "@/backend/logic/statuts"
 import { detailDesCotisations } from "./detail-des-cotisations"
 import { libelleDeLaProfession } from "./professions"
 import { lectureDesReserves, type LectureDesReserves } from "./reserves"
@@ -47,6 +47,7 @@ export function natureActeur(entity: Entity): string {
   if (entity.type === "person") return "Personne"
   if (entity.type === "micro-entreprise") return "Micro-entreprise"
   if (entity.type === "portage") return LIBELLE_DU_PORTAGE
+  if (entity.type === "bien-loue") return LIBELLE_DU_BIEN_LOUE
   return LIBELLES_DES_STATUTS[entity.legalStatus]
 }
 

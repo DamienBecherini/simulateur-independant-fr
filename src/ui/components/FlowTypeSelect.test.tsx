@@ -23,7 +23,7 @@ describe("FlowTypeSelect", () => {
       "Salaire (emploi tiers)",
       "Pension de retraiteLe montant net imposable, celui de la déclaration ou du relevé annuel de la caisse",
       "Autre pension (invalidité, pension alimentaire reçue)Même abattement de 10 % que les retraites, même plafond",
-      "Autre revenu imposablePour une pension, choisissez « Pension de retraite » : elle a son abattement de 10 %",
+      "Autre revenu imposablePour une pension, choisissez « Pension de retraite » : elle a son abattement de 10 %. Pour des loyers, ajoutez un bien loué",
       "Dépense personnelle",
       "Versement PER (épargne retraite)"
     ])

@@ -3,7 +3,7 @@
 // Ils ne calculent rien : les résultats viennent des outils de resultats.ts, qui appellent le moteur.
 
 import { z } from "zod"
-import type { Company, Entity, FinancialFlow, MicroEntreprise, Person, Portage, SessionState } from "../../../types.js"
+import type { BienLoue, Company, Entity, FinancialFlow, MicroEntreprise, Person, Portage, SessionState } from "../../../types.js"
 import { conditionsPortageRetenues } from "../conditions-du-portage.js"
 import { ANNEE_COURANTE, PREMIERE_ANNEE_DES_REGLES, reglesDeLAnnee, type ReglesFiscales } from "../regles.js"
 import { anneeDeLaSession, empreinteDeLaSession, ErreurOutil, genreDe, GENRES_D_ACTEUR, nomDe, phraseDeLaRelation, trouverActeur, TYPES_DE_FLUX } from "./commun.js"
@@ -54,8 +54,14 @@ function reglageDeLaZone({ implantationEnZone: zone }: Company | MicroEntreprise
 }
 
 /** Réglages communs aux activités, puis ceux d'une société ou d'une micro-entreprise ; ceux d'une activité en portage. */
+/** Un bien loué n'a qu'un réglage : l'option pour le régime réel, qui vaut pour tous les biens du foyer (ADR 024). */
+function reglagesDUnBien(bien: BienLoue): Reglages {
+  return { optionReel: bien.optionReel ?? false }
+}
+
 function reglagesDUneActivite(acteur: Exclude<Entity, Person>): Reglages {
   if (acteur.type === "portage") return reglagesDuPortage(acteur)
+  if (acteur.type === "bien-loue") return reglagesDUnBien(acteur)
   // Profession libérale réglementée et part conventionnée : seulement quand elles sont saisies (voir l'ADR 015).
   const profession = { ...(acteur.profession === undefined ? {} : { profession: acteur.profession }), ...(acteur.partConventionnee === undefined ? {} : { partConventionnee: acteur.partConventionnee }) }
   const commun = { dateDeCreation: acteur.dateDeCreation ?? null, deplacementsKmParAn: acteur.deplacementsProfessionnels?.kmParAn ?? null, ...profession, ...reglageDeLaZone(acteur) }
@@ -195,6 +201,8 @@ function reglesCles(r: ReglesFiscales): z.infer<typeof RegleSchema>[] {
     { sujet: "Impôt sur le revenu : barème par part (revenu imposable par part, taux marginal)", valeurs: { tranches: r.IR.bareme.map(t => ({ jusqua: t.trancheJusqua, taux: t.taux })) }, source: source(r.IR) },
     { sujet: "Impôt sur le revenu : déduction forfaitaire sur les salaires", valeurs: valeurs(r.IR.abattementSalaires), source: source(r.IR.abattementSalaires) },
     { sujet: "Impôt sur le revenu : abattement sur les pensions (minimum par personne, maximum pour le foyer)", valeurs: valeurs(r.IR.abattementPensions), source: source(r.IR.abattementPensions) },
+    { sujet: "Revenus fonciers : micro-foncier (seuil de loyers du foyer, abattement)", valeurs: valeurs(r.revenusFonciers.microFoncier), source: source(r.revenusFonciers.microFoncier) },
+    { sujet: "Revenus fonciers : déficit imputable sur le revenu global, et prélèvements sociaux", valeurs: { ...valeurs(r.revenusFonciers.deficit), prelevementsSociaux: r.revenusFonciers.prelevementsSociaux.taux }, source: source(r.revenusFonciers.deficit) },
     { sujet: "Impôt sur le revenu : parts par enfant et plafonnement du quotient familial", valeurs: { ...valeurs(r.IR.partsParEnfant), avantageMaxParDemiPart: r.IR.plafonnementQuotientFamilial.avantageMaxParDemiPart }, source: source(r.IR.partsParEnfant) },
     { sujet: "Plafond annuel de la sécurité sociale (PASS)", valeurs: { montant: r.regimeGeneral.plafondSecuriteSociale }, source: source(r.regimeGeneral) },
     { sujet: "Retraite : revenu soumis à cotisations qui valide un trimestre", valeurs: { montant: r.protectionSociale.revenuParTrimestre }, source: null },

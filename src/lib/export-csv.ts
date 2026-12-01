@@ -164,6 +164,17 @@ function lignesDeLEpargneRetraite(session: SimulationAnnuelle, report: Simulatio
   return tableauFacultatif(entete, lignes)
 }
 
+/** Les biens loués nus, puis les revenus fonciers de chaque foyer (ADR 024) ; rien sans bien loué. */
+function lignesDesBiensLoues(session: SimulationAnnuelle, report: SimulationReport): Ligne[] {
+  const nom = (id: string) => report.persons.find(p => p.entityId === id)?.name ?? id
+  const biens = (report.biens ?? []).map((b): Ligne => [b.name, b.proprietaireIds.map(nom).join(", "), b.regime, montant(b.loyers), montant(b.charges), montant(b.interets), montant(b.travauxEnergetiques), montant(b.resultatAuReel)])
+  const foyers = report.foyers.flatMap((f): Ligne[] => (f.revenusFonciers ? [[nomDuFoyer(session, f), f.revenusFonciers.regime, montant(f.revenusFonciers.revenuImposable), montant(f.revenusFonciers.deficitImpute), montant(f.revenusFonciers.deficitReportable), montant(f.revenusFonciers.prelevementsSociaux)]] : []))
+  return [
+    ...tableauFacultatif(["Bien loué", "Propriétaires", "Régime", "Loyers", "Charges", "Intérêts d'emprunt", "Travaux de rénovation énergétique", "Résultat au réel"], biens),
+    ...tableauFacultatif(["Revenus fonciers du foyer", "Régime", "Revenu foncier imposable", "Déficit imputé sur le revenu global", "Déficit à reporter", "Prélèvements sociaux"], foyers)
+  ]
+}
+
 /** Pensions des personnes qui en ont, et leur part de l'abattement de 10 % du foyer (ADR 023) ; rien sans pension. */
 function lignesDesPensions(report: SimulationReport): Ligne[] {
   const lignes = pensionsDesPersonnes(report).map(({ name, pensionsDeRetraite, autresPensions, abattement }): Ligne => [name, montant(pensionsDeRetraite), montant(autresPensions), montant(abattement.montant), enTexteBrut(precisionDeLAbattementDesPensions(abattement))])
@@ -188,7 +199,7 @@ function lignesDesFraisProfessionnels(report: SimulationReport): Ligne[] {
  */
 export function csvResultats(session: SimulationAnnuelle, report: SimulationReport): string {
   const tableaux = [...lignesDuBilan(report), [], ...lignesDesActivites(session, report), [], ...lignesDesPersonnes(report), [], ...lignesDesFoyers(session, report)]
-  return documentCsv([...tableaux, ...lignesDesCaisses(report), ...lignesDesReserves(report), ...lignesDuVersementLiberatoire(report), ...lignesDesExonerationsDeZone(report), ...lignesDesDeplacements(report), ...lignesDeLEpargneRetraite(session, report), ...lignesDesPensions(report), ...lignesDesFraisProfessionnels(report)])
+  return documentCsv([...tableaux, ...lignesDesCaisses(report), ...lignesDesReserves(report), ...lignesDuVersementLiberatoire(report), ...lignesDesExonerationsDeZone(report), ...lignesDesDeplacements(report), ...lignesDeLEpargneRetraite(session, report), ...lignesDesPensions(report), ...lignesDesBiensLoues(session, report), ...lignesDesFraisProfessionnels(report)])
 }
 
 // --- Toutes les années ---

@@ -61,6 +61,7 @@ export const reglesDeTest: ReglesFiscales = {
   },
   IS: { tauxReduit: 0.15, plafondTauxReduit: 40000, tauxNormal: 0.25, reportEnAvantDesDeficits: { plafondFixe: 1000000, partAuDela: 0.5 } },
   dividendes: { tauxIrForfaitaire: 0.12, prelevementsSociaux: 0.18, abattementBareme: 0.4, csgDeductible: 0.07 },
+  revenusFonciers: { microFoncier: { seuil: 15000, abattement: 0.3 }, deficit: { plafond: 10000, plafondMajore: 20000, derniereAnneeDesTravauxEnergetiques: 2027, dureeDuReport: 10 }, prelevementsSociaux: { taux: 0.2, csgDeductible: 0.07 } },
   // Hauts revenus : les valeurs réelles (CEHR de 3 % puis 4 % au-delà de 250 000 € et 500 000 €, le double pour un
   // couple ; CDHR de 20 % au-delà des mêmes seuils, entrée progressive jusqu'à 330 000 € et 660 000 €).
   hautsRevenus: {

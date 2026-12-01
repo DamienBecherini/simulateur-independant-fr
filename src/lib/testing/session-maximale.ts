@@ -34,7 +34,13 @@ const FLUX_PAR_ACTEUR: [FinancialFlow["entityId"], FinancialFlow["type"], number
   // Pensions (ADR 023), en fin de liste pour ne pas décaler les mois des flux précédents : l'abattement de 10 %, relevé
   // au minimum, dans le foyer de Bob.
   ["p-bob", "pension_retraite", 400],
-  ["p-bob", "autre_pension", 100]
+  ["p-bob", "autre_pension", 100],
+  // Bien loué nu (ADR 024), au réel : 600 € de loyers, 150 € de charges, 500 € d'intérêts, 100 € de travaux énergétiques.
+  ["b-studio", "loyers", 600],
+  ["b-studio", "charges_foncieres", 150],
+  ["b-studio", "interets_emprunt", 500],
+  ["b-studio", "travaux_energetiques", 100],
+  ["b-garage", "loyers", 80]
 ]
 
 function grilleDeLAnnee(annee: number, facteur: number): AnneeSimulee {
@@ -91,7 +97,11 @@ export function sessionMaximale(): SessionState {
       { id: "c-ei", type: "company", name: "Bob Réparations", legalStatus: "EI", capitalSocial: 0, dateDeCreation: "2025-04", implantationEnZone: { partDuChiffreDAffaires: 0.75, installation: "2025-09" }, profession: "masseur-kinesitherapeute", partConventionnee: 0.85, deplacementsProfessionnels: { kmParAn: 1200, puissanceFiscale: "5", electrique: false }, avatar: icone("Wrench", "#0ea5e9"), locked: false },
       { id: "m-bic", type: "micro-entreprise", name: "Alice Formations", beneficieACRE: true, opteVFL: true, rfrN2: 24000, dateDeCreation: "2026-09", horsPlafondAnneePrecedente: false, deplacementsProfessionnels: { kmParAn: 300, puissanceFiscale: "3", electrique: false }, avatar: icone("Store", "#f97316"), locked: false },
       { id: "m-bnc", type: "micro-entreprise", name: "Bob Photos", beneficieACRE: false, opteVFL: false, rfrN2: 0, horsPlafondAnneePrecedente: true, implantationEnZone: { partDuChiffreDAffaires: 1, installation: "2024-02" }, profession: "osteopathe", partConventionnee: 1, deplacementsProfessionnels: { kmParAn: 0, puissanceFiscale: "4", electrique: true }, avatar: initiales("BP", "#14b8a6"), locked: true },
-      { id: "po-dan", type: "portage", name: "Dan Conseil", conditions: { tauxFraisDeGestion: 0.085, plancherMensuel: 150, plafondMensuel: 900, fraisFixesMensuels: 25, contrat: "CDD", effectif: "de11a49", tauxVersementMobilite: 0.0295, reductionGeneraleReversee: true, mutuelleMensuelle: 42.5 }, avatar: icone("Briefcase", "#0891b2"), locked: false }
+      { id: "po-dan", type: "portage", name: "Dan Conseil", conditions: { tauxFraisDeGestion: 0.085, plancherMensuel: 150, plafondMensuel: 900, fraisFixesMensuels: 25, contrat: "CDD", effectif: "de11a49", tauxVersementMobilite: 0.0295, reductionGeneraleReversee: true, mutuelleMensuelle: 42.5 }, avatar: icone("Briefcase", "#0891b2"), locked: false },
+      // Bien loué nu (ADR 024), option pour le réel, à Bob : ses intérêts dépassent ses loyers, pour un déficit.
+      { id: "b-studio", type: "bien-loue", name: "Studio", optionReel: true, avatar: icone("House", "#4338ca"), locked: false },
+      // Un garage à Bob et à Dan, de deux foyers : partagé à parts égales, au réel chez Bob, au micro-foncier chez Dan.
+      { id: "b-garage", type: "bien-loue", name: "Garage", optionReel: false, avatar: initiales("GA", "#6366f1"), locked: false }
     ],
     relationships: [
       { id: "r-mariage", fromId: "p-alice", toId: "p-bob", type: "Marié(e)" },
@@ -104,7 +114,10 @@ export function sessionMaximale(): SessionState {
       { id: "r-titulaire", fromId: "p-bob", toId: "c-ei", type: "Titulaire" },
       { id: "r-titulaire-micro", fromId: "p-alice", toId: "m-bic", type: "Titulaire" },
       { id: "r-salarie", fromId: "p-dan", toId: "c-sasu", type: "Salarié" },
-      { id: "r-salarie-porte", fromId: "p-dan", toId: "po-dan", type: "Titulaire" }
+      { id: "r-salarie-porte", fromId: "p-dan", toId: "po-dan", type: "Titulaire" },
+      { id: "r-proprietaire", fromId: "p-bob", toId: "b-studio", type: "Propriétaire" },
+      { id: "r-proprietaire-garage-bob", fromId: "p-bob", toId: "b-garage", type: "Propriétaire" },
+      { id: "r-proprietaire-garage-dan", fromId: "b-garage", toId: "p-dan", type: "Propriétaire" }
     ],
     annees: [grilleDeLAnnee(2024, 0.9), grilleDeLAnnee(2025, 1), grilleDeLAnnee(2026, 1.1)],
     comparateur: {

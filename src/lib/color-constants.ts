@@ -17,6 +17,12 @@ export const DEFAULT_FLOW_COLORS: Record<FinancialFlow["type"], string> = {
   pension_retraite: "#b45309", // amber-700
   autre_pension: "#a8a29e", // stone-400
 
+  // --- Bien loué (ADR 024) : les loyers en indigo, les charges et intérêts en bruns et orangés, à l'écart des rouges ---
+  loyers: "#4338ca", // indigo-700
+  charges_foncieres: "#78350f", // amber-900
+  interets_emprunt: "#c2410c", // orange-700
+  travaux_energetiques: "#0f766e", // teal-700
+
   // --- Chiffre d'affaires d'une société ---
   ca_services: "#1d4ed8", // blue-700
   ca_vente: "#047857", // emerald-700

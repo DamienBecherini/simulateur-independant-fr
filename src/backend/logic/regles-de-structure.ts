@@ -13,7 +13,8 @@
 
 import type { Entity, Relationship, StatutJuridique } from "../../types.js"
 
-export type Activite = Exclude<Entity, { type: "person" }>
+/** Une activité : tout acteur qui n'est ni une personne ni un bien loué (ce dernier fait un revenu foncier, ADR 024). */
+export type Activite = Exclude<Entity, { type: "person" } | { type: "bien-loue" }>
 export type GenreDeStructure = StatutJuridique | "micro-entreprise" | "portage"
 export type RoleDansUneActivite = Extract<Relationship["type"], "Président" | "Gérant" | "Associé" | "Titulaire" | "Salarié">
 

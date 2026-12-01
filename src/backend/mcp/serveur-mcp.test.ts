@@ -73,7 +73,10 @@ describe("serveur MCP : catalogue et consignes", () => {
     await connecter()
     const { tools } = await client.listTools()
     // 55 Ko avec les schémas de sortie et les résultats décrits champ par champ ; 32 Ko sans eux, outil de plus compris.
-    expect(JSON.stringify({ tools }).length).toBeLessThan(33_000)
+    // Relevé de 33 000 à 33 500 le 1er décembre 2026 pour le bien loué (ADR 024) : quatre types de flux, repris dans les
+    // schémas de quatre outils, un genre d'acteur et une relation ; les explications des types ont été raccourcies d'autant
+    // qu'on pouvait sans appauvrir les consignes.
+    expect(JSON.stringify({ tools }).length).toBeLessThan(33_500)
     expect(tools.every(t => t.outputSchema === undefined)).toBe(true)
   })
 

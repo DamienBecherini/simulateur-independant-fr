@@ -40,6 +40,7 @@ export function rapportExemple(): SimulationReport {
       charges: 100.5,
       revenusDirects: 0,
       cotisationsSalariales: 0,
+      revenusFonciers: 0,
       revenusAvantPrelevements: 35899.5,
       cotisationsSociales: 8000,
       impotSocietes: 1000,

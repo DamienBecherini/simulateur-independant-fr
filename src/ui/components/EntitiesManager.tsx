@@ -1,6 +1,6 @@
 // src/ui/components/EntitiesManager.tsx
 
-import { ajoutDUneActivite, createPerson, type Exercant } from "@/lib/entity-factory"
+import { ajoutDUnBienLoue, ajoutDUneActivite, createPerson, type Exercant } from "@/lib/entity-factory"
 import { appliquerLeChangement, type NatureDesPrestations, type StatutDUneActivite } from "@/lib/changement-de-statut"
 import { estEntrepriseOuMicro, type Entity, type Person, type Relationship, type SessionState } from "@/types"
 import { Button } from "@/components/ui/button"
@@ -105,6 +105,9 @@ function EntitiesManager({ session, setSession, annee, onChargerMontage }: Entit
         </Button>
         <Button size={style.taille} onClick={() => setSelectModalOpen(true)} variant="secondary">
           + Ajouter une activité
+        </Button>
+        <Button size={style.taille} onClick={() => applyChange(ajoutDUnBienLoue(session))} variant="secondary">
+          + Ajouter un bien loué
         </Button>
       </div>
       <DndContext {...tri} collisionDetection={closestCenter} {...glisser}>

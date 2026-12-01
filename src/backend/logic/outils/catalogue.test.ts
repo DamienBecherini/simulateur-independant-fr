@@ -56,7 +56,9 @@ describe("catalogue des outils", () => {
     // Le catalogue entier est envoyé au modèle à chaque échange : il doit rester léger (55 Ko avec les schémas de
     // sortie, 31 Ko sans eux ; 30,1 Ko à la 0.14.0 après un resserrement ; 29,7 Ko le 28 novembre 2026 sans les bornes
     // internes, environ 1 300 caractères de marge : toute description allongée doit être compensée, voir l'ADR 010).
-    expect(JSON.stringify(catalogue.map(({ nom, description, inputSchema }) => ({ nom, description, inputSchema }))).length).toBeLessThan(31_000)
+    // Relevé à 31 500 le 1er décembre 2026 pour le bien loué (ADR 024) : ses quatre types de flux reviennent dans les
+    // schémas de quatre outils ; les explications des types ont été raccourcies d'autant qu'on pouvait.
+    expect(JSON.stringify(catalogue.map(({ nom, description, inputSchema }) => ({ nom, description, inputSchema }))).length).toBeLessThan(31_500)
   })
 
   it("ne publie pas les bornes internes, que Zod vérifie toujours à l'exécution", () => {

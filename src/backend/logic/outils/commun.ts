@@ -34,8 +34,11 @@ export function enumerer(parties: (string | number)[], conjonction: "et" | "ou" 
 export const GENRES_CREABLES = ["personne", ...STATUTS_JURIDIQUES, "micro-entreprise"] as const
 export type GenreCreable = (typeof GENRES_CREABLES)[number]
 
-/** Ce qu'est un acteur, en un mot : un genre qu'on peut créer, ou une activité en portage salarial. */
-export const GENRES_D_ACTEUR = [...GENRES_CREABLES, "portage"] as const
+/**
+ * Ce qu'est un acteur, en un mot : un genre qu'on peut créer, une activité en portage salarial, ou un bien loué nu (ADR
+ * 024). Une IA lit un bien loué, y propose des flux et la relation « Propriétaire », mais ne le crée pas encore.
+ */
+export const GENRES_D_ACTEUR = [...GENRES_CREABLES, "portage", "bien-loue"] as const
 export type GenreDActeur = (typeof GENRES_D_ACTEUR)[number]
 
 export { genreDe }
@@ -64,7 +67,7 @@ export function anneeDeLaSession(session: Pick<SessionState, "annees">, annee?: 
 // ===================================================================================
 
 /** Types de flux qu'un outil peut écrire (le type « income », réservé aux tests, en est exclu). */
-export const TYPES_DE_FLUX = ["ca_services", "ca_vente", "deductible_expense", "director_remuneration", "dividends_payment", "ca_micro_services_bic", "ca_micro_services_bnc", "ca_micro_vente", "salary", "are", "pension_retraite", "autre_pension", "other_taxable_income", "expense", "versement_per"] as const satisfies readonly FinancialFlow["type"][]
+export const TYPES_DE_FLUX = ["ca_services", "ca_vente", "deductible_expense", "director_remuneration", "dividends_payment", "ca_micro_services_bic", "ca_micro_services_bnc", "ca_micro_vente", "salary", "are", "pension_retraite", "autre_pension", "other_taxable_income", "expense", "versement_per", "loyers", "charges_foncieres", "interets_emprunt", "travaux_energetiques"] as const satisfies readonly FinancialFlow["type"][]
 export type TypeDeFlux = (typeof TYPES_DE_FLUX)[number]
 
 /**
@@ -84,10 +87,14 @@ export const SENS_DES_TYPES: Record<FinancialFlow["type"], string> = {
   salary: "salaire net avant impôt, brut facultatif",
   are: "allocation chômage",
   pension_retraite: "pension de retraite nette imposable",
+  loyers: "hors charges",
+  charges_foncieres: "au réel",
+  interets_emprunt: "du bien",
+  travaux_energetiques: "classe E-G vers A-D",
   autre_pension: "pension d'invalidité ou alimentaire reçue",
   other_taxable_income: "autre revenu net imposable, sans abattement",
-  expense: "dépense non déductible, TVA comprise : personnelle, ou charge d'une micro-entreprise comme un loyer ; réduit le net encaissé, pas les cotisations ni l'impôt",
-  versement_per: "versement sur un plan d'épargne retraite (PER), déduit du revenu imposable dans la limite du plafond",
+  expense: "dépense non déductible TTC : personnelle, ou charge d'une micro ; ne réduit que le net encaissé",
+  versement_per: "versement PER, déduit du revenu imposable dans la limite du plafond",
   income: "type réservé aux tests"
 }
 
@@ -100,8 +107,9 @@ const TYPES_PERMIS: Record<GenreDActeur, readonly TypeDeFlux[]> = FLUX_PERMIS
  * Seulement les genres qu'une proposition peut créer : le texte entre dans la description de proposer_flux.
  */
 export function typesExpliquesParGenre(): string {
-  const groupes = new Map<string, GenreCreable[]>()
-  for (const genre of GENRES_CREABLES) {
+  const groupes = new Map<string, GenreDActeur[]>()
+  // Un bien loué ne se crée pas par une proposition, mais on y propose des flux (ADR 024).
+  for (const genre of [...GENRES_CREABLES, "bien-loue"] as const) {
     const cle = TYPES_PERMIS[genre].join()
     groupes.set(cle, [...(groupes.get(cle) ?? []), genre])
   }
@@ -159,8 +167,19 @@ export function verifierNouvelleRelation(session: Pick<SessionState, "entities" 
   if (de.type !== "person") throw new ErreurOutil("Une relation part d'une personne : « deId » est la personne (le parent pour « Enfant »), « versId » la personne ou l'activité.")
   // « vers » est une activité : entre deux personnes, la vérification s'est arrêtée au lien familial.
   if (vers.type === "person") return
+  if (vers.type === "bien-loue" || type === "Propriétaire") {
+    verifierPropriete(vers, type, existantes)
+    return
+  }
   const obstacle = obstacleAuRole(session.relationships, de.id, vers, type)
   if (obstacle) throw new ErreurOutil(phraseDeLObstacle(obstacle, type, de.name, vers, id => nomDe(session, id)))
+}
+
+/** D'une personne vers un bien loué : « Propriétaire », une fois ; un bien loué n'a pas d'autre relation (ADR 024). */
+function verifierPropriete(vers: Entity, type: Relationship["type"], existantes: Relationship["type"][]): void {
+  if (vers.type !== "bien-loue") throw new ErreurOutil("« Propriétaire » relie une personne à un bien loué, pas à une activité.")
+  if (type !== "Propriétaire") throw new ErreurOutil(`Une personne est reliée à un bien loué par « Propriétaire » seulement, pas par « ${type} ».`)
+  if (existantes.includes("Propriétaire")) throw new ErreurOutil(`Cette personne est déjà propriétaire de « ${vers.name} ».`)
 }
 
 /** Entre deux personnes : un lien familial, un seul. `existantes` : les relations déjà présentes entre elles. */

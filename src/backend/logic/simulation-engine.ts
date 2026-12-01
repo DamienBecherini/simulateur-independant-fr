@@ -11,7 +11,7 @@ import { aggregateAnnualFlowsByEntity, anneeDuContexte, bulletinsDesSalaries, co
 import { SIMULATION_PAR_STATUT } from "./simulation-au-reel.js"
 import { simulerMicroEntreprise } from "./simulation-micro.js"
 import { simulerPortage } from "./simulation-portage.js"
-import { calculerFoyer, deductionsDuRevenuProfessionnel, resultatPersonne, versementMaximalDeductible } from "./impot-du-foyer.js"
+import { calculerFoyer, deductionsDuRevenuProfessionnel, resultatPersonne, resultatsDesBiens, versementMaximalDeductible } from "./impot-du-foyer.js"
 import { calculerBilan } from "./bilan-de-la-simulation.js"
 import type { DeductionDuRevenuProfessionnel } from "../../types.js"
 
@@ -50,7 +50,8 @@ function arrondirActivite(activite: ActivityResult): ActivityResult {
 
 /** Le calcul de chaque activité de la session, qui inscrit sur le compte des personnes ce qu'elle leur verse. */
 function simulerLesActivites(ctx: Contexte): ActivityResult[] {
-  return ctx.session.entities.filter((e): e is Company | MicroEntreprise | Portage => e.type !== "person").map(activite => arrondirActivite(simulerActivite(ctx, activite)))
+  // Ni les personnes ni les biens loués, qui font un revenu foncier dans le foyer de leurs propriétaires (ADR 024).
+  return ctx.session.entities.filter((e): e is Company | MicroEntreprise | Portage => e.type !== "person" && e.type !== "bien-loue").map(activite => arrondirActivite(simulerActivite(ctx, activite)))
 }
 
 /**
@@ -89,15 +90,17 @@ export function runMetaSimulation(session: DonneesDeLAnnee, regles: ReglesFiscal
   const activities = ctx === sansDeduction ? calculees : simulerLesActivites(ctx)
   const persons = session.entities.filter((e): e is Person => e.type === "person").map(personne => resultatPersonne(ctx, personne))
   const foyers = foyersFiscaux.map(foyer => calculerFoyer(ctx, foyer, sansDeduction))
+  const biens = resultatsDesBiens(ctx, foyersFiscaux)
 
   return {
     annee: anneeDuContexte(contexte, regles),
     anneeDesRegles: regles.annee,
     avertissements: contexte.avertissements ?? [],
-    bilan: calculerBilan(ctx, activities, persons, foyers),
+    bilan: calculerBilan(ctx, activities, persons, foyers, biens),
     activities,
     persons,
     foyers,
+    ...(biens.length > 0 ? { biens } : {}),
     totalNetApresImpots: somme(foyers, f => f.netApresImpots)
   }
 }

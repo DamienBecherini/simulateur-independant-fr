@@ -3,12 +3,13 @@
 // vient de simulerLesAnnees, comme à l'écran ; l'outil ne fait qu'arrondir à l'euro et nommer les lignes en français.
 
 import { z } from "zod"
-import type { ActivityResult, CotisationPortage, CotisationSalarie, CotisationTNS, DetailCotisationsSalarie, DetailCotisationsTNS, DetailPortage, FoyerFiscalResult, PersonResult, ReservesDeLaSociete, SessionState, SimulationReport } from "../../../types.js"
+import type { ActivityResult, BienLoueResult, CotisationPortage, CotisationSalarie, CotisationTNS, DetailCotisationsSalarie, DetailCotisationsTNS, DetailPortage, FoyerFiscalResult, PersonResult, ReservesDeLaSociete, SessionState, SimulationReport } from "../../../types.js"
 import { baseDuPlafondCalculeEnClair, consigneDeLaMiseEnCommun, deductionDeTouteLaRemuneration, DU_REVENU_PROFESSIONNEL, effetSurLePlafondCalculeEnClair, origineDuPlafondEnClair, TITRE_DE_LA_MISE_EN_COMMUN } from "../epargne-retraite.js"
 import { enTexteBrut, euros, pourcent, pourcentDeNombre } from "../format.js"
 import { blocDesHautsRevenus } from "../hauts-revenus-en-clair.js"
 import { LIBELLES_DES_COTISATIONS_TNS } from "../libelles-des-cotisations.js"
 import { HYPOTHESE_DES_PENSIONS, LIBELLE_ABATTEMENT_PENSIONS, precisionDeLAbattementDesPensions } from "../pensions.js"
+import { HYPOTHESE_DU_CAPITAL, lignesDuBien, lignesFoncieresDuFoyer } from "../revenus-fonciers-en-clair.js"
 import { simulerLesAnnees } from "../simulation-pluriannuelle.js"
 import { anneeDeLaSession, arrondir, ErreurOutil, genreDe, nomDe, trouverActeur } from "./commun.js"
 import { AnneeSchema, IdentifiantSchema } from "./limites.js"
@@ -322,10 +323,24 @@ function lignesDesHautsRevenus(foyer: FoyerFiscalResult): Ligne[] {
 /** L'option des dividendes du foyer, et le calcul de ses contributions sur les hauts revenus quand il en a. */
 function informationsDuFoyer(foyer: FoyerFiscalResult, annee: number): string[] {
   const hautsRevenus = blocDesHautsRevenus(foyer, annee)
+  const fonciers = lignesFoncieresDuFoyer(foyer, annee)
   return [
     ...(foyer.optionDividendes ? [`Dividendes imposés ${foyer.optionDividendes === "pfu" ? "au prélèvement forfaitaire unique" : "au barème"}, l'option la plus favorable au foyer, contributions sur les hauts revenus comprises.`] : []),
-    ...(hautsRevenus ? [...hautsRevenus.lignes.map(l => enTexteBrut(`Hauts revenus, ${l.libelle} : ${l.valeur}${l.precision ? ` (${l.precision})` : ""}.`)), ...hautsRevenus.hypotheses] : [])
+    ...(hautsRevenus ? [...hautsRevenus.lignes.map(l => enTexteBrut(`Hauts revenus, ${l.libelle} : ${l.valeur}${l.precision ? ` (${l.precision})` : ""}.`)), ...hautsRevenus.hypotheses] : []),
+    ...fonciers.lignes.map(l => enTexteBrut(`Revenus fonciers, ${l.libelle} : ${l.valeur}${l.precision ? ` (${l.precision})` : ""}.`)),
+    ...fonciers.informations
   ]
+}
+
+/** Un bien loué nu (ADR 024) : ses lignes, celles de la carte, avec les hypothèses. */
+function expliquerBien(rapport: SimulationReport, bien: BienLoueResult) {
+  const foyers = rapport.foyers.filter(f => f.personIds.some(id => bien.proprietaireIds.includes(id)))
+  const lignes = lignesDuBien(bien, foyers.length === 1 ? foyers[0].revenusFonciers : undefined)
+  return {
+    lignes: [],
+    informations: [...lignes.map(l => enTexteBrut(`${l.libelle} : ${l.valeur}${l.precision ? ` (${l.precision})` : ""}.`)), ...foyers.flatMap(f => informationsDuFoyer(f, rapport.annee)), HYPOTHESE_DU_CAPITAL],
+    avertissements: bien.warnings
+  }
 }
 
 /** Les revenus de l'année d'une personne, par nature ; celles que la plupart n'ont pas (portage, pensions) seulement si elle les a. */
@@ -369,6 +384,8 @@ export const expliquerResultat = definirOutil({
     const entete = { annee: rapport.annee, acteurId, acteur: acteur.name, genre: genreDe(acteur) }
     const activite = rapport.activities.find(a => a.entityId === acteurId)
     if (activite) return resultatSeul({ ...entete, ...expliquerActivite(session, activite) })
+    const bien = rapport.biens?.find(b => b.entityId === acteurId)
+    if (bien) return resultatSeul({ ...entete, ...expliquerBien(rapport, bien) })
     const personne = rapport.persons.find(p => p.entityId === acteurId)
     if (!personne) throw new ErreurOutil(`Le moteur n'a pas de résultat pour « ${acteur.name} » en ${rapport.annee}.`)
     return resultatSeul({ ...entete, ...expliquerPersonne(session, rapport, personne) })

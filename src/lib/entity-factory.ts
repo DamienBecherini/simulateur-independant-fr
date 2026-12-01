@@ -1,6 +1,6 @@
 // src/lib/entity-factory.ts
 
-import { CAPITAL_SOCIAL_PAR_DEFAUT, type Person, type Company, type MicroEntreprise, type Relationship, type SessionState } from "@/types"
+import { CAPITAL_SOCIAL_PAR_DEFAUT, type BienLoue, type Person, type Company, type MicroEntreprise, type Relationship, type SessionState } from "@/types"
 import type { StatutDUneActivite } from "@/backend/logic/changement-de-statut"
 import { relationsDeQuiExerce } from "@/backend/logic/conversion-de-statut"
 import { createId } from "@/lib/id"
@@ -66,6 +66,17 @@ export function createMicroEntreprise(): MicroEntreprise {
     avatar: { type: "icon", value: "Store", color: defaultColors.micro },
     locked: false
   }
+}
+
+/**
+ * Un bien loué nu (ADR 024), au micro-foncier par défaut. Avec une seule personne dans la simulation, elle en devient
+ * propriétaire ; sinon, la relation « Propriétaire » se crée depuis sa carte, et la carte de résultat le rappelle.
+ */
+export function ajoutDUnBienLoue(session: Pick<SessionState, "entities" | "relationships">): Pick<SessionState, "entities" | "relationships"> {
+  const bien: BienLoue = { id: createId("bien"), type: "bien-loue", name: "Mon bien loué", avatar: { type: "icon", value: "House", color: "#4338ca" }, locked: false }
+  const personnes = session.entities.filter(e => e.type === "person")
+  const proprietaire: Relationship[] = personnes.length === 1 ? [{ id: createId("rel"), fromId: personnes[0].id, toId: bien.id, type: "Propriétaire" }] : []
+  return { entities: [...session.entities, bien], relationships: [...session.relationships, ...proprietaire] }
 }
 
 /** Qui exerce une nouvelle activité : une personne de la simulation, une personne créée avec elle, ou personne pour l'instant. */

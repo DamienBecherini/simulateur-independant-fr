@@ -36,5 +36,8 @@ export const REGIME_DU_DIRIGEANT: Record<StatutJuridique, "assimilé salarié" |
  */
 export const LIBELLE_DU_PORTAGE = "Portage salarial"
 
+/** Nom du bien loué nu (ADR 024) : un acteur qui n'est pas une activité. */
+export const LIBELLE_DU_BIEN_LOUE = "Bien loué (location nue)"
+
 /** Les statuts au réel dont le dirigeant est non salarié, auxquels se propose une profession libérale réglementée. */
 export const STATUTS_A_PROFESSION = STATUTS_JURIDIQUES.filter(statut => REGIME_DU_DIRIGEANT[statut] === "non salarié")

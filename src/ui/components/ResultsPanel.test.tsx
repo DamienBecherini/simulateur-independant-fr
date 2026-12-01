@@ -71,6 +71,7 @@ function makeReport(): SimulationReport {
       charges: 10000,
       revenusDirects: 28000,
       cotisationsSalariales: 2000,
+      revenusFonciers: 0,
       revenusAvantPrelevements: 100000,
       cotisationsSociales: 20000,
       impotSocietes: 2000,
@@ -195,6 +196,23 @@ describe("ResultsPanel", () => {
     expect(carte).toHaveTextContent("Pensions comptées à leur montant net imposable : le versement réel est un peu plus bas (CSG non déductible, CRDS et CASA).")
   })
 
+  it("bien loué : sa carte au micro-foncier, et les revenus fonciers et leurs prélèvements sociaux sur la carte du foyer (ADR 024)", () => {
+    // Studio loué 9 600 € par an, 2 400 € de charges saisies : 6 720 € imposables au micro-foncier, 1 156 € de prélèvements.
+    const studio = { id: "studio", type: "bien-loue" as const, name: "Studio rue Victor-Hugo", avatar: { type: "icon" as const, value: "House", color: "#4338ca" }, locked: false }
+    const donnees = session([personne("paul"), studio], [relation("paul", "studio", "Propriétaire")], [["studio", "loyers", 9600], ["studio", "charges_foncieres", 2400]])
+    render(<ResultsPanel report={runMetaSimulation(donnees, reglesPubliees(2026))} error={null} />)
+
+    const bien = screen.getAllByRole("article").find(a => a.textContent?.includes("Studio rue Victor-Hugo"))!
+    expect(bien).toHaveTextContent("Bien loué (location nue) · micro-foncier · paul")
+    expect(rowValue(bien, "Revenu foncier imposable")).toHaveTextContent(money(6720))
+    expect(rowValue(bien, "Au réel, il serait de")).toHaveTextContent(`${money(7200)}loyers moins les charges saisies : le micro-foncier est plus favorable`)
+    expect(bien).toHaveTextContent("Le remboursement du capital d'un emprunt n'est pas compté")
+
+    const foyer = screen.getAllByRole("article").find(a => a.textContent?.includes("Foyer fiscal"))!
+    expect(rowValue(foyer, "Revenus fonciers imposables")).toHaveTextContent(`${money(6720)}micro-foncier, loyers du foyer sous ${money(15000)}`)
+    expect(rowValue(foyer, "Prélèvements sociaux")).toHaveTextContent(`− ${money(1156)}${percent(0.172)} des revenus fonciers`)
+  })
+
   it("donne le revenu fiscal de référence de chaque foyer", () => {
     render(<ResultsPanel report={makeReport()} error={null} />)
 
@@ -259,7 +277,7 @@ describe("ResultsPanel", () => {
     expect(rowValue(bilan, "Impôt sur les sociétés")).toHaveTextContent(`− ${money(2000)}`)
     expect(rowValue(bilan, "Conservé dans les sociétés")).toHaveTextContent(money(10000))
     // Sans dividendes, la ligne des prélèvements sociaux n'apparaît pas.
-    expect(within(bilan).queryByText("Prélèvements sociaux sur dividendes")).not.toBeInTheDocument()
+    expect(within(bilan).queryByText("Prélèvements sociaux")).not.toBeInTheDocument()
   })
 
   it("explique que le bénéfice conservé n'a pas encore payé l'impôt personnel", () => {

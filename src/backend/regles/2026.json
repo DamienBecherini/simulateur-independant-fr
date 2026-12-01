@@ -125,6 +125,30 @@
     "abattementBareme": 0.4,
     "csgDeductible": 0.068
   },
+  "revenusFonciers": {
+    "description": "Revenus fonciers de la location nue (ADR 024, documentation/recherche/revenus-fonciers.md) : micro-foncier ou régime réel, déficit imputable sur le revenu global, prélèvements sociaux. Mêmes règles de 2024 à 2026 ; le projet de loi de finances pour 2027 ne les change pas.",
+    "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1991",
+    "microFoncier": {
+      "description": "Micro-foncier (article 32 du CGI) : quand les loyers bruts, charges non comprises, de l'ensemble du foyer ne dépassent pas le seuil, sans prorata pour une location commencée en cours d'année ; abattement de 30 % représentatif de toutes les charges. Option pour le régime réel irrévocable trois ans.",
+      "source": "https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/10-rev_fonciers_157a160.pdf",
+      "seuil": 15000,
+      "abattement": 0.3
+    },
+    "deficit": {
+      "description": "Déficit foncier au réel (article 156, I, 3° du CGI) : imputé sur le revenu global dans la limite du plafond annuel, sauf la part due aux intérêts d'emprunt, imputés d'abord sur les loyers ; le reste se reporte sur les revenus fonciers des années suivantes, pendant la durée du report. Plafond majoré des dépenses de rénovation énergétique (passage d'une classe E, F ou G à A, B, C ou D), sans dépasser le plafond majoré, pour les dépenses payées jusqu'à la fin de l'année indiquée (2025 à l'origine, 2027 depuis la loi de finances pour 2026, art. 47).",
+      "source": "https://www.impots.gouv.fr/sites/default/files/formulaires/2044/2026/2044_5487.pdf",
+      "plafond": 10700,
+      "plafondMajore": 21400,
+      "derniereAnneeDesTravauxEnergetiques": 2027,
+      "dureeDuReport": 10
+    },
+    "prelevementsSociaux": {
+      "description": "Prélèvements sociaux sur les revenus fonciers : 17,2 % (CSG 9,2 %, CRDS 0,5 %, prélèvement de solidarité 7,5 %) ; la hausse de la CSG de la loi de financement de la sécurité sociale pour 2026 ne s'applique pas aux revenus fonciers (L136-8, IV). CSG déductible de 6,8 points, l'année de son paiement, donc l'année suivante.",
+      "source": "https://www.impots.gouv.fr/particulier/questions/je-donne-un-bien-en-location-dois-je-payer-des-prelevements-sociaux",
+      "taux": 0.172,
+      "csgDeductible": 0.068
+    }
+  },
   "hautsRevenus": {
     "description": "Contributions sur les hauts revenus (ADR 022) : la contribution exceptionnelle (CEHR) et la contribution différentielle (CDHR), calculées par foyer fiscal, en plus de l'impôt sur le revenu.",
     "contributionExceptionnelle": {

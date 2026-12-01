@@ -295,7 +295,25 @@ const PortageSchema = z.object({
   locked: z.boolean().default(false)
 })
 
-export const EntitySchema = z.union([PersonSchema, CompanySchema, MicroEntrepriseSchema, PortageSchema])
+/**
+ * Bien loué nu (voir l'ADR 024) : un logement ou un local, relié à son ou ses propriétaires par « Propriétaire ». Ce
+ * n'est pas une activité : ses loyers et ses charges font un revenu foncier, imposé dans le foyer de chaque propriétaire,
+ * au micro-foncier ou au réel. Ses flux : `loyers`, `charges_foncieres`, `interets_emprunt`, `travaux_energetiques`.
+ */
+export const BienLoueSchema = z.object({
+  id: z.string(),
+  type: z.literal("bien-loue"),
+  name: z.string().min(1, "Le nom ne peut être vide").default("Nouveau bien loué"),
+  /**
+   * Option pour le régime réel, cochée dans la fiche du bien : elle vaut pour tous les biens loués nus du foyer de son
+   * propriétaire, et engage trois ans. Absente : micro-foncier tant que les loyers du foyer ne dépassent pas le seuil.
+   */
+  optionReel: z.boolean().optional().catch(undefined),
+  avatar: AvatarSchema,
+  locked: z.boolean().default(false)
+})
+
+export const EntitySchema = z.union([PersonSchema, CompanySchema, MicroEntrepriseSchema, PortageSchema, BienLoueSchema])
 
 export const RelationshipSchema = z.object({
   id: z.string(),
@@ -303,7 +321,8 @@ export const RelationshipSchema = z.object({
   toId: z.string(),
   // « En couple » (union libre) est informatif : chaque concubin reste un foyer fiscal distinct.
   // « Salarié » va de la personne vers l'activité qui l'emploie : celle-ci supporte le coût employeur de ses salaires.
-  type: z.enum(["Marié(e)", "PACSé(e)", "En couple", "Enfant", "Président", "Gérant", "Associé", "Titulaire", "Salarié"])
+  // « Propriétaire » va de la personne vers le bien loué qu'elle possède, seule ou avec d'autres (ADR 024).
+  type: z.enum(["Marié(e)", "PACSé(e)", "En couple", "Enfant", "Président", "Gérant", "Associé", "Titulaire", "Salarié", "Propriétaire"])
 })
 
 export const FinancialFlowSchema = z.object({
@@ -331,6 +350,12 @@ export const FinancialFlowSchema = z.object({
     "deductible_expense",
     "director_remuneration",
     "dividends_payment",
+    // Bien loué nu (ADR 024) : loyers charges non comprises, charges déductibles au réel, intérêts d'emprunt (imputés
+    // d'abord sur les loyers), travaux de rénovation énergétique (qui majorent le plafond du déficit).
+    "loyers",
+    "charges_foncieres",
+    "interets_emprunt",
+    "travaux_energetiques",
     // Micro-entreprise
     "ca_micro_services_bic",
     "ca_micro_services_bnc",
@@ -508,6 +533,7 @@ export type Company = z.infer<typeof CompanySchema>
 export type MicroEntreprise = z.infer<typeof MicroEntrepriseSchema>
 export type ConditionsPortage = z.infer<typeof ConditionsPortageSchema>
 export type Portage = z.infer<typeof PortageSchema>
+export type BienLoue = z.infer<typeof BienLoueSchema>
 export type Entity = z.infer<typeof EntitySchema>
 export type Relationship = z.infer<typeof RelationshipSchema>
 export type FinancialFlow = z.infer<typeof FinancialFlowSchema>
@@ -1167,6 +1193,8 @@ export interface FoyerFiscalResult {
   /** Déclarants puis enfants rattachés. */
   personIds: string[]
   totalParts: number
+  /** Revenus fonciers de ses biens loués nus (ADR 024) ; absent sans bien loué. */
+  revenusFonciers?: RevenusFonciersDuFoyer
   /** Tout ce que le foyer encaisse sur l'année, avant impôt sur le revenu. */
   revenusEncaisses: number
   /** Base soumise au barème, après abattements et après la déduction des versements d'épargne retraite. */
@@ -1253,7 +1281,9 @@ export interface SimulationBilan {
   revenusDirects: number
   /** Cotisations salariales des salaires dont le brut est renseigné. */
   cotisationsSalariales: number
-  /** Chiffre d'affaires moins charges, plus revenus directs et cotisations salariales. */
+  /** Ce que laissent les biens loués nus : loyers moins charges, intérêts et travaux (ADR 024) ; 0 sans bien loué. */
+  revenusFonciers: number
+  /** Chiffre d'affaires moins charges, plus revenus directs, cotisations salariales et revenus fonciers. */
   revenusAvantPrelevements: number
   /** Cotisations sociales payées par les activités. */
   cotisationsSociales: number
@@ -1282,8 +1312,59 @@ export interface SimulationReport {
   activities: ActivityResult[]
   persons: PersonResult[]
   foyers: FoyerFiscalResult[]
+  /** Biens loués nus (ADR 024), chacun avec ses montants de l'année ; absent sans bien loué. */
+  biens?: BienLoueResult[]
   /** Somme des nets après impôts de tous les foyers. */
   totalNetApresImpots: number
+}
+
+/**
+ * Un bien loué nu sur l'année (ADR 024) : ses montants entiers, ses propriétaires, et ce qu'il donne au régime de leur
+ * foyer. L'imputation d'un déficit et les prélèvements sociaux se font par foyer (`FoyerFiscalResult.revenusFonciers`).
+ */
+export interface BienLoueResult {
+  entityId: string
+  name: string
+  proprietaireIds: string[]
+  loyers: number
+  charges: number
+  interets: number
+  travauxEnergetiques: number
+  /** Loyers moins charges, intérêts et travaux : le résultat au réel, et ce que le bien laisse au foyer sur l'année. */
+  resultatAuReel: number
+  /** Régime du foyer de ses propriétaires ; « mixte » quand ils sont de foyers aux régimes différents. */
+  regime: "micro" | "reel" | "mixte"
+  warnings: string[]
+}
+
+/**
+ * Les revenus fonciers d'un foyer en location nue (ADR 024) : la somme de sa part dans chaque bien, le régime, le revenu
+ * imposable ou le déficit, son imputation sur le revenu global et ce qui se reporte, les prélèvements sociaux.
+ */
+export interface RevenusFonciersDuFoyer {
+  regime: "micro" | "reel"
+  /** Au réel : par l'option d'un bien, ou parce que les loyers dépassent le seuil du micro-foncier. */
+  raisonDuReel?: "option" | "seuil"
+  loyers: number
+  charges: number
+  interets: number
+  travauxEnergetiques: number
+  /** Loyers moins charges, intérêts et travaux : au micro-foncier, pour comparer avec le régime réel. */
+  resultatAuReel: number
+  seuilDuMicroFoncier: number
+  /** Abattement du micro-foncier (0 au réel), et son taux. */
+  tauxDAbattement: number
+  abattement: number
+  /** Revenu foncier ajouté au revenu imposable (0 en cas de déficit). */
+  revenuImposable: number
+  /** Déficit imputé sur le revenu global cette année, dans la limite du plafond. */
+  deficitImpute: number
+  /** Déficit à reporter sur les revenus fonciers des années suivantes : intérêts, et ce qui dépasse le plafond. */
+  deficitReportable: number
+  /** Plafond du déficit imputable cette année (relevé par les travaux de rénovation énergétique) ; 0 au micro-foncier. */
+  plafondDuDeficit: number
+  tauxDesPrelevementsSociaux: number
+  prelevementsSociaux: number
 }
 
 /** Résultat d'une année de la session : son rapport, ou l'erreur qui l'a empêchée d'être simulée. */

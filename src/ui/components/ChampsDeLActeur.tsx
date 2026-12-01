@@ -14,6 +14,7 @@ import { ChampsDeplacements, ChampsFraisReels } from "./ChampsFrais"
 import { ChampNumerique } from "./ChampNumerique"
 import { ChampDateDeCreation, ChampHorsPlafondAnneePrecedente } from "./ChampDateDeCreation"
 import { ChampImplantationEnZone } from "./ChampImplantationEnZone"
+import { ChampOptionReel } from "./ChampOptionReel"
 import { ChampProfession } from "./ChampProfession"
 import { pourcent } from "@/backend/logic/format"
 import type { ReglesFiscales } from "@/backend/logic/regles"
@@ -216,6 +217,7 @@ function StatusSpecificFields({ entity, onChange, anneesSimulees = [], annee }: 
       )}
       {estEntrepriseOuMicro(entity) && <ChampDateDeCreation activite={entity} onChange={onChange} annee={annee} />}
       {entity.type === "micro-entreprise" && <ChampHorsPlafondAnneePrecedente activite={entity} onChange={onChange} />}
+      {entity.type === "bien-loue" && <ChampOptionReel bien={entity} onChange={onChange} seuil={reglesDeLAnneeAffichee(annee).revenusFonciers.microFoncier.seuil} />}
       {entity.type === "company" && estSocieteIS(entity.legalStatus) && <ChampsDeLaSociete societe={entity} onChange={onChange} regles={reglesDeLAnneeAffichee(annee)} />}
     </>
   )

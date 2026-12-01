@@ -89,7 +89,7 @@ function sansAnneesAbsentes(reglages: ReglagesComparateur, annees: Set<number>):
  */
 export function sansReglagesOrphelins(comparateur: Comparateur | undefined, entities: Entity[], annees: number[]): Comparateur | undefined {
   if (!comparateur) return undefined
-  const activites = new Set(entities.filter(e => e.type !== "person").map(e => e.id))
+  const activites = new Set(entities.filter(e => e.type !== "person" && e.type !== "bien-loue").map(e => e.id))
   const anneesDeLaSession = new Set(annees)
   const reglagesParActivite = Object.fromEntries(Object.entries(comparateur.reglagesParActivite).flatMap(([id, reglages]) => (activites.has(id) ? [[id, sansAnneesAbsentes(reglages, anneesDeLaSession)]] : [])))
   const activiteComparee = comparateur.activiteComparee !== undefined && activites.has(comparateur.activiteComparee) ? comparateur.activiteComparee : undefined

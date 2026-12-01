@@ -6,6 +6,7 @@ import { estSocieteIS, type ComparaisonOptions, type ComparaisonResult, type Com
 import { conditionsDuPortageEnPhrase, defaultFraisFonctionnement, libellesEpargneRetraite, libellesRepartition, posteFraisLabels, quatreTrimestresExiges, statutsFrais } from "./comparateur-options"
 import { dateDeCreationLisible, dispositifsDesAnnees, exonerationsDeZone, fluxParActeur, fraisProfessionnelsDesPersonnes, hypothesesDesExonerationsDeZone, issueDuVersementLiberatoire, libelleDeduction, libellePuissance, libelleRetenue, libelleVoiture, MOIS, lignesDesCotisations, natureActeur, nomDeLActeur, nomDuFoyer, origineDuRfr, pensionsDesPersonnes, reservesDeLAnnee, reservesDesAnnees, rfrDesAnnees, type LigneDeFlux } from "./export-commun"
 import { HYPOTHESE_DES_PENSIONS, LIBELLE_ABATTEMENT_PENSIONS, precisionDeLAbattementDesPensions } from "@/backend/logic/pensions"
+import { HYPOTHESE_DU_CAPITAL, regimeEnClair } from "@/backend/logic/revenus-fonciers-en-clair"
 import { epargneRetraiteDesFoyers, INTRODUCTION_DE_L_EPARGNE_RETRAITE } from "./epargne-retraite"
 import { TITRE_DE_LA_MISE_EN_COMMUN } from "@/backend/logic/epargne-retraite"
 import { blocDesHautsRevenus } from "@/backend/logic/hauts-revenus-en-clair"
@@ -82,6 +83,7 @@ function detailDuPlafondEpargneRetraite(person: Person): string {
 function detailDeLActeur(entity: Entity, annee: number): string {
   if (entity.type === "person") return `${entity.fiscalParts.toLocaleString("fr-FR")} part${entity.fiscalParts > 1 ? "s" : ""} fiscale${entity.fiscalParts > 1 ? "s" : ""}${detailDuPlafondEpargneRetraite(entity)}${detailDesFraisReels(entity)}`
   if (entity.type === "portage") return "Prestations facturées par une société de portage, qui verse le salaire"
+  if (entity.type === "bien-loue") return entity.optionReel ? "Location nue, option pour le régime réel" : "Location nue, micro-foncier si les loyers du foyer le permettent"
   const creee = detailCommunDesActivites(entity, annee)
   if (entity.type === "company") return `${natureDeLaSociete(entity)}${creee}`
   return `${detailDeLaMicroEntreprise(entity)}${creee}${entity.horsPlafondAnneePrecedente ? " ; au-delà des plafonds l'année d'avant la simulation" : ""}`
@@ -221,6 +223,7 @@ function sectionResultats(session: SimulationAnnuelle, report: SimulationReport 
     sousSectionHautsRevenus(session, report),
     sousSectionEpargneRetraite(session, report),
     sousSectionPensions(report),
+    sousSectionBiensLoues(session, report),
     sousSectionFraisProfessionnels(report)
   ].filter(Boolean)
   return `## Résultats ${report.annee} (règles fiscales ${report.anneeDesRegles})\n\nMontants annuels, avant les éventuelles dépenses personnelles.\n\n${sousSections.join("\n\n")}`
@@ -307,6 +310,21 @@ function sousSectionHautsRevenus(session: SimulationAnnuelle, report: Simulation
   const blocHypotheses = hypotheses.length > 0 ? `\n\nCe que ce calcul suppose :\n\n${hypotheses.join("\n")}` : ""
   return `### Hauts revenus\n\nContribution exceptionnelle (CEHR) et contribution différentielle (CDHR) des foyers dont le revenu fiscal de référence dépasse le seuil.\n\n${tableau(["Foyer (membres)", "Ligne", "Montant", "Précision"], lignes, [2])}${blocHypotheses}`
 }
+
+/** Les biens loués nus et les revenus fonciers de chaque foyer (ADR 024) ; rien sans bien loué. */
+function sousSectionBiensLoues(session: SimulationAnnuelle, report: SimulationReport): string {
+  const biens = report.biens ?? []
+  if (biens.length === 0) return ""
+  const nom = (id: string) => report.persons.find(p => p.entityId === id)?.name ?? id
+  const lignesDesBiens = biens.map(b => [echapper(b.name), echapper(b.proprietaireIds.map(nom).join(", ") || "aucun"), REGIME_DU_BIEN[b.regime], eurosEnTexteBrut(b.loyers), eurosEnTexteBrut(b.charges), eurosEnTexteBrut(b.interets), eurosEnTexteBrut(b.travauxEnergetiques), eurosEnTexteBrut(b.resultatAuReel)])
+  const foyers = report.foyers.flatMap(f => (f.revenusFonciers ? [{ f, r: f.revenusFonciers }] : []))
+  const lignesDesFoyers = foyers.map(({ f, r }) => [echapper(nomDuFoyer(session, f)), echapper(enTexteBrut(regimeEnClair(r))), eurosEnTexteBrut(r.revenuImposable), eurosEnTexteBrut(r.deficitImpute), eurosEnTexteBrut(r.deficitReportable), eurosEnTexteBrut(r.prelevementsSociaux)])
+  const parFoyer = foyers.length > 0 ? `\n\n${tableau(["Foyer (membres)", "Régime", "Revenu foncier imposable", "Déficit imputé sur le revenu global", "Déficit à reporter", "Prélèvements sociaux"], lignesDesFoyers, [2, 3, 4, 5])}` : ""
+  return `### Biens loués\n\nLocation nue : loyers charges non comprises, et le résultat au réel (loyers moins charges, intérêts et travaux). Le régime, le déficit et les prélèvements sociaux sont ceux du foyer du propriétaire. ${echapper(HYPOTHESE_DU_CAPITAL)}\n\n${tableau(["Bien", "Propriétaires", "Régime", "Loyers", "Charges", "Intérêts d'emprunt", "Travaux de rénovation énergétique", "Résultat au réel"], lignesDesBiens, [3, 4, 5, 6, 7])}${parFoyer}`
+}
+
+/** Libellé du régime d'un bien dans les exports. */
+const REGIME_DU_BIEN: Record<NonNullable<SimulationReport["biens"]>[number]["regime"], string> = { micro: "micro-foncier", reel: "réel", mixte: "selon le foyer" }
 
 /** Pensions des personnes qui en ont, et leur part de l'abattement de 10 % du foyer (ADR 023) ; rien sans pension. */
 function sousSectionPensions(report: SimulationReport): string {

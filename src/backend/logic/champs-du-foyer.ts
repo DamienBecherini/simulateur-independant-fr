@@ -7,9 +7,10 @@ import type { FoyerFiscalResult } from "../../types.js"
 
 /**
  * Les champs d'un foyer qu'une sortie peut montrer : tous, sauf ses membres, ses avertissements, le détail de son
- * épargne retraite personne par personne et celui des contributions sur les hauts revenus, écrits à part.
+ * épargne retraite personne par personne, celui des contributions sur les hauts revenus et celui des revenus fonciers
+ * (ADR 024), écrits à part.
  */
-export type ChampDuFoyer = Exclude<keyof FoyerFiscalResult, "personIds" | "warnings" | "epargneRetraite" | "hautsRevenus">
+export type ChampDuFoyer = Exclude<keyof FoyerFiscalResult, "personIds" | "warnings" | "epargneRetraite" | "hautsRevenus" | "revenusFonciers">
 
 /** Les champs qui sont des nombres : des montants en euros, et le nombre de parts. */
 export type ChampNumeriqueDuFoyer = Exclude<ChampDuFoyer, "optionDividendes">

@@ -50,7 +50,7 @@ describe("csvResultats", () => {
       "Cotisations salariales;0,00",
       "Impôt sur les sociétés;1000,00",
       "Impôt sur le revenu;1500,00",
-      "Prélèvements sociaux sur dividendes;0,00",
+      "Prélèvements sociaux;0,00",
       "Total des prélèvements;10500,00",
       "Taux global de prélèvement (%);29,2",
       "Conservé dans les sociétés;400,00",

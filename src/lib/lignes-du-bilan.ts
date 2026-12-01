@@ -35,6 +35,8 @@ const LIGNES = [
   // Les salaires au brut quand il est saisi : les cotisations salariales y sont rajoutées, pour que les trois premières
   // lignes fassent les revenus avant prélèvements, puis comptées dans les prélèvements.
   { libelle: "Salaires et autres revenus des personnes", champs: ["revenusDirects", "cotisationsSalariales"], valeur: r => r.bilan.revenusDirects + r.bilan.cotisationsSalariales, sorties: EXPORTS },
+  // Ce que laissent les biens loués nus (ADR 024) : seulement quand la simulation en a.
+  { libelle: "Revenus fonciers (loyers moins charges)", champs: ["revenusFonciers"], valeur: r => r.bilan.revenusFonciers, sorties: EXPORTS, siNonNulle: EXPORTS },
   { libelle: "Revenus avant prélèvements", champs: ["revenusAvantPrelevements"], valeur: r => r.bilan.revenusAvantPrelevements, sorties: PARTOUT },
   { libelle: "Cotisations sociales des activités", champs: ["cotisationsSociales"], valeur: r => r.bilan.cotisationsSociales, sorties: EXPORTS },
   { libelle: "Cotisations salariales", champs: ["cotisationsSalariales"], valeur: r => r.bilan.cotisationsSalariales, sorties: EXPORTS },
@@ -43,7 +45,7 @@ const LIGNES = [
   // Les contributions sur les hauts revenus (ADR 022) : à part dans les exports, réunies en une ligne à l'écran.
   { libelle: "Contribution exceptionnelle sur les hauts revenus", champs: ["contributionExceptionnelle"], valeur: r => r.bilan.contributionExceptionnelle, sorties: EXPORTS, siNonNulle: EXPORTS },
   { libelle: "Contribution différentielle sur les hauts revenus", champs: ["contributionDifferentielle"], valeur: r => r.bilan.contributionDifferentielle, sorties: EXPORTS, siNonNulle: EXPORTS },
-  { libelle: "Prélèvements sociaux sur dividendes", champs: ["prelevementsSociaux"], valeur: r => r.bilan.prelevementsSociaux, sorties: EXPORTS },
+  { libelle: "Prélèvements sociaux", champs: ["prelevementsSociaux"], valeur: r => r.bilan.prelevementsSociaux, sorties: EXPORTS },
   { libelle: "Total des prélèvements", champs: ["totalPrelevements"], valeur: r => r.bilan.totalPrelevements, sorties: PARTOUT },
   { libelle: "Taux global de prélèvement", champs: [], valeur: r => tauxGlobalDePrelevement(r.bilan.totalPrelevements, r.bilan.revenusAvantPrelevements), sorties: EXPORTS, taux: true },
   { libelle: "Conservé dans les sociétés", champs: ["resultatConserve"], valeur: r => r.bilan.resultatConserve, sorties: PARTOUT },
