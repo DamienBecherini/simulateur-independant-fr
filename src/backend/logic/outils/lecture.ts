@@ -34,7 +34,9 @@ type Reglages = Record<string, z.infer<typeof ValeurDeReglage>>
 function reglagesDUnePersonne(acteur: Person, detaille: boolean): Reglages {
   const frais = acteur.fraisReels
   const plafond = acteur.plafondEpargneRetraite
-  const resume = { partsFiscales: acteur.fiscalParts, plafondEpargneRetraite: plafond ?? null, anneeDuPlafondEpargneRetraite: plafond === undefined ? null : (acteur.anneeDuPlafondEpargneRetraite ?? null), fraisReels: frais ? `${frais.trajets.length} trajet(s), ${auCentime(frais.autresFrais)} € d'autres frais` : null }
+  // Déficits fonciers à reporter (ADR 024) : seulement quand la fiche en porte, pour ne pas allonger chaque personne.
+  const deficits: Reglages = acteur.deficitsFonciers ? { deficitsFonciers: `${auCentime(acteur.deficitsFonciers.montant)} € pour ${acteur.deficitsFonciers.annee}` } : {}
+  const resume = { partsFiscales: acteur.fiscalParts, plafondEpargneRetraite: plafond ?? null, anneeDuPlafondEpargneRetraite: plafond === undefined ? null : (acteur.anneeDuPlafondEpargneRetraite ?? null), fraisReels: frais ? `${frais.trajets.length} trajet(s), ${auCentime(frais.autresFrais)} € d'autres frais` : null, ...deficits }
   return detaille && frais ? { ...resume, trajets: JSON.stringify(frais.trajets) } : resume
 }
 

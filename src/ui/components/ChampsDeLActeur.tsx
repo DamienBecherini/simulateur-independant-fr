@@ -15,6 +15,7 @@ import { ChampNumerique } from "./ChampNumerique"
 import { ChampDateDeCreation, ChampHorsPlafondAnneePrecedente } from "./ChampDateDeCreation"
 import { ChampImplantationEnZone } from "./ChampImplantationEnZone"
 import { ChampOptionReel } from "./ChampOptionReel"
+import { ChampDeficitsFonciers } from "./ChampDeficitsFonciers"
 import { ChampProfession } from "./ChampProfession"
 import { pourcent } from "@/backend/logic/format"
 import type { ReglesFiscales } from "@/backend/logic/regles"
@@ -55,9 +56,11 @@ interface ChampsDeLActeurProps {
    * change (ConfirmationDuChangementDeStatut), jamais comme un simple champ du brouillon.
    */
   onChangerDeStatut?: (cible: StatutDUneActivite) => void
+  /** La personne est propriétaire d'un bien loué : sa fiche montre ses déficits fonciers à reporter (ADR 024). */
+  estProprietaire?: boolean
 }
 
-export function ChampsDeLActeur({ entity, onChange, anneesSimulees = [], annee, onChangerDeStatut }: ChampsDeLActeurProps) {
+export function ChampsDeLActeur({ entity, onChange, anneesSimulees = [], annee, onChangerDeStatut, estProprietaire = false }: ChampsDeLActeurProps) {
   const changerAvatar = (avatar: Partial<Avatar>) => onChange({ ...entity, avatar: { ...entity.avatar, ...avatar } })
 
   return (
@@ -68,18 +71,7 @@ export function ChampsDeLActeur({ entity, onChange, anneesSimulees = [], annee, 
         </Label>
         <Input id="name" name="name" value={entity.name || ""} onChange={e => onChange({ ...entity, name: e.target.value })} className="col-span-3" />
       </div>
-      {entity.type === "person" && (
-        <div className="grid grid-cols-4 items-center gap-4">
-          <Label htmlFor="fiscalParts" className="text-right">
-            Parts propres
-          </Label>
-          <div className="col-span-3">
-            <ChampNumerique id="fiscalParts" name="fiscalParts" step="0.5" quoi="les parts propres" value={entity.fiscalParts || 1} onChange={e => onChange({ ...entity, fiscalParts: Number.parseFloat(e.target.value) || 0 })} />
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Hors enfants reliés : leurs parts s'ajoutent automatiquement. À modifier pour un cas particulier (parent isolé, invalidité…).</p>
-          </div>
-        </div>
-      )}
-      {entity.type === "person" && <ChampPlafondEpargneRetraite personne={entity} onChange={onChange} anneesSimulees={anneesSimulees} />}
+      {entity.type === "person" && <ChampsDeLaPersonne personne={entity} onChange={onChange} anneesSimulees={anneesSimulees} estProprietaire={estProprietaire} />}
       {estEntrepriseOuMicro(entity) && <ChampDuStatut activite={entity} onChangerDeStatut={onChangerDeStatut} />}
       <StatusSpecificFields entity={entity} onChange={onChange} anneesSimulees={anneesSimulees} annee={annee} />
       <div className="grid grid-cols-4 items-center gap-4">
@@ -120,6 +112,28 @@ export function ChampsDeLActeur({ entity, onChange, anneesSimulees = [], annee, 
  * précédente si elle est simulée, sinon le minimum légal, et l'aide le dit (`texteDuPlafondSaisi`). Aucun pas imposé :
  * un montant d'avis d'impôt s'enregistre à l'euro près.
  */
+/**
+ * Les champs propres à une personne : ses parts, son plafond d'épargne retraite et, si elle possède un bien loué (ou en
+ * a déjà saisi), ses déficits fonciers à reporter (ADR 024).
+ */
+function ChampsDeLaPersonne({ personne, onChange, anneesSimulees, estProprietaire }: { personne: Person; onChange: (entity: Entity) => void; anneesSimulees: number[]; estProprietaire: boolean }) {
+  return (
+    <>
+      <div className="grid grid-cols-4 items-center gap-4">
+        <Label htmlFor="fiscalParts" className="text-right">
+          Parts propres
+        </Label>
+        <div className="col-span-3">
+          <ChampNumerique id="fiscalParts" name="fiscalParts" step="0.5" quoi="les parts propres" value={personne.fiscalParts || 1} onChange={e => onChange({ ...personne, fiscalParts: Number.parseFloat(e.target.value) || 0 })} />
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Hors enfants reliés : leurs parts s'ajoutent automatiquement. À modifier pour un cas particulier (parent isolé, invalidité…).</p>
+        </div>
+      </div>
+      <ChampPlafondEpargneRetraite personne={personne} onChange={onChange} anneesSimulees={anneesSimulees} />
+      {estProprietaire || personne.deficitsFonciers ? <ChampDeficitsFonciers personne={personne} onChange={onChange} anneesSimulees={anneesSimulees} /> : null}
+    </>
+  )
+}
+
 function ChampPlafondEpargneRetraite({ personne, onChange, anneesSimulees }: { personne: Person; onChange: (entity: Entity) => void; anneesSimulees: number[] }) {
   // Le libellé nomme l'année du plafond : celle enregistrée avec lui, ou celle où il le sera à la saisie.
   const texte = texteDuPlafondSaisi(anneesSimulees, anneeDuChampDuPlafond(personne, anneesSimulees))

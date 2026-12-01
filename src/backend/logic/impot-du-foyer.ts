@@ -12,7 +12,7 @@ import { fraisReelsDeLaPersonne } from "./frais-kilometriques.js"
 import { abattementsDesPensions } from "./pensions.js"
 import { revenusFonciersArrondis, revenusFonciersDuFoyer, type PartDUnBien } from "./revenus-fonciers.js"
 import type { ReglesFiscales } from "./regles.js"
-import { anneeSimulee, encaisse, revenusDe, somme, total, type Contexte } from "./routage-des-flux.js"
+import { anneeSimulee, encaisse, revenusDe, somme, total, type Contexte, type HeritageFoncier } from "./routage-des-flux.js"
 
 /** La personne de la session qui porte cet identifiant. */
 function personneDe(ctx: Contexte, personId: string): Person | undefined {
@@ -117,7 +117,27 @@ function champsFonciers(fonciers: RevenusFonciersDuFoyer | null): Pick<FoyerFisc
 
 /** Les revenus fonciers d'un foyer cette année, ou `null` sans bien loué (ADR 024). */
 function revenusFonciersDe(ctx: Contexte, foyer: Foyer): RevenusFonciersDuFoyer | null {
-  return revenusFonciersDuFoyer(partsDesBiens(ctx, foyer), anneeSimulee(ctx), ctx.regles.revenusFonciers)
+  return revenusFonciersDuFoyer(partsDesBiens(ctx, foyer), anneeSimulee(ctx), ctx.regles.revenusFonciers, heritageFoncierDuFoyer(ctx, foyer))
+}
+
+/**
+ * Ce que le foyer reçoit de l'année précédente en revenus fonciers : celle-ci dans la session, les déficits et la CSG
+ * déductible de chacun de ses membres (rangés sous le premier déclarant de leur foyer d'alors) ; sinon, pour l'année de
+ * la fiche, les déficits saisis sur ses membres (case 4BD), supposés nés l'année d'avant (ADR 024).
+ */
+function heritageFoncierDuFoyer(ctx: Contexte, foyer: Foyer): HeritageFoncier {
+  const membres = [...foyer.declarantIds, ...foyer.enfantIds]
+  const recu = ctx.annee.revenusFonciers
+  if (recu) {
+    const parts = membres.flatMap(id => (recu.parPersonne[id] ? [recu.parPersonne[id]] : []))
+    return { deficits: parts.flatMap(p => p.deficits), csgDeductible: somme(parts, p => p.csgDeductible) }
+  }
+  const annee = anneeSimulee(ctx)
+  const deficits = membres.flatMap(id => {
+    const saisis = personneDe(ctx, id)?.deficitsFonciers
+    return saisis && saisis.annee === annee && saisis.montant > 0 ? [{ annee: annee - 1, montant: saisis.montant }] : []
+  })
+  return { deficits, csgDeductible: 0 }
 }
 
 /** Les pensions de l'année d'une personne, de retraite et autres, au montant net imposable. */
@@ -237,7 +257,8 @@ function revenusDuFoyer(ctx: Contexte, foyer: Foyer) {
   // que les biens laissent sur l'année (loyers moins charges, intérêts et travaux) entre dans l'encaissé.
   const fonciers = revenusFonciersDe(ctx, foyer)
   if (fonciers) {
-    cumul.baseBareme += fonciers.revenuImposable - fonciers.deficitImpute
+    // La CSG déductible payée cette année sur les revenus fonciers de l'année précédente se retire aussi du revenu global.
+    cumul.baseBareme += fonciers.revenuImposable - fonciers.deficitImpute - fonciers.csgDeductible
     cumul.encaisse += fonciers.resultatAuReel
   }
   return { ...cumul, professionnels, fonciers }

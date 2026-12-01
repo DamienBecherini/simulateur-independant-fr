@@ -4,6 +4,7 @@
 
 import type { BienLoueResult, FoyerFiscalResult, RevenusFonciersDuFoyer } from "../../types.js"
 import { euros, pourcent } from "./format.js"
+import { totalDesDeficits } from "./revenus-fonciers.js"
 
 /** Une ligne : libellé, montant déjà écrit, précision facultative. */
 export interface LigneFonciere {
@@ -70,9 +71,12 @@ export function lignesFoncieresDuFoyer(foyer: Pick<FoyerFiscalResult, "revenusFo
   const r = foyer.revenusFonciers
   if (!r) return { lignes: [], informations: [] }
   const lignes: LigneFonciere[] = []
-  if (r.revenuImposable > 0 || r.deficitImpute === 0) lignes.push({ libelle: "Revenus fonciers imposables", valeur: euros(r.revenuImposable), precision: regimeEnClair(r) })
+  const apresReport = r.deficitsAnterieursImputes > 0 ? ` ; après ${euros(r.deficitsAnterieursImputes)} de déficit des années précédentes` : ""
+  if (r.loyers > 0 && (r.revenuImposable > 0 || r.deficitImpute === 0)) lignes.push({ libelle: "Revenus fonciers imposables", valeur: euros(r.revenuImposable), precision: `${regimeEnClair(r)}${apresReport}` })
   if (r.deficitImpute > 0) lignes.push({ libelle: "Déficit foncier imputé", valeur: moins(r.deficitImpute), precision: `sur le revenu global ; plafond de ${euros(r.plafondDuDeficit)} cette année` })
-  if (r.deficitReportable > 0) lignes.push({ libelle: "Déficit foncier à reporter", valeur: euros(r.deficitReportable), precision: "sur les revenus fonciers des 10 années suivantes ; le simulateur ne le reporte pas encore" })
+  const aReporter = totalDesDeficits(r.deficitsRestants)
+  if (aReporter > 0) lignes.push({ libelle: "Déficits fonciers à reporter", valeur: euros(aReporter), precision: "sur les revenus fonciers des 10 années qui suivent chacun, les plus anciens d'abord" })
+  if (r.csgDeductible > 0) lignes.push({ libelle: "CSG déductible de l'année précédente", valeur: moins(r.csgDeductible), precision: "payée cette année sur les revenus fonciers de l'année d'avant, déduite du revenu global" })
   const informations = r.deficitImpute > 0 ? [`Pour garder la déduction du déficit, le bien doit rester loué jusqu'au 31 décembre ${annee + 3}.`] : []
   return { lignes, informations }
 }

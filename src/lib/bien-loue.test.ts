@@ -57,13 +57,13 @@ describe("bien loué dans les exports", () => {
     const texte = rapportMarkdown({ session: donnees, report, comparaison: null, date: new Date(2026, 11, 1) })
     expect(texte).toContain("### Biens loués")
     expect(texte).toContain("| Studio | Paul | micro-foncier | 9 600 € | 2 400 € | 0 € | 0 € | 7 200 € |")
-    expect(texte).toMatch(/\| Paul \| micro-foncier, loyers du foyer sous 15 000 € \| 6 720 € \| 0 € \| 0 € \| 1 156 € \|/)
+    expect(texte).toMatch(/\| Paul \| micro-foncier, loyers du foyer sous 15 000 € \| 6 720 € \| 0 € \| 0 € \| 0 € \| 0 € \| 1 156 € \|/)
   })
 
   it("le CSV a les mêmes deux tableaux, et le bilan une ligne de revenus fonciers", () => {
     const csv = csvResultats(donnees, report)
     expect(csv).toContain("Bien loué;Propriétaires;Régime;Loyers;Charges;Intérêts d'emprunt;Travaux de rénovation énergétique;Résultat au réel\r\nStudio;Paul;micro;9600,00;2400,00;0,00;0,00;7200,00")
-    expect(csv).toContain("Revenus fonciers du foyer;Régime;Revenu foncier imposable;Déficit imputé sur le revenu global;Déficit à reporter;Prélèvements sociaux\r\nPaul;micro;6720,00;0,00;0,00;1156,00")
+    expect(csv).toContain("Revenus fonciers du foyer;Régime;Revenu foncier imposable;Déficits antérieurs imputés;Déficit imputé sur le revenu global;Déficits à reporter;CSG déductible de l'année précédente;Prélèvements sociaux\r\nPaul;micro;6720,00;0,00;0,00;0,00;0,00;1156,00")
     expect(csv).toContain("Revenus fonciers (loyers moins charges);7200,00")
     expect(csv).toContain("Prélèvements sociaux;1156,00")
   })

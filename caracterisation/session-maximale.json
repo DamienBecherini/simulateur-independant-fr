@@ -637,8 +637,17 @@
       "revenusFonciers": {
        "abattement": 0,
        "charges": 540,
+       "csgDeductible": 0,
+       "csgDeductibleAnneeSuivante": 0,
        "deficitImpute": 396,
        "deficitReportable": 0,
+       "deficitsAnterieursImputes": 0,
+       "deficitsRestants": [
+        {
+         "annee": 2023,
+         "montant": 1500
+        }
+       ],
        "interets": 1800,
        "loyers": 2304,
        "plafondDuDeficit": 11060,
@@ -746,8 +755,12 @@
       "revenusFonciers": {
        "abattement": 43,
        "charges": 0,
+       "csgDeductible": 0,
+       "csgDeductibleAnneeSuivante": 7,
        "deficitImpute": 0,
        "deficitReportable": 0,
+       "deficitsAnterieursImputes": 0,
+       "deficitsRestants": [],
        "interets": 0,
        "loyers": 144,
        "plafondDuDeficit": 0,
@@ -1460,14 +1473,14 @@
      "cotisationsSalariales": 2352,
      "cotisationsSociales": 24196,
      "impotSocietes": 2481,
-     "impotSurLeRevenu": 223534,
+     "impotSurLeRevenu": 223530,
      "nonRattache": 7618,
      "prelevementsSociaux": 19,
      "resultatConserve": 12421,
      "revenusAvantPrelevements": 651267,
      "revenusDirects": 575200,
      "revenusFonciers": -280,
-     "totalPrelevements": 254822
+     "totalPrelevements": 254818
     },
     "foyers": [
      {
@@ -1554,8 +1567,17 @@
       "revenusFonciers": {
        "abattement": 0,
        "charges": 600,
+       "csgDeductible": 0,
+       "csgDeductibleAnneeSuivante": 0,
        "deficitImpute": 440,
        "deficitReportable": 0,
+       "deficitsAnterieursImputes": 0,
+       "deficitsRestants": [
+        {
+         "annee": 2023,
+         "montant": 1500
+        }
+       ],
        "interets": 2000,
        "loyers": 2560,
        "plafondDuDeficit": 11100,
@@ -1659,13 +1681,13 @@
          "jusquA": 660000,
          "taux": 0.83
         },
-        "impositionMinimale": 61596,
-        "impotSurLeRevenu": 223384,
+        "impositionMinimale": 61590,
+        "impotSurLeRevenu": 223380,
         "majorations": 12500,
         "montant": 0,
         "partDeLAcompte": 0.95,
         "personnesACharge": 0,
-        "revenuDeReference": 574662,
+        "revenuDeReference": 574655,
         "seuil": 500000,
         "tauxMinimal": 0.2
        },
@@ -1678,7 +1700,7 @@
         "tranches": [
          {
           "aPartirDe": 500000,
-          "base": 74662,
+          "base": 74655,
           "montant": 2240,
           "taux": 0.03
          }
@@ -1686,8 +1708,8 @@
        },
        "situation": "couple"
       },
-      "impotSurLeRevenu": 223384,
-      "netApresImpots": 350106,
+      "impotSurLeRevenu": 223380,
+      "netApresImpots": 350110,
       "optionDividendes": null,
       "personIds": [
        "p-chloe",
@@ -1695,15 +1717,19 @@
       ],
       "prelevementsSociaux": 19,
       "resultatConserve": 0,
-      "revenuFiscalDeReference": 574662,
-      "revenuImposableGlobal": 574662,
+      "revenuFiscalDeReference": 574655,
+      "revenuImposableGlobal": 574655,
       "revenusAvantPrelevements": 583130,
       "revenusEncaisses": 575749,
       "revenusFonciers": {
        "abattement": 48,
        "charges": 0,
+       "csgDeductible": 7,
+       "csgDeductibleAnneeSuivante": 8,
        "deficitImpute": 0,
        "deficitReportable": 0,
+       "deficitsAnterieursImputes": 0,
+       "deficitsRestants": [],
        "interets": 0,
        "loyers": 160,
        "plafondDuDeficit": 0,
@@ -1717,7 +1743,7 @@
        "travauxEnergetiques": 0
       },
       "totalParts": 1.5,
-      "totalPrelevements": 233024,
+      "totalPrelevements": 233020,
       "warnings": []
      }
     ],
@@ -1825,7 +1851,7 @@
       "revenusDirects": 560000
      }
     ],
-    "totalNetApresImpots": 376407
+    "totalNetApresImpots": 376411
    }
   },
   {
@@ -2430,14 +2456,14 @@
      "cotisationsSalariales": 2587,
      "cotisationsSociales": 24970,
      "impotSocietes": 2808,
-     "impotSurLeRevenu": 249685,
+     "impotSurLeRevenu": 249681,
      "nonRattache": 8379,
      "prelevementsSociaux": 21,
      "resultatConserve": 14253,
      "revenusAvantPrelevements": 717061,
      "revenusDirects": 632720,
      "revenusFonciers": -308,
-     "totalPrelevements": 284053
+     "totalPrelevements": 284049
     },
     "foyers": [
      {
@@ -2545,8 +2571,17 @@
       "revenusFonciers": {
        "abattement": 0,
        "charges": 660,
+       "csgDeductible": 0,
+       "csgDeductibleAnneeSuivante": 0,
        "deficitImpute": 484,
        "deficitReportable": 0,
+       "deficitsAnterieursImputes": 0,
+       "deficitsRestants": [
+        {
+         "annee": 2023,
+         "montant": 1500
+        }
+       ],
        "interets": 2200,
        "loyers": 2816,
        "plafondDuDeficit": 11140,
@@ -2670,13 +2705,13 @@
          "jusquA": 660000,
          "taux": 0.83
         },
-        "impositionMinimale": 109513,
-        "impotSurLeRevenu": 249520,
+        "impositionMinimale": 109506,
+        "impotSurLeRevenu": 249516,
         "majorations": 12500,
         "montant": 0,
         "partDeLAcompte": 0.95,
         "personnesACharge": 0,
-        "revenuDeReference": 632742,
+        "revenuDeReference": 632734,
         "seuil": 500000,
         "tauxMinimal": 0.2
        },
@@ -2684,7 +2719,7 @@
         "bond": 1.5,
         "montant": 3982,
         "revenusPrecedents": {
-         "n1": 574662,
+         "n1": 574655,
          "n2": 517180
         },
         "sansLissage": 3982,
@@ -2692,7 +2727,7 @@
         "tranches": [
          {
           "aPartirDe": 500000,
-          "base": 132742,
+          "base": 132734,
           "montant": 3982,
           "taux": 0.03
          }
@@ -2700,8 +2735,8 @@
        },
        "situation": "couple"
       },
-      "impotSurLeRevenu": 249520,
-      "netApresImpots": 380460,
+      "impotSurLeRevenu": 249516,
+      "netApresImpots": 380464,
       "optionDividendes": null,
       "personIds": [
        "p-chloe",
@@ -2709,15 +2744,19 @@
       ],
       "prelevementsSociaux": 21,
       "resultatConserve": 0,
-      "revenuFiscalDeReference": 632742,
-      "revenuImposableGlobal": 632742,
+      "revenuFiscalDeReference": 632734,
+      "revenuImposableGlobal": 632734,
       "revenusAvantPrelevements": 641453,
       "revenusEncaisses": 633983,
       "revenusFonciers": {
        "abattement": 53,
        "charges": 0,
+       "csgDeductible": 8,
+       "csgDeductibleAnneeSuivante": 8,
        "deficitImpute": 0,
        "deficitReportable": 0,
+       "deficitsAnterieursImputes": 0,
+       "deficitsRestants": [],
        "interets": 0,
        "loyers": 176,
        "plafondDuDeficit": 0,
@@ -2731,7 +2770,7 @@
        "travauxEnergetiques": 0
       },
       "totalParts": 1.5,
-      "totalPrelevements": 260993,
+      "totalPrelevements": 260988,
       "warnings": []
      }
     ],
@@ -2839,7 +2878,7 @@
       "revenusDirects": 616000
      }
     ],
-    "totalNetApresImpots": 410377
+    "totalNetApresImpots": 410381
    }
   }
  ],
@@ -5070,10 +5109,10 @@
    "resultat": {
     "couples": [
      {
-      "impotSurLeRevenuActuel": 223534,
-      "impotSurLeRevenuMaries": 207610,
-      "netApresImpotsActuel": 376407,
-      "netApresImpotsMaries": 391961,
+      "impotSurLeRevenuActuel": 223530,
+      "impotSurLeRevenuMaries": 207607,
+      "netApresImpotsActuel": 376411,
+      "netApresImpotsMaries": 391964,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -5088,8 +5127,8 @@
        "cotisationsSociales": 29336,
        "dividendes": 519,
        "impotSocietes": 92,
-       "impotSurLeRevenu": 223534,
-       "netApresImpots": 390033,
+       "impotSurLeRevenu": 223530,
+       "netApresImpots": 390037,
        "prelevementsSociaux": 105,
        "remunerationNette": 23200,
        "trimestres": 4
@@ -5099,8 +5138,8 @@
        "cotisationsSociales": 29336,
        "dividendes": 519,
        "impotSocietes": 92,
-       "impotSurLeRevenu": 223534,
-       "netApresImpots": 390033,
+       "impotSurLeRevenu": 223530,
+       "netApresImpots": 390037,
        "prelevementsSociaux": 105,
        "remunerationNette": 23200,
        "trimestres": 4
@@ -5114,8 +5153,8 @@
         "cotisationsSociales": 27699,
         "dividendes": 27697,
         "impotSocietes": 4888,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 386874,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 386878,
         "prelevementsSociaux": 105,
         "remunerationNette": 0,
         "trimestres": 4
@@ -5125,8 +5164,8 @@
         "cotisationsSociales": 27936,
         "dividendes": 23697,
         "impotSocietes": 4182,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 387343,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 387347,
         "prelevementsSociaux": 105,
         "remunerationNette": 4000,
         "trimestres": 4
@@ -5136,8 +5175,8 @@
         "cotisationsSociales": 28203,
         "dividendes": 19216,
         "impotSocietes": 3391,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 387867,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 387871,
         "prelevementsSociaux": 105,
         "remunerationNette": 8000,
         "trimestres": 4
@@ -5147,8 +5186,8 @@
         "cotisationsSociales": 28488,
         "dividendes": 14463,
         "impotSocietes": 2552,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 388420,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 388424,
         "prelevementsSociaux": 105,
         "remunerationNette": 12000,
         "trimestres": 4
@@ -5158,8 +5197,8 @@
         "cotisationsSociales": 28780,
         "dividendes": 9628,
         "impotSocietes": 1699,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 388982,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 388986,
         "prelevementsSociaux": 105,
         "remunerationNette": 16000,
         "trimestres": 4
@@ -5169,8 +5208,8 @@
         "cotisationsSociales": 29083,
         "dividendes": 4647,
         "impotSocietes": 820,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 389558,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 389562,
         "prelevementsSociaux": 105,
         "remunerationNette": 20000,
         "trimestres": 4
@@ -5180,8 +5219,8 @@
         "cotisationsSociales": 29328,
         "dividendes": 650,
         "impotSocietes": 115,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 390018,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 390022,
         "prelevementsSociaux": 105,
         "remunerationNette": 23100,
         "trimestres": 4
@@ -5191,8 +5230,8 @@
         "cotisationsSociales": 29490,
         "dividendes": 128,
         "impotSocietes": 23,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 390012,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 390016,
         "prelevementsSociaux": 41,
         "remunerationNette": 23500,
         "trimestres": 4
@@ -5206,8 +5245,8 @@
        "cotisationsSociales": 33502,
        "dividendes": 75,
        "impotSocietes": 13,
-       "impotSurLeRevenu": 223534,
-       "netApresImpots": 385907,
+       "impotSurLeRevenu": 223530,
+       "netApresImpots": 385911,
        "prelevementsSociaux": 19,
        "remunerationNette": 19500,
        "trimestres": 4
@@ -5217,8 +5256,8 @@
        "cotisationsSociales": 33502,
        "dividendes": 75,
        "impotSocietes": 13,
-       "impotSurLeRevenu": 223534,
-       "netApresImpots": 385907,
+       "impotSurLeRevenu": 223530,
+       "netApresImpots": 385911,
        "prelevementsSociaux": 19,
        "remunerationNette": 19500,
        "trimestres": 4
@@ -5232,8 +5271,8 @@
         "cotisationsSociales": 19229,
         "dividendes": 28782,
         "impotSocietes": 5079,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 366407,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 366411,
         "prelevementsSociaux": 19,
         "remunerationNette": 0,
         "trimestres": 0
@@ -5243,8 +5282,8 @@
         "cotisationsSociales": 22157,
         "dividendes": 22893,
         "impotSocietes": 4040,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 370407,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 370411,
         "prelevementsSociaux": 19,
         "remunerationNette": 4000,
         "trimestres": 2
@@ -5254,8 +5293,8 @@
         "cotisationsSociales": 24206,
         "dividendes": 18771,
         "impotSocietes": 3313,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 373207,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 373211,
         "prelevementsSociaux": 19,
         "remunerationNette": 6800,
         "trimestres": 4
@@ -5265,8 +5304,8 @@
         "cotisationsSociales": 27134,
         "dividendes": 12883,
         "impotSocietes": 2273,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 377207,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 377211,
         "prelevementsSociaux": 19,
         "remunerationNette": 10800,
         "trimestres": 4
@@ -5276,8 +5315,8 @@
         "cotisationsSociales": 30062,
         "dividendes": 6994,
         "impotSocietes": 1234,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 381207,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 381211,
         "prelevementsSociaux": 19,
         "remunerationNette": 14800,
         "trimestres": 4
@@ -5287,8 +5326,8 @@
         "cotisationsSociales": 32989,
         "dividendes": 1106,
         "impotSocietes": 195,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 385207,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 385211,
         "prelevementsSociaux": 19,
         "remunerationNette": 18800,
         "trimestres": 4
@@ -5298,8 +5337,8 @@
         "cotisationsSociales": 33502,
         "dividendes": 75,
         "impotSocietes": 13,
-        "impotSurLeRevenu": 223534,
-        "netApresImpots": 385907,
+        "impotSurLeRevenu": 223530,
+        "netApresImpots": 385911,
         "prelevementsSociaux": 19,
         "remunerationNette": 19500,
         "trimestres": 4
@@ -5319,9 +5358,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 13,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "SASU, rémunération optimisée, sans épargne retraite",
-      "netApresImpots": 385907,
+      "netApresImpots": 385911,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 33861.2,
@@ -5382,7 +5421,7 @@
       "revenusAvantPrelevements": 651267,
       "statut": "SASU",
       "telleQueSaisie": false,
-      "totalPrelevements": 259308,
+      "totalPrelevements": 259304,
       "warnings": [
        "Dividendes versés sans associé : non routés vers un foyer. Reliez une personne à la société par « Associé » ; son président n'en reçoit que s'il est aussi associé."
       ]
@@ -5399,9 +5438,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 92,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "EURL",
-      "netApresImpots": 390033,
+      "netApresImpots": 390037,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 33911.2,
@@ -5463,7 +5502,7 @@
       "revenusAvantPrelevements": 651317,
       "statut": "EURL",
       "telleQueSaisie": false,
-      "totalPrelevements": 255307,
+      "totalPrelevements": 255303,
       "warnings": []
      },
      {
@@ -5480,9 +5519,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 0,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "EI au réel",
-      "netApresImpots": 390556,
+      "netApresImpots": 390560,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -5513,7 +5552,7 @@
       "revenusAvantPrelevements": 652167,
       "statut": "EI",
       "telleQueSaisie": false,
-      "totalPrelevements": 255634,
+      "totalPrelevements": 255630,
       "warnings": [
        "« Alice Martin » est titulaire de plusieurs entreprises en nom propre (« Martin Conseil », « Alice Formations ») : une personne n'a qu'une entreprise individuelle, qui réunit toutes ses activités. Le régime micro de l'une et le régime réel de l'autre sont calculés côte à côte, chacun de son côté."
       ]
@@ -5534,9 +5573,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 0,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 393477,
+      "netApresImpots": 393481,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -5566,7 +5605,7 @@
       "revenusAvantPrelevements": 653317,
       "statut": "micro",
       "telleQueSaisie": false,
-      "totalPrelevements": 253862,
+      "totalPrelevements": 253858,
       "warnings": [
        "Franchise en base de TVA perdue (prestations de services 44 800 € pour un seuil de 41 250 €) : la TVA est due dès le jour du dépassement. Le simulateur ne calcule pas la TVA : il considère les montants saisis comme hors taxe. Chiffre d'affaires réuni de « Martin Conseil » et « Alice Formations », micro-entreprises du même titulaire.",
        "« Alice Martin » est titulaire de plusieurs entreprises en nom propre (« Martin Conseil », « Alice Formations ») : une personne n'a qu'une entreprise individuelle, qui réunit toutes ses activités. Les plafonds du régime micro et de la franchise de TVA sont calculés sur le chiffre d'affaires réuni de ses micro-entreprises."
@@ -5588,9 +5627,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 0,
-      "impotSurLeRevenu": 224260,
+      "impotSurLeRevenu": 224256,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 392751,
+      "netApresImpots": 392755,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -5620,7 +5659,7 @@
       "revenusAvantPrelevements": 653317,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
-      "totalPrelevements": 254588,
+      "totalPrelevements": 254584,
       "warnings": [
        "Franchise en base de TVA perdue (prestations de services 44 800 € pour un seuil de 41 250 €) : la TVA est due dès le jour du dépassement. Le simulateur ne calcule pas la TVA : il considère les montants saisis comme hors taxe. Chiffre d'affaires réuni de « Martin Conseil » et « Alice Formations », micro-entreprises du même titulaire.",
        "Versement libératoire : il n'est ouvert que si le revenu fiscal de référence 2023 du foyer ne dépasse pas 71 993 € pour 2,5 part(s). Ajoutez l'année 2023 à la simulation pour qu'il soit calculé, ou renseignez-le dans la fiche de la micro-entreprise.",
@@ -5644,9 +5683,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 0,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "Portage salarial",
-      "netApresImpots": 380481,
+      "netApresImpots": 380485,
       "nonRetenue": "portageSalaries",
       "portageNonRetenu": "salaries",
       "prelevementsSociaux": 19,
@@ -5677,7 +5716,7 @@
       "revenusAvantPrelevements": 645697,
       "statut": "portage",
       "telleQueSaisie": false,
-      "totalPrelevements": 257898,
+      "totalPrelevements": 257894,
       "warnings": [
        "Un salarié porté n'emploie personne : le coût des salariés de l'activité n'est pas compté dans cette colonne, qui n'est pas retenue.",
        "Conditions typiques d'une société de portage (frais de gestion de 7 %, CDI) : à remplacer par celles de la vôtre.",
@@ -5688,11 +5727,11 @@
     "situationSaisie": {
      "beneficeGarde": 14061,
      "libelle": "SASU",
-     "netApresImpots": 376407,
+     "netApresImpots": 376411,
      "repartition": {
       "contributionsHautsRevenus": 2240,
       "dividendes": 0,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "prelevementsSociaux": 19,
       "remunerationNette": 10000,
       "resultatConserve": 14060.52
@@ -5708,10 +5747,10 @@
    "resultat": {
     "couples": [
      {
-      "impotSurLeRevenuActuel": 223534,
-      "impotSurLeRevenuMaries": 207610,
-      "netApresImpotsActuel": 376407,
-      "netApresImpotsMaries": 391961,
+      "impotSurLeRevenuActuel": 223530,
+      "impotSurLeRevenuMaries": 207607,
+      "netApresImpotsActuel": 376411,
+      "netApresImpotsMaries": 391964,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -5743,9 +5782,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "SASU",
-      "netApresImpots": 376407,
+      "netApresImpots": 376411,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": -293.65,
@@ -5802,7 +5841,7 @@
       "revenusAvantPrelevements": 651287,
       "statut": "SASU",
       "telleQueSaisie": false,
-      "totalPrelevements": 253496,
+      "totalPrelevements": 253492,
       "warnings": [
        "La société est déficitaire de 294 € : les charges et la rémunération (cotisations comprises) dépassent le chiffre d'affaires."
       ]
@@ -5827,9 +5866,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "EURL, répartition sur mesure, épargne retraite au maximum",
-      "netApresImpots": 376407,
+      "netApresImpots": 376411,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": -313.65,
@@ -5887,7 +5926,7 @@
       "revenusAvantPrelevements": 651267,
       "statut": "EURL",
       "telleQueSaisie": false,
-      "totalPrelevements": 254822,
+      "totalPrelevements": 254818,
       "warnings": [
        "La société est déficitaire de 1 640 € : les charges et la rémunération (cotisations comprises) dépassent le chiffre d'affaires.",
        "Cotisations minimales du gérant appliquées : le revenu est trop faible, une partie des cotisations (retraite de base, indemnités journalières, invalidité-décès) est due sur une assiette minimale, soit 1 022 € de plus. Elles sont dues même sans revenu, et valident 3 trimestres de retraite."
@@ -5916,9 +5955,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "EI au réel",
-      "netApresImpots": 375705,
+      "netApresImpots": 375709,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -5949,7 +5988,7 @@
       "revenusAvantPrelevements": 652117,
       "statut": "EI",
       "telleQueSaisie": false,
-      "totalPrelevements": 254734,
+      "totalPrelevements": 254730,
       "warnings": [
        "Cotisations minimales des indépendants appliquées : le revenu est trop faible, une partie des cotisations (retraite de base, indemnités journalières, invalidité-décès) est due sur une assiette minimale, soit 1 120 € de plus. Elles sont dues même sans revenu, et valident 3 trimestres de retraite.",
        "L'entreprise est déficitaire de 701 €, cotisations comprises : le déficit est imputé sur les autres revenus du foyer ; son report sur les années suivantes n'est pas modélisé.",
@@ -5981,9 +6020,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 378163,
+      "netApresImpots": 378167,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -6013,7 +6052,7 @@
       "revenusAvantPrelevements": 653337,
       "statut": "micro",
       "telleQueSaisie": false,
-      "totalPrelevements": 253496,
+      "totalPrelevements": 253492,
       "warnings": [
        "« Bob Martin » est titulaire de plusieurs entreprises en nom propre (« Martin Bois », « Bob Réparations ») : une personne n'a qu'une entreprise individuelle, qui réunit toutes ses activités. Le régime micro de l'une et le régime réel de l'autre sont calculés côte à côte, chacun de son côté."
       ]
@@ -6043,9 +6082,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 378163,
+      "netApresImpots": 378167,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -6075,7 +6114,7 @@
       "revenusAvantPrelevements": 653337,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
-      "totalPrelevements": 253496,
+      "totalPrelevements": 253492,
       "warnings": [
        "Versement libératoire : il n'est ouvert que si le revenu fiscal de référence 2023 du foyer ne dépasse pas 71 993 € pour 2,5 part(s). Ajoutez l'année 2023 à la simulation pour qu'il soit calculé, ou renseignez-le dans la fiche de la micro-entreprise.",
        "« Bob Martin » est titulaire de plusieurs entreprises en nom propre (« Martin Bois », « Bob Réparations ») : une personne n'a qu'une entreprise individuelle, qui réunit toutes ses activités. Le régime micro de l'une et le régime réel de l'autre sont calculés côte à côte, chacun de son côté."
@@ -6107,9 +6146,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "Portage salarial",
-      "netApresImpots": 377693,
+      "netApresImpots": 377697,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -6139,7 +6178,7 @@
       "revenusAvantPrelevements": 654167,
       "statut": "portage",
       "telleQueSaisie": false,
-      "totalPrelevements": 254673,
+      "totalPrelevements": 254669,
       "warnings": [
        "Conditions typiques d'une société de portage (frais de gestion de 7 %, CDI) : à remplacer par celles de la vôtre."
       ]
@@ -6147,12 +6186,12 @@
     ],
     "situationSaisie": {
      "libelle": "EURL",
-     "netApresImpots": 376407,
+     "netApresImpots": 376411,
      "perteConservee": 1639.86,
      "repartition": {
       "contributionsHautsRevenus": 2240,
       "dividendes": 0,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "prelevementsSociaux": 19,
       "remunerationNette": 0,
       "resultatConserve": -1639.86
@@ -6171,10 +6210,10 @@
    "resultat": {
     "couples": [
      {
-      "impotSurLeRevenuActuel": 223534,
-      "impotSurLeRevenuMaries": 207610,
-      "netApresImpotsActuel": 376407,
-      "netApresImpotsMaries": 391961,
+      "impotSurLeRevenuActuel": 223530,
+      "impotSurLeRevenuMaries": 207607,
+      "netApresImpotsActuel": 376411,
+      "netApresImpotsMaries": 391964,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -6199,9 +6238,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "SASU",
-      "netApresImpots": 381466,
+      "netApresImpots": 381470,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": -1613.2,
@@ -6262,7 +6301,7 @@
       "revenusAvantPrelevements": 650417,
       "statut": "SASU",
       "telleQueSaisie": false,
-      "totalPrelevements": 250526,
+      "totalPrelevements": 250522,
       "warnings": [
        "Aucune rémunération retenue, au lieu des 9 000 € choisis : en SASU, l'activité ne dégage pas de bénéfice à verser.",
        "Année de création (avril 2025, 9 mois d'activité) : taux réduit d'impôt sur les sociétés (15 %) jusqu'à 31 875 € de bénéfice (42 500 € réduits à 9 mois). Le premier exercice est compté sur l'année civile ; une société peut aussi clore son premier exercice l'année suivante, ce que le simulateur ne modélise pas.",
@@ -6285,9 +6324,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "EURL",
-      "netApresImpots": 381466,
+      "netApresImpots": 381470,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": -1613.2,
@@ -6349,7 +6388,7 @@
       "revenusAvantPrelevements": 650417,
       "statut": "EURL",
       "telleQueSaisie": false,
-      "totalPrelevements": 255176,
+      "totalPrelevements": 255172,
       "warnings": [
        "Aucune rémunération retenue, au lieu des 9 000 € choisis : en EURL, l'activité ne dégage pas de bénéfice à verser.",
        "Année de création (avril 2025, 9 mois d'activité) : les cotisations se calculent sur un plafond de la sécurité sociale réduit aux mois d'activité, 35 325 €. Minimum d'invalidité-décès réduit à 9 mois (lecture de l'article R613-17, à confirmer) ; minimum des indemnités journalières et formation professionnelle entiers, comme le prévoit l'Urssaf. Société : taux réduit d'impôt sur les sociétés (15 %) jusqu'à 31 875 € de bénéfice (42 500 € réduits à 9 mois). Le premier exercice est compté sur l'année civile ; une société peut aussi clore son premier exercice l'année suivante, ce que le simulateur ne modélise pas.",
@@ -6370,9 +6409,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "EI au réel",
-      "netApresImpots": 376407,
+      "netApresImpots": 376411,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -6403,7 +6442,7 @@
       "revenusAvantPrelevements": 651267,
       "statut": "EI",
       "telleQueSaisie": true,
-      "totalPrelevements": 254822,
+      "totalPrelevements": 254818,
       "warnings": [
        "Année de création (avril 2025, 9 mois d'activité) : les cotisations se calculent sur un plafond de la sécurité sociale réduit aux mois d'activité, 35 325 €. Minimum d'invalidité-décès réduit à 9 mois (lecture de l'article R613-17, à confirmer) ; minimum des indemnités journalières et formation professionnelle entiers, comme le prévoit l'Urssaf.",
        "ZFU-TE : exonération d'impôt à 44,4 % en 2025, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin août 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin août 2033.",
@@ -6427,9 +6466,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "Portage salarial",
-      "netApresImpots": 381960,
+      "netApresImpots": 381964,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -6459,7 +6498,7 @@
       "revenusAvantPrelevements": 653017,
       "statut": "portage",
       "telleQueSaisie": false,
-      "totalPrelevements": 250972,
+      "totalPrelevements": 250968,
       "warnings": [
        "ZFU-TE : aucune exonération d'impôt en portage salarial, qui verse un salaire et n'a pas de bénéfice à exonérer.",
        "Le salarié porté relève du régime général, sans la caisse de sa profession libérale ; ses prestations sont facturées à des entreprises clientes (code du travail, art. L1254-1) : vérifiez que votre profession et votre clientèle s'y prêtent.",
@@ -6469,7 +6508,7 @@
     ],
     "situationSaisie": {
      "libelle": "EI au réel",
-     "netApresImpots": 376407,
+     "netApresImpots": 376411,
      "statut": "EI"
     },
     "warnings": [
@@ -6484,10 +6523,10 @@
    "resultat": {
     "couples": [
      {
-      "impotSurLeRevenuActuel": 223534,
-      "impotSurLeRevenuMaries": 207610,
-      "netApresImpotsActuel": 376407,
-      "netApresImpotsMaries": 391961,
+      "impotSurLeRevenuActuel": 223530,
+      "impotSurLeRevenuMaries": 207607,
+      "netApresImpotsActuel": 376411,
+      "netApresImpotsMaries": 391964,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -6519,9 +6558,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2482,
-      "impotSurLeRevenu": 223384,
+      "impotSurLeRevenu": 223380,
       "libelle": "SASU",
-      "netApresImpots": 373607,
+      "netApresImpots": 373611,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 6591.3,
@@ -6577,7 +6616,7 @@
       "revenusAvantPrelevements": 649217,
       "statut": "SASU",
       "telleQueSaisie": false,
-      "totalPrelevements": 255562,
+      "totalPrelevements": 255558,
       "warnings": [
        "Activité créée en septembre 2026 : en 2025, elle n'est pas encore affiliée, et ne doit ni cotisation minimale ni forfait.",
        "Président rémunéré aussi par « Martin Conseil » : la société n'applique que 28 % du plafond de la sécurité sociale à sa rémunération, au prorata des rémunérations versées (article L242-3 du code de la sécurité sociale).",
@@ -6605,9 +6644,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2494,
-      "impotSurLeRevenu": 223384,
+      "impotSurLeRevenu": 223380,
       "libelle": "EURL",
-      "netApresImpots": 374507,
+      "netApresImpots": 374511,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 6591.3,
@@ -6664,7 +6703,7 @@
       "revenusAvantPrelevements": 649217,
       "statut": "EURL",
       "telleQueSaisie": false,
-      "totalPrelevements": 254596,
+      "totalPrelevements": 254592,
       "warnings": [
        "Activité créée en septembre 2026 : en 2025, elle n'est pas encore affiliée, et ne doit ni cotisation minimale ni forfait.",
        "Montants saisis avant la création (janvier, mars, juin, septembre, décembre 2025) : 8 800 € de chiffre d'affaires, 2 050 € de charges, 4 700 € de rémunération du dirigeant, comptés quand même. L'activité n'est créée qu'en septembre 2026 : corrigez sa date de création, ou déplacez ces montants."
@@ -6691,9 +6730,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223384,
+      "impotSurLeRevenu": 223380,
       "libelle": "EI au réel",
-      "netApresImpots": 375185,
+      "netApresImpots": 375189,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -6724,7 +6763,7 @@
       "revenusAvantPrelevements": 650067,
       "statut": "EI",
       "telleQueSaisie": false,
-      "totalPrelevements": 254843,
+      "totalPrelevements": 254839,
       "warnings": [
        "Activité créée en septembre 2026 : en 2025, elle n'est pas encore affiliée, et ne doit ni cotisation minimale ni forfait.",
        "Montants saisis avant la création (janvier, mars, juin, septembre, décembre 2025) : 8 800 € de chiffre d'affaires, 1 200 € de charges, comptés quand même. L'activité n'est créée qu'en septembre 2026 : corrigez sa date de création, ou déplacez ces montants."
@@ -6746,9 +6785,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223384,
+      "impotSurLeRevenu": 223380,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 376556,
+      "netApresImpots": 376560,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -6778,7 +6817,7 @@
       "revenusAvantPrelevements": 651267,
       "statut": "micro",
       "telleQueSaisie": false,
-      "totalPrelevements": 254672,
+      "totalPrelevements": 254668,
       "warnings": [
        "Montants saisis avant la création (mars, juin, septembre, décembre 2025) : 8 800 € de chiffre d'affaires, comptés quand même. L'activité n'est créée qu'en septembre 2026 : corrigez sa date de création, ou déplacez ces montants."
       ]
@@ -6799,9 +6838,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 376407,
+      "netApresImpots": 376411,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -6831,7 +6870,7 @@
       "revenusAvantPrelevements": 651267,
       "statut": "micro-vfl",
       "telleQueSaisie": true,
-      "totalPrelevements": 254822,
+      "totalPrelevements": 254818,
       "warnings": [
        "Montants saisis avant la création (mars, juin, septembre, décembre 2025) : 8 800 € de chiffre d'affaires, comptés quand même. L'activité n'est créée qu'en septembre 2026 : corrigez sa date de création, ou déplacez ces montants."
       ]
@@ -6856,9 +6895,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223384,
+      "impotSurLeRevenu": 223380,
       "libelle": "Portage salarial",
-      "netApresImpots": 375821,
+      "netApresImpots": 375825,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -6888,7 +6927,7 @@
       "revenusAvantPrelevements": 651201,
       "statut": "portage",
       "telleQueSaisie": false,
-      "totalPrelevements": 255341,
+      "totalPrelevements": 255337,
       "warnings": [
        "Conditions de la société de portage à leur valeur typique (frais de gestion, plancher mensuel des frais de gestion, plafond mensuel des frais de gestion, frais fixes mensuels, versement mobilité, mutuelle) : à remplacer par celles de la vôtre.",
        "Salaire de base de 1 655 € par mois en moyenne, sous le minimum conventionnel d'un temps plein (2 256 € ; 2 779 € pour le niveau expert). La convention le compte au jour ou à l'heure travaillés, que le simulateur ne connaît pas : vérifiez-le avec votre société de portage."
@@ -6897,7 +6936,7 @@
     ],
     "situationSaisie": {
      "libelle": "Micro + versement libératoire",
-     "netApresImpots": 376407,
+     "netApresImpots": 376411,
      "statut": "micro-vfl"
     },
     "warnings": [
@@ -6911,10 +6950,10 @@
    "resultat": {
     "couples": [
      {
-      "impotSurLeRevenuActuel": 223534,
-      "impotSurLeRevenuMaries": 207610,
-      "netApresImpotsActuel": 376407,
-      "netApresImpotsMaries": 391961,
+      "impotSurLeRevenuActuel": 223530,
+      "impotSurLeRevenuMaries": 207607,
+      "netApresImpotsActuel": 376411,
+      "netApresImpotsMaries": 391964,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -6939,9 +6978,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "SASU",
-      "netApresImpots": 376407,
+      "netApresImpots": 376411,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": 7550,
@@ -6997,7 +7036,7 @@
       "revenusAvantPrelevements": 649217,
       "statut": "SASU",
       "telleQueSaisie": false,
-      "totalPrelevements": 252840,
+      "totalPrelevements": 252836,
       "warnings": [
        "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2025, soit 7 550 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
        "Ostéopathe en SASU : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Le président est calculé comme un assimilé salarié du régime général, et cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession.",
@@ -7020,9 +7059,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "EURL",
-      "netApresImpots": 376407,
+      "netApresImpots": 376411,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": 7550,
@@ -7080,7 +7119,7 @@
       "revenusAvantPrelevements": 649217,
       "statut": "EURL",
       "telleQueSaisie": false,
-      "totalPrelevements": 253668,
+      "totalPrelevements": 253664,
       "warnings": [
        "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2025, soit 6 722 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
        "Cotisations minimales du gérant appliquées : le revenu est trop faible, une partie des cotisations (retraite de base, indemnités journalières, invalidité-décès) est due sur une assiette minimale, soit 710 € de plus. Elles sont dues même sans revenu, et valident 3 trimestres de retraite.",
@@ -7103,9 +7142,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "EI au réel",
-      "netApresImpots": 376407,
+      "netApresImpots": 376411,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -7137,7 +7176,7 @@
       "revenusAvantPrelevements": 650067,
       "statut": "EI",
       "telleQueSaisie": false,
-      "totalPrelevements": 255047,
+      "totalPrelevements": 255043,
       "warnings": [
        "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2025, soit 6 373 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
        "Aucune relation « Titulaire » vers une personne : le bénéfice de cette entreprise n'est rattaché à aucun foyer.",
@@ -7154,9 +7193,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 376407,
+      "netApresImpots": 376411,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -7186,7 +7225,7 @@
       "revenusAvantPrelevements": 651267,
       "statut": "micro",
       "telleQueSaisie": true,
-      "totalPrelevements": 254822,
+      "totalPrelevements": 254818,
       "warnings": [
        "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2025, soit 5 448 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
        "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer.",
@@ -7203,9 +7242,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 376407,
+      "netApresImpots": 376411,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -7235,7 +7274,7 @@
       "revenusAvantPrelevements": 651267,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
-      "totalPrelevements": 254822,
+      "totalPrelevements": 254818,
       "warnings": [
        "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer.",
        "ZFU-TE : aucune exonération d'impôt avec le versement libératoire, qui porte sur le chiffre d'affaires et non sur un bénéfice. Pour en bénéficier, renoncez au versement libératoire jusqu'à fin janvier 2032."
@@ -7256,9 +7295,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2481,
-      "impotSurLeRevenu": 223534,
+      "impotSurLeRevenu": 223530,
       "libelle": "Portage salarial",
-      "netApresImpots": 376407,
+      "netApresImpots": 376411,
       "nonRetenue": null,
       "prelevementsSociaux": 19,
       "protectionSociale": {
@@ -7288,7 +7327,7 @@
       "revenusAvantPrelevements": 649213,
       "statut": "portage",
       "telleQueSaisie": false,
-      "totalPrelevements": 256250,
+      "totalPrelevements": 256246,
       "warnings": [
        "Conditions de la société de portage à leur valeur typique (frais de gestion, plancher mensuel des frais de gestion, plafond mensuel des frais de gestion, frais fixes mensuels, contrat, versement mobilité, réduction générale reversée, mutuelle) : à remplacer par celles de la vôtre.",
        "ZFU-TE : aucune exonération d'impôt en portage salarial, qui verse un salaire et n'a pas de bénéfice à exonérer.",
@@ -7301,7 +7340,7 @@
     ],
     "situationSaisie": {
      "libelle": "Micro-entreprise",
-     "netApresImpots": 376407,
+     "netApresImpots": 376411,
      "statut": "micro"
     },
     "warnings": [
@@ -7317,10 +7356,10 @@
    "resultat": {
     "couples": [
      {
-      "impotSurLeRevenuActuel": 249685,
-      "impotSurLeRevenuMaries": 234906,
-      "netApresImpotsActuel": 410377,
-      "netApresImpotsMaries": 429160,
+      "impotSurLeRevenuActuel": 249681,
+      "impotSurLeRevenuMaries": 234903,
+      "netApresImpotsActuel": 410381,
+      "netApresImpotsMaries": 429163,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -7335,8 +7374,8 @@
        "cotisationsSociales": 30959,
        "dividendes": 480,
        "impotSocietes": 85,
-       "impotSurLeRevenu": 249685,
-       "netApresImpots": 425568,
+       "impotSurLeRevenu": 249681,
+       "netApresImpots": 425572,
        "prelevementsSociaux": 110,
        "remunerationNette": 25800,
        "trimestres": 4
@@ -7346,8 +7385,8 @@
        "cotisationsSociales": 30959,
        "dividendes": 480,
        "impotSocietes": 85,
-       "impotSurLeRevenu": 249685,
-       "netApresImpots": 425568,
+       "impotSurLeRevenu": 249681,
+       "netApresImpots": 425572,
        "prelevementsSociaux": 110,
        "remunerationNette": 25800,
        "trimestres": 4
@@ -7361,8 +7400,8 @@
         "cotisationsSociales": 29067,
         "dividendes": 31015,
         "impotSocietes": 5473,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 422068,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 422072,
         "prelevementsSociaux": 114,
         "remunerationNette": 0,
         "trimestres": 4
@@ -7372,8 +7411,8 @@
         "cotisationsSociales": 29369,
         "dividendes": 26033,
         "impotSocietes": 4594,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 422645,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 422649,
         "prelevementsSociaux": 114,
         "remunerationNette": 5000,
         "trimestres": 4
@@ -7383,8 +7422,8 @@
         "cotisationsSociales": 29726,
         "dividendes": 20187,
         "impotSocietes": 3562,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 423320,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 423324,
         "prelevementsSociaux": 114,
         "remunerationNette": 10000,
         "trimestres": 4
@@ -7394,8 +7433,8 @@
         "cotisationsSociales": 30096,
         "dividendes": 14179,
         "impotSocietes": 2502,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 424010,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 424014,
         "prelevementsSociaux": 114,
         "remunerationNette": 15000,
         "trimestres": 4
@@ -7405,8 +7444,8 @@
         "cotisationsSociales": 30480,
         "dividendes": 8006,
         "impotSocietes": 1413,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 424716,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 424720,
         "prelevementsSociaux": 114,
         "remunerationNette": 20000,
         "trimestres": 4
@@ -7416,8 +7455,8 @@
         "cotisationsSociales": 30885,
         "dividendes": 1536,
         "impotSocietes": 271,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 425452,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 425456,
         "prelevementsSociaux": 114,
         "remunerationNette": 25000,
         "trimestres": 4
@@ -7427,8 +7466,8 @@
         "cotisationsSociales": 31126,
         "dividendes": 83,
         "impotSocietes": 15,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 425545,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 425549,
         "prelevementsSociaux": 36,
         "remunerationNette": 26100,
         "trimestres": 4
@@ -7442,8 +7481,8 @@
        "cotisationsSociales": 35401,
        "dividendes": 147,
        "impotSocietes": 26,
-       "impotSurLeRevenu": 249685,
-       "netApresImpots": 421077,
+       "impotSurLeRevenu": 249681,
+       "netApresImpots": 421081,
        "prelevementsSociaux": 21,
        "remunerationNette": 21700,
        "trimestres": 4
@@ -7453,8 +7492,8 @@
        "cotisationsSociales": 35401,
        "dividendes": 147,
        "impotSocietes": 26,
-       "impotSurLeRevenu": 249685,
-       "netApresImpots": 421077,
+       "impotSurLeRevenu": 249681,
+       "netApresImpots": 421081,
        "prelevementsSociaux": 21,
        "remunerationNette": 21700,
        "trimestres": 4
@@ -7468,8 +7507,8 @@
         "cotisationsSociales": 19493,
         "dividendes": 32114,
         "impotSocietes": 5667,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 399377,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 399381,
         "prelevementsSociaux": 21,
         "remunerationNette": 0,
         "trimestres": 0
@@ -7479,8 +7518,8 @@
         "cotisationsSociales": 22425,
         "dividendes": 26222,
         "impotSocietes": 4627,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 403377,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 403381,
         "prelevementsSociaux": 21,
         "remunerationNette": 4000,
         "trimestres": 2
@@ -7490,8 +7529,8 @@
         "cotisationsSociales": 24478,
         "dividendes": 22097,
         "impotSocietes": 3899,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 406177,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 406181,
         "prelevementsSociaux": 21,
         "remunerationNette": 6800,
         "trimestres": 4
@@ -7501,8 +7540,8 @@
         "cotisationsSociales": 27410,
         "dividendes": 16204,
         "impotSocietes": 2860,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 410177,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 410181,
         "prelevementsSociaux": 21,
         "remunerationNette": 10800,
         "trimestres": 4
@@ -7512,8 +7551,8 @@
         "cotisationsSociales": 30343,
         "dividendes": 10312,
         "impotSocietes": 1820,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 414177,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 414181,
         "prelevementsSociaux": 21,
         "remunerationNette": 14800,
         "trimestres": 4
@@ -7523,8 +7562,8 @@
         "cotisationsSociales": 33275,
         "dividendes": 4419,
         "impotSocietes": 780,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 418177,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 418181,
         "prelevementsSociaux": 21,
         "remunerationNette": 18800,
         "trimestres": 4
@@ -7534,8 +7573,8 @@
         "cotisationsSociales": 35327,
         "dividendes": 295,
         "impotSocietes": 52,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 420977,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 420981,
         "prelevementsSociaux": 21,
         "remunerationNette": 21600,
         "trimestres": 4
@@ -7545,8 +7584,8 @@
         "cotisationsSociales": 35401,
         "dividendes": 147,
         "impotSocietes": 26,
-        "impotSurLeRevenu": 249685,
-        "netApresImpots": 421077,
+        "impotSurLeRevenu": 249681,
+        "netApresImpots": 421081,
         "prelevementsSociaux": 21,
         "remunerationNette": 21700,
         "trimestres": 4
@@ -7566,9 +7605,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 26,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "SASU, rémunération optimisée, sans épargne retraite",
-      "netApresImpots": 421077,
+      "netApresImpots": 421081,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 37781.2,
@@ -7629,7 +7668,7 @@
       "revenusAvantPrelevements": 717061,
       "statut": "SASU",
       "telleQueSaisie": false,
-      "totalPrelevements": 289115,
+      "totalPrelevements": 289111,
       "warnings": [
        "Dividendes versés sans associé : non routés vers un foyer. Reliez une personne à la société par « Associé » ; son président n'en reçoit que s'il est aussi associé."
       ]
@@ -7646,9 +7685,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 85,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "EURL",
-      "netApresImpots": 425568,
+      "netApresImpots": 425572,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 37831.2,
@@ -7710,7 +7749,7 @@
       "revenusAvantPrelevements": 717111,
       "statut": "EURL",
       "telleQueSaisie": false,
-      "totalPrelevements": 284821,
+      "totalPrelevements": 284817,
       "warnings": []
      },
      {
@@ -7727,9 +7766,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 0,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "EI au réel",
-      "netApresImpots": 426083,
+      "netApresImpots": 426087,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -7760,7 +7799,7 @@
       "revenusAvantPrelevements": 717961,
       "statut": "EI",
       "telleQueSaisie": false,
-      "totalPrelevements": 285156,
+      "totalPrelevements": 285152,
       "warnings": [
        "« Alice Martin » est titulaire de plusieurs entreprises en nom propre (« Martin Conseil », « Alice Formations ») : une personne n'a qu'une entreprise individuelle, qui réunit toutes ses activités. Le régime micro de l'une et le régime réel de l'autre sont calculés côte à côte, chacun de son côté."
       ]
@@ -7781,9 +7820,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 0,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 429365,
+      "netApresImpots": 429369,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -7813,7 +7852,7 @@
       "revenusAvantPrelevements": 719111,
       "statut": "micro",
       "telleQueSaisie": false,
-      "totalPrelevements": 283024,
+      "totalPrelevements": 283020,
       "warnings": [
        "Franchise en base de TVA perdue (prestations de services 49 280 € pour un seuil de 41 250 €) : la TVA est due dès le jour du dépassement. Le simulateur ne calcule pas la TVA : il considère les montants saisis comme hors taxe. Chiffre d'affaires réuni de « Martin Conseil » et « Alice Formations », micro-entreprises du même titulaire.",
        "« Alice Martin » est titulaire de plusieurs entreprises en nom propre (« Martin Conseil », « Alice Formations ») : une personne n'a qu'une entreprise individuelle, qui réunit toutes ses activités. Les plafonds du régime micro et de la franchise de TVA sont calculés sur le chiffre d'affaires réuni de ses micro-entreprises."
@@ -7835,9 +7874,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 0,
-      "impotSurLeRevenu": 250483,
+      "impotSurLeRevenu": 250479,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 428566,
+      "netApresImpots": 428570,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -7867,7 +7906,7 @@
       "revenusAvantPrelevements": 719111,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
-      "totalPrelevements": 283822,
+      "totalPrelevements": 283818,
       "warnings": [
        "Franchise en base de TVA perdue (prestations de services 49 280 € pour un seuil de 41 250 €) : la TVA est due dès le jour du dépassement. Le simulateur ne calcule pas la TVA : il considère les montants saisis comme hors taxe. Chiffre d'affaires réuni de « Martin Conseil » et « Alice Formations », micro-entreprises du même titulaire.",
        "« Alice Martin » est titulaire de plusieurs entreprises en nom propre (« Martin Conseil », « Alice Formations ») : une personne n'a qu'une entreprise individuelle, qui réunit toutes ses activités. Les plafonds du régime micro et de la franchise de TVA sont calculés sur le chiffre d'affaires réuni de ses micro-entreprises."
@@ -7890,9 +7929,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 0,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "Portage salarial",
-      "netApresImpots": 414974,
+      "netApresImpots": 414978,
       "nonRetenue": "portageSalaries",
       "portageNonRetenu": "salaries",
       "prelevementsSociaux": 21,
@@ -7923,7 +7962,7 @@
       "revenusAvantPrelevements": 710639,
       "statut": "portage",
       "telleQueSaisie": false,
-      "totalPrelevements": 287458,
+      "totalPrelevements": 287454,
       "warnings": [
        "Un salarié porté n'emploie personne : le coût des salariés de l'activité n'est pas compté dans cette colonne, qui n'est pas retenue.",
        "Conditions typiques d'une société de portage (frais de gestion de 7 %, CDI) : à remplacer par celles de la vôtre.",
@@ -7934,11 +7973,11 @@
     "situationSaisie": {
      "beneficeGarde": 15910,
      "libelle": "SASU",
-     "netApresImpots": 410377,
+     "netApresImpots": 410381,
      "repartition": {
       "contributionsHautsRevenus": 3982,
       "dividendes": 0,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "prelevementsSociaux": 21,
       "remunerationNette": 11000,
       "resultatConserve": 15909.74
@@ -7954,10 +7993,10 @@
    "resultat": {
     "couples": [
      {
-      "impotSurLeRevenuActuel": 249685,
-      "impotSurLeRevenuMaries": 234906,
-      "netApresImpotsActuel": 410377,
-      "netApresImpotsMaries": 429160,
+      "impotSurLeRevenuActuel": 249681,
+      "impotSurLeRevenuMaries": 234903,
+      "netApresImpotsActuel": 410381,
+      "netApresImpotsMaries": 429163,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -7989,9 +8028,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "SASU",
-      "netApresImpots": 410377,
+      "netApresImpots": 410381,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": -293.65,
@@ -8052,7 +8091,7 @@
       "revenusAvantPrelevements": 717081,
       "statut": "SASU",
       "telleQueSaisie": false,
-      "totalPrelevements": 282710,
+      "totalPrelevements": 282706,
       "warnings": [
        "Aucune rémunération retenue, au lieu des 18 501 € choisis : en SASU, l'activité ne dégage pas de bénéfice à verser.",
        "La société est déficitaire de 294 € : les charges et la rémunération (cotisations comprises) dépassent le chiffre d'affaires."
@@ -8078,9 +8117,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "EURL, répartition sur mesure, épargne retraite au maximum",
-      "netApresImpots": 410377,
+      "netApresImpots": 410381,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": -313.65,
@@ -8142,7 +8181,7 @@
       "revenusAvantPrelevements": 717061,
       "statut": "EURL",
       "telleQueSaisie": false,
-      "totalPrelevements": 284053,
+      "totalPrelevements": 284049,
       "warnings": [
        "Aucune rémunération retenue, au lieu des 18 501 € choisis : en EURL, l'activité ne dégage pas de bénéfice à verser.",
        "La société est déficitaire de 1 657 € : les charges et la rémunération (cotisations comprises) dépassent le chiffre d'affaires.",
@@ -8172,9 +8211,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "EI au réel",
-      "netApresImpots": 409659,
+      "netApresImpots": 409663,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -8205,7 +8244,7 @@
       "revenusAvantPrelevements": 717911,
       "statut": "EI",
       "telleQueSaisie": false,
-      "totalPrelevements": 283965,
+      "totalPrelevements": 283961,
       "warnings": [
        "Cotisations minimales des indépendants appliquées : le revenu est trop faible, une partie des cotisations (retraite de base, indemnités journalières, invalidité-décès) est due sur une assiette minimale, soit 1 135 € de plus. Elles sont dues même sans revenu, et valident 3 trimestres de retraite.",
        "L'entreprise est déficitaire de 718 €, cotisations comprises : le déficit est imputé sur les autres revenus du foyer ; son report sur les années suivantes n'est pas modélisé.",
@@ -8237,9 +8276,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 412133,
+      "netApresImpots": 412137,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -8269,7 +8308,7 @@
       "revenusAvantPrelevements": 719131,
       "statut": "micro",
       "telleQueSaisie": false,
-      "totalPrelevements": 282710,
+      "totalPrelevements": 282706,
       "warnings": [
        "« Bob Martin » est titulaire de plusieurs entreprises en nom propre (« Martin Bois », « Bob Réparations ») : une personne n'a qu'une entreprise individuelle, qui réunit toutes ses activités. Le régime micro de l'une et le régime réel de l'autre sont calculés côte à côte, chacun de son côté."
       ]
@@ -8299,9 +8338,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 412133,
+      "netApresImpots": 412137,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -8331,7 +8370,7 @@
       "revenusAvantPrelevements": 719131,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
-      "totalPrelevements": 282710,
+      "totalPrelevements": 282706,
       "warnings": [
        "« Bob Martin » est titulaire de plusieurs entreprises en nom propre (« Martin Bois », « Bob Réparations ») : une personne n'a qu'une entreprise individuelle, qui réunit toutes ses activités. Le régime micro de l'une et le régime réel de l'autre sont calculés côte à côte, chacun de son côté."
       ]
@@ -8362,9 +8401,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "Portage salarial",
-      "netApresImpots": 411663,
+      "netApresImpots": 411667,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -8394,7 +8433,7 @@
       "revenusAvantPrelevements": 719961,
       "statut": "portage",
       "telleQueSaisie": false,
-      "totalPrelevements": 283888,
+      "totalPrelevements": 283884,
       "warnings": [
        "Conditions typiques d'une société de portage (frais de gestion de 7 %, CDI) : à remplacer par celles de la vôtre."
       ]
@@ -8402,12 +8441,12 @@
     ],
     "situationSaisie": {
      "libelle": "EURL",
-     "netApresImpots": 410377,
+     "netApresImpots": 410381,
      "perteConservee": 1656.89,
      "repartition": {
       "contributionsHautsRevenus": 3982,
       "dividendes": 0,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "prelevementsSociaux": 21,
       "remunerationNette": 0,
       "resultatConserve": -1656.89
@@ -8426,10 +8465,10 @@
    "resultat": {
     "couples": [
      {
-      "impotSurLeRevenuActuel": 249685,
-      "impotSurLeRevenuMaries": 234906,
-      "netApresImpotsActuel": 410377,
-      "netApresImpotsMaries": 429160,
+      "impotSurLeRevenuActuel": 249681,
+      "impotSurLeRevenuMaries": 234903,
+      "netApresImpotsActuel": 410381,
+      "netApresImpotsMaries": 429163,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -8454,9 +8493,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "SASU",
-      "netApresImpots": 415228,
+      "netApresImpots": 415232,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": -1613.2,
@@ -8513,7 +8552,7 @@
       "revenusAvantPrelevements": 716211,
       "statut": "SASU",
       "telleQueSaisie": false,
-      "totalPrelevements": 279965,
+      "totalPrelevements": 279961,
       "warnings": [
        "ZFU-TE : exonération d'impôt à 100 % en 2026, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin août 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin août 2033.",
        "La société est déficitaire de 1 613 € : les charges et la rémunération (cotisations comprises) dépassent le chiffre d'affaires.",
@@ -8534,9 +8573,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "EURL",
-      "netApresImpots": 415228,
+      "netApresImpots": 415232,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": -1613.2,
@@ -8594,7 +8633,7 @@
       "revenusAvantPrelevements": 716211,
       "statut": "EURL",
       "telleQueSaisie": false,
-      "totalPrelevements": 284390,
+      "totalPrelevements": 284386,
       "warnings": [
        "ZFU-TE : exonération d'impôt à 100 % en 2026, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin août 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin août 2033.",
        "La société est déficitaire de 6 038 € : les charges et la rémunération (cotisations comprises) dépassent le chiffre d'affaires.",
@@ -8613,9 +8652,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "EI au réel",
-      "netApresImpots": 410377,
+      "netApresImpots": 410381,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -8646,7 +8685,7 @@
       "revenusAvantPrelevements": 717061,
       "statut": "EI",
       "telleQueSaisie": true,
-      "totalPrelevements": 284053,
+      "totalPrelevements": 284049,
       "warnings": [
        "ZFU-TE : exonération d'impôt à 100 % en 2026, sans bénéfice imposable à exonérer cette année. Exonération totale jusqu'à fin août 2030, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin août 2033.",
        "Cotisations minimales des indépendants appliquées : le revenu est trop faible, une partie des cotisations (retraite de base, indemnités journalières, invalidité-décès) est due sur une assiette minimale, soit 631 € de plus. Elles sont dues même sans revenu, et valident 3 trimestres de retraite.",
@@ -8670,9 +8709,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "Portage salarial",
-      "netApresImpots": 415797,
+      "netApresImpots": 415801,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -8702,7 +8741,7 @@
       "revenusAvantPrelevements": 718961,
       "statut": "portage",
       "telleQueSaisie": false,
-      "totalPrelevements": 280478,
+      "totalPrelevements": 280474,
       "warnings": [
        "ZFU-TE : aucune exonération d'impôt en portage salarial, qui verse un salaire et n'a pas de bénéfice à exonérer.",
        "Le salarié porté relève du régime général, sans la caisse de sa profession libérale ; ses prestations sont facturées à des entreprises clientes (code du travail, art. L1254-1) : vérifiez que votre profession et votre clientèle s'y prêtent.",
@@ -8712,7 +8751,7 @@
     ],
     "situationSaisie": {
      "libelle": "EI au réel",
-     "netApresImpots": 410377,
+     "netApresImpots": 410381,
      "statut": "EI"
     },
     "warnings": [
@@ -8727,10 +8766,10 @@
    "resultat": {
     "couples": [
      {
-      "impotSurLeRevenuActuel": 249685,
-      "impotSurLeRevenuMaries": 234906,
-      "netApresImpotsActuel": 410377,
-      "netApresImpotsMaries": 429160,
+      "impotSurLeRevenuActuel": 249681,
+      "impotSurLeRevenuMaries": 234903,
+      "netApresImpotsActuel": 410381,
+      "netApresImpotsMaries": 429163,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -8762,9 +8801,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2810,
-      "impotSurLeRevenu": 249520,
+      "impotSurLeRevenu": 249516,
       "libelle": "SASU",
-      "netApresImpots": 407145,
+      "netApresImpots": 407149,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 7471.3,
@@ -8820,7 +8859,7 @@
       "revenusAvantPrelevements": 715011,
       "statut": "SASU",
       "telleQueSaisie": false,
-      "totalPrelevements": 285222,
+      "totalPrelevements": 285218,
       "warnings": [
        "Année de création (septembre 2026, 4 mois d'activité) : plafond de la sécurité sociale du président de 16 020 € (4 005 € × 4 mois de mandat) ; taux réduit d'impôt sur les sociétés (15 %) jusqu'à 14 167 € de bénéfice (42 500 € réduits à 4 mois). Le premier exercice est compté sur l'année civile ; une société peut aussi clore son premier exercice l'année suivante, ce que le simulateur ne modélise pas.",
        "Président rémunéré aussi par « Martin Conseil » : la société n'applique que 28 % du plafond de la sécurité sociale à sa rémunération, au prorata des rémunérations versées (article L242-3 du code de la sécurité sociale).",
@@ -8848,9 +8887,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2819,
-      "impotSurLeRevenu": 249520,
+      "impotSurLeRevenu": 249516,
       "libelle": "EURL",
-      "netApresImpots": 407945,
+      "netApresImpots": 407949,
       "nonRetenue": null,
       "partage": {
        "beneficeAvantRemuneration": 7471.3,
@@ -8907,7 +8946,7 @@
       "revenusAvantPrelevements": 715011,
       "statut": "EURL",
       "telleQueSaisie": false,
-      "totalPrelevements": 284373,
+      "totalPrelevements": 284369,
       "warnings": [
        "Année de création (septembre 2026, 4 mois d'activité) : les cotisations se calculent sur un plafond de la sécurité sociale réduit aux mois d'activité, 16 020 €. Elles coûtent 78 € de plus qu'en année pleine : le même revenu, gagné en 4 mois, pèse plus lourd face au plafond. Minimum d'invalidité-décès réduit à 4 mois (lecture de l'article R613-17, à confirmer) ; minimum des indemnités journalières et formation professionnelle entiers, comme le prévoit l'Urssaf. Société : taux réduit d'impôt sur les sociétés (15 %) jusqu'à 14 167 € de bénéfice (42 500 € réduits à 4 mois). Le premier exercice est compté sur l'année civile ; une société peut aussi clore son premier exercice l'année suivante, ce que le simulateur ne modélise pas.",
        "Montants saisis avant la création (mars, juin 2026) : 4 840 € de chiffre d'affaires, comptés quand même. L'activité n'est créée qu'en septembre 2026 : corrigez sa date de création, ou déplacez ces montants."
@@ -8934,9 +8973,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249520,
+      "impotSurLeRevenu": 249516,
       "libelle": "EI au réel",
-      "netApresImpots": 408588,
+      "netApresImpots": 408592,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -8967,7 +9006,7 @@
       "revenusAvantPrelevements": 715861,
       "statut": "EI",
       "telleQueSaisie": false,
-      "totalPrelevements": 284641,
+      "totalPrelevements": 284637,
       "warnings": [
        "Année de création (septembre 2026, 4 mois d'activité) : les cotisations se calculent sur un plafond de la sécurité sociale réduit aux mois d'activité, 16 020 €. Elles coûtent 85 € de plus qu'en année pleine : le même revenu, gagné en 4 mois, pèse plus lourd face au plafond. Minimum d'invalidité-décès réduit à 4 mois (lecture de l'article R613-17, à confirmer) ; minimum des indemnités journalières et formation professionnelle entiers, comme le prévoit l'Urssaf.",
        "Montants saisis avant la création (mars, juin 2026) : 4 840 € de chiffre d'affaires, comptés quand même. L'activité n'est créée qu'en septembre 2026 : corrigez sa date de création, ou déplacez ces montants."
@@ -8989,9 +9028,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249520,
+      "impotSurLeRevenu": 249516,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 410542,
+      "netApresImpots": 410546,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -9021,7 +9060,7 @@
       "revenusAvantPrelevements": 717061,
       "statut": "micro",
       "telleQueSaisie": false,
-      "totalPrelevements": 283888,
+      "totalPrelevements": 283884,
       "warnings": [
        "Année de création (septembre 2026) : plafonds du régime micro réduits au prorata de 122 jours d'activité, soit 27 943 € de prestations de services et 67 885 € de chiffre d'affaires total.",
        "ACRE : cotisations réduites de 25 % sur le chiffre d'affaires de septembre à décembre 2026, soit 257 € de moins ; l'aide court de septembre 2026 à fin juin 2027. Pendant l'aide, les droits (trimestres de retraite, indemnités journalières) sont calculés sur les cotisations réduites.",
@@ -9044,9 +9083,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 410377,
+      "netApresImpots": 410381,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -9076,7 +9115,7 @@
       "revenusAvantPrelevements": 717061,
       "statut": "micro-vfl",
       "telleQueSaisie": true,
-      "totalPrelevements": 284053,
+      "totalPrelevements": 284049,
       "warnings": [
        "Année de création (septembre 2026) : plafonds du régime micro réduits au prorata de 122 jours d'activité, soit 27 943 € de prestations de services et 67 885 € de chiffre d'affaires total.",
        "ACRE : cotisations réduites de 25 % sur le chiffre d'affaires de septembre à décembre 2026, soit 257 € de moins ; l'aide court de septembre 2026 à fin juin 2027. Pendant l'aide, les droits (trimestres de retraite, indemnités journalières) sont calculés sur les cotisations réduites.",
@@ -9103,9 +9142,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249520,
+      "impotSurLeRevenu": 249516,
       "libelle": "Portage salarial",
-      "netApresImpots": 409925,
+      "netApresImpots": 409929,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -9135,7 +9174,7 @@
       "revenusAvantPrelevements": 716934,
       "statut": "portage",
       "telleQueSaisie": false,
-      "totalPrelevements": 284377,
+      "totalPrelevements": 284373,
       "warnings": [
        "Conditions de la société de portage à leur valeur typique (frais de gestion, plancher mensuel des frais de gestion, plafond mensuel des frais de gestion, frais fixes mensuels, versement mobilité, mutuelle) : à remplacer par celles de la vôtre.",
        "Salaire de base de 1 949 € par mois en moyenne, sous le minimum conventionnel d'un temps plein (2 256 € ; 2 779 € pour le niveau expert). La convention le compte au jour ou à l'heure travaillés, que le simulateur ne connaît pas : vérifiez-le avec votre société de portage."
@@ -9144,7 +9183,7 @@
     ],
     "situationSaisie": {
      "libelle": "Micro + versement libératoire",
-     "netApresImpots": 410377,
+     "netApresImpots": 410381,
      "statut": "micro-vfl"
     },
     "warnings": [
@@ -9158,10 +9197,10 @@
    "resultat": {
     "couples": [
      {
-      "impotSurLeRevenuActuel": 249685,
-      "impotSurLeRevenuMaries": 234906,
-      "netApresImpotsActuel": 410377,
-      "netApresImpotsMaries": 429160,
+      "impotSurLeRevenuActuel": 249681,
+      "impotSurLeRevenuMaries": 234903,
+      "netApresImpotsActuel": 410381,
+      "netApresImpotsMaries": 429163,
       "personIds": [
        "p-dan",
        "p-alice"
@@ -9186,9 +9225,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "SASU",
-      "netApresImpots": 410377,
+      "netApresImpots": 410381,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": 8510,
@@ -9244,7 +9283,7 @@
       "revenusAvantPrelevements": 715011,
       "statut": "SASU",
       "telleQueSaisie": false,
-      "totalPrelevements": 281872,
+      "totalPrelevements": 281868,
       "warnings": [
        "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2026, soit 8 510 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
        "Ostéopathe en SASU : cette profession exerce en principe en société d'exercice libéral (SELARL, SELAS…). La rémunération de son activité y relève alors des bénéfices non commerciaux et de sa caisse, y compris pour un président de SELAS, dont seul le mandat social relève du régime général. Le président est calculé comme un assimilé salarié du régime général, et cette rémunération n'est pas encore modélisée : l'écart n'est pas chiffré. Aucun texte consulté n'autorise ni n'interdit en toutes lettres l'EURL ou la SASU classique à cette profession.",
@@ -9267,9 +9306,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "EURL",
-      "netApresImpots": 410377,
+      "netApresImpots": 410381,
       "nonRetenue": "societeExerciceLiberal",
       "partage": {
        "beneficeAvantRemuneration": 8510,
@@ -9327,7 +9366,7 @@
       "revenusAvantPrelevements": 715011,
       "statut": "EURL",
       "telleQueSaisie": false,
-      "totalPrelevements": 282712,
+      "totalPrelevements": 282708,
       "warnings": [
        "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2026, soit 7 670 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
        "Cotisations minimales du gérant appliquées : le revenu est trop faible, une partie des cotisations (retraite de base, indemnités journalières, invalidité-décès) est due sur une assiette minimale, soit 720 € de plus. Elles sont dues même sans revenu, et valident 3 trimestres de retraite.",
@@ -9350,9 +9389,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "EI au réel",
-      "netApresImpots": 410377,
+      "netApresImpots": 410381,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -9384,7 +9423,7 @@
       "revenusAvantPrelevements": 715861,
       "statut": "EI",
       "telleQueSaisie": false,
-      "totalPrelevements": 284307,
+      "totalPrelevements": 284303,
       "warnings": [
        "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2026, soit 7 126 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
        "Aucune relation « Titulaire » vers une personne : le bénéfice de cette entreprise n'est rattaché à aucun foyer.",
@@ -9401,9 +9440,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "Micro-entreprise",
-      "netApresImpots": 410377,
+      "netApresImpots": 410381,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -9433,7 +9472,7 @@
       "revenusAvantPrelevements": 717061,
       "statut": "micro",
       "telleQueSaisie": true,
-      "totalPrelevements": 284053,
+      "totalPrelevements": 284049,
       "warnings": [
        "ZFU-TE : bénéfice exonéré d'impôt à 100 % en 2026, soit 5 993 €. Exonération totale jusqu'à fin janvier 2029, puis dégressive (60 %, 40 %, 20 %) jusqu'à fin janvier 2032.",
        "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer.",
@@ -9450,9 +9489,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "Micro + versement libératoire",
-      "netApresImpots": 410377,
+      "netApresImpots": 410381,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -9482,7 +9521,7 @@
       "revenusAvantPrelevements": 717061,
       "statut": "micro-vfl",
       "telleQueSaisie": false,
-      "totalPrelevements": 284053,
+      "totalPrelevements": 284049,
       "warnings": [
        "Aucune relation « Titulaire » vers une personne : les revenus de cette micro-entreprise ne sont rattachés à aucun foyer.",
        "ZFU-TE : aucune exonération d'impôt avec le versement libératoire, qui porte sur le chiffre d'affaires et non sur un bénéfice. Pour en bénéficier, renoncez au versement libératoire jusqu'à fin janvier 2032."
@@ -9503,9 +9542,9 @@
       },
       "horsPlafond": false,
       "impotSocietes": 2808,
-      "impotSurLeRevenu": 249685,
+      "impotSurLeRevenu": 249681,
       "libelle": "Portage salarial",
-      "netApresImpots": 410377,
+      "netApresImpots": 410381,
       "nonRetenue": null,
       "prelevementsSociaux": 21,
       "protectionSociale": {
@@ -9535,7 +9574,7 @@
       "revenusAvantPrelevements": 714717,
       "statut": "portage",
       "telleQueSaisie": false,
-      "totalPrelevements": 285586,
+      "totalPrelevements": 285582,
       "warnings": [
        "Conditions de la société de portage à leur valeur typique (frais de gestion, plancher mensuel des frais de gestion, plafond mensuel des frais de gestion, frais fixes mensuels, contrat, versement mobilité, réduction générale reversée, mutuelle) : à remplacer par celles de la vôtre.",
        "ZFU-TE : aucune exonération d'impôt en portage salarial, qui verse un salaire et n'a pas de bénéfice à exonérer.",
@@ -9548,7 +9587,7 @@
     ],
     "situationSaisie": {
      "libelle": "Micro-entreprise",
-     "netApresImpots": 410377,
+     "netApresImpots": 410381,
      "statut": "micro"
     },
     "warnings": [

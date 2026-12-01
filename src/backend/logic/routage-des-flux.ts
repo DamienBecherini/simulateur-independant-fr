@@ -4,7 +4,7 @@
 // dividendes, bénéfices, prélèvements) selon les relations de la session. Partagé par les modules du moteur, que
 // simulation-engine.ts enchaîne.
 
-import type { Company, DeductionDuRevenuProfessionnel, DonneesDeLAnnee, EtatDeLaSociete, FinancialFlow, SalarieDeLActivite, StatutSociete } from "../../types.js"
+import type { Company, DeductionDuRevenuProfessionnel, DeficitFoncier, DonneesDeLAnnee, EtatDeLaSociete, FinancialFlow, SalarieDeLActivite, StatutSociete } from "../../types.js"
 import { brutPourUnNet, calculerCotisationsSalarie } from "./cotisationsSalarie.js"
 import type { PlafondsHerites, RevenuProfessionnelDeLActivite } from "./epargne-retraite.js"
 import type { Foyer } from "./foyers.js"
@@ -234,6 +234,12 @@ export function somme<T>(elements: T[], valeur: (element: T) => number): number 
 }
 
 /** Ce que la simulation d'une année reçoit de la session au-delà de sa grille. */
+/** Ce qu'un foyer laisse à l'année suivante en revenus fonciers (ADR 024). */
+export interface HeritageFoncier {
+  deficits: DeficitFoncier[]
+  csgDeductible: number
+}
+
 export interface ContexteDeLAnnee {
   /** Année simulée, quand elle diffère de celle des règles (année sans règles connues). */
   annee?: number
@@ -271,6 +277,12 @@ export interface ContexteDeLAnnee {
    * session ou n'a pas pu être simulée : le minimum légal s'applique.
    */
   epargneRetraite?: { parPersonne: Record<string, PlafondsHerites> | null }
+  /**
+   * Revenus fonciers (ADR 024) : ce que chaque foyer de l'année précédente laisse, rangé sous son premier déclarant — ses
+   * déficits à reporter et la CSG déductible de ses revenus fonciers. Présent dès que l'année précédente est dans la
+   * session : la fiche de la personne (`deficitsFonciers`) ne vaut alors plus.
+   */
+  revenusFonciers?: { parPersonne: Record<string, HeritageFoncier> }
   /**
    * Chercher aussi, pour chaque société à l'IS, la plus haute rémunération du dirigeant sans déficit
    * (`limiteDeRemuneration` du résultat) : pour les résultats de l'année, pas pour les colonnes du comparateur.

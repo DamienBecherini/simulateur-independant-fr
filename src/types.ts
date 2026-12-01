@@ -182,6 +182,11 @@ export const PersonSchema = z.object({
    * Absente (fichier d'avant cet enregistrement), il vaut pour la première année simulée de la session.
    */
   anneeDuPlafondEpargneRetraite: z.number().int().optional().catch(undefined),
+  /**
+   * Déficits fonciers à reporter de son avis d'impôt (case 4BD), pour l'année simulée indiquée : la première de la
+   * session à la saisie (ADR 024). Les années suivantes, le simulateur les reporte lui-même. Supposés nés l'année d'avant.
+   */
+  deficitsFonciers: z.object({ montant: z.number().min(0), annee: z.number().int() }).optional().catch(undefined),
   avatar: AvatarSchema,
   locked: z.boolean().default(false)
 })
@@ -1337,6 +1342,12 @@ export interface BienLoueResult {
   warnings: string[]
 }
 
+/** Un déficit foncier à reporter, avec l'année où il est né : il se reporte pendant dix ans (ADR 024). */
+export interface DeficitFoncier {
+  annee: number
+  montant: number
+}
+
 /**
  * Les revenus fonciers d'un foyer en location nue (ADR 024) : la somme de sa part dans chaque bien, le régime, le revenu
  * imposable ou le déficit, son imputation sur le revenu global et ce qui se reporte, les prélèvements sociaux.
@@ -1359,8 +1370,16 @@ export interface RevenusFonciersDuFoyer {
   revenuImposable: number
   /** Déficit imputé sur le revenu global cette année, dans la limite du plafond. */
   deficitImpute: number
-  /** Déficit à reporter sur les revenus fonciers des années suivantes : intérêts, et ce qui dépasse le plafond. */
+  /** Déficit né cette année, à reporter sur les revenus fonciers des années suivantes : intérêts, et ce qui dépasse le plafond. */
   deficitReportable: number
+  /** Déficits des années précédentes imputés cette année sur le revenu foncier, les plus anciens d'abord. */
+  deficitsAnterieursImputes: number
+  /** Déficits qui restent à reporter après cette année, par année d'origine (celui de l'année compris). */
+  deficitsRestants: DeficitFoncier[]
+  /** CSG déductible payée cette année sur les revenus fonciers de l'année précédente, déduite du revenu global. */
+  csgDeductible: number
+  /** CSG déductible que les revenus fonciers de cette année donneront l'année suivante. */
+  csgDeductibleAnneeSuivante: number
   /** Plafond du déficit imputable cette année (relevé par les travaux de rénovation énergétique) ; 0 au micro-foncier. */
   plafondDuDeficit: number
   tauxDesPrelevementsSociaux: number

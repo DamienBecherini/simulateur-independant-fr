@@ -70,6 +70,11 @@ Les cas calculés à la main de la recherche en tests du module et en cas de ré
 - **Outils des IA** : une IA lit un bien, y propose des flux et la relation « Propriétaire », mais ne le crée pas encore (comme le portage). Le plafond de taille du catalogue est relevé d'environ 500 caractères (tests), les quatre types de flux revenant dans les schémas de quatre outils.
 - **Vérification** : les cas de la recherche (`revenus-fonciers.test.ts`), deux cas de référence 2026 de la maquette (`references/revenus-fonciers.reference.test.ts` : 2 842 € d'impôt au micro-foncier ; déficit de 17 000 €, 10 700 € imputés, l'impôt de 1 362 € à 0 €), la carte, les exports, la saisie, les outils des IA. La session maximale gagne un studio au réel (Bob) et un garage partagé entre deux foyers aux régimes différents.
 
-### Seconde livraison (à faire)
+### Seconde livraison (2026-12-01)
 
-Le report du déficit sur les années suivantes de la simulation (champ « Déficits fonciers à reporter » de la fiche de la personne pour la première année), la CSG déductible l'année suivante, une situation type.
+- **Report** : le résultat du foyer donne ses déficits restants par année d'origine (`deficitsRestants`) ; l'année suivante les reçoit (`ContexteDeLAnnee.revenusFonciers`, rangés sous le premier déclarant du foyer) et les impute sur son revenu foncier, au micro-foncier comme au réel, les plus anciens d'abord, en écartant ceux de plus de dix ans. Un couple qui se forme additionne ceux de ses deux foyers ; un foyer qui se sépare les laisse au premier déclarant (simplification dite ici).
+- **Première année** : champ « Déficits fonciers à reporter » (`Person.deficitsFonciers`, montant et année) de la fiche d'une personne propriétaire d'un bien, la case 4BD de l'avis ; supposés nés l'année d'avant. Il ne vaut que pour son année, sans année précédente dans la session.
+- **CSG déductible** : 6,8 % du revenu foncier imposable d'une année, déduits du revenu global de la suivante quand elle est dans la session (`csgDeductible`, `csgDeductibleAnneeSuivante`). Un foyer sans bien l'année suivante garde ses déficits et déduit cette CSG.
+- **Affichage et sorties** : lignes « Déficits fonciers à reporter » (total qui reste) et « CSG déductible de l'année précédente » sur la carte du foyer ; précision « après … de déficit des années précédentes » ; colonnes des exports ; `decrire_simulation` donne les déficits saisis.
+- **Vérification** : tests du module (report, échéance de dix ans, micro-foncier, foyer sans bien), cas de référence sur deux années avec les règles réelles (`references/revenus-fonciers-annees.reference.test.ts`), champ de la fiche.
+- **Pas fait** : la situation type, laissée en suite possible.

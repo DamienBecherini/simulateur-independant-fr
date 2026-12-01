@@ -46,6 +46,23 @@ function epargneRetraiteHeritee(session: SessionState, annee: number, reportN1: 
   return { epargneRetraite: { parPersonne: Object.fromEntries(personnes.map(personne => [personne.personId, plafondsLaissesALAnneeSuivante(personne)])) } }
 }
 
+/**
+ * Revenus fonciers (ADR 024) : ce que chaque foyer de l'année précédente laisse (ses déficits à reporter, la CSG
+ * déductible de ses revenus fonciers), rangé sous son premier déclarant. Un couple qui reste ensemble le retrouve une
+ * fois ; un couple qui se forme additionne ceux de ses deux foyers ; un foyer qui se sépare les laisse au premier
+ * déclarant. Sans l'année précédente dans la session, rien : la fiche des personnes vaut pour la première année.
+ */
+function revenusFonciersHerites(reportN1: SimulationReport | null): Pick<ContexteDeLAnnee, "revenusFonciers"> {
+  if (!reportN1) return {}
+  const parPersonne = Object.fromEntries(
+    reportN1.foyers.flatMap(foyer => {
+      const r = foyer.revenusFonciers
+      return r && foyer.personIds.length > 0 ? [[foyer.personIds[0], { deficits: r.deficitsRestants, csgDeductible: r.csgDeductibleAnneeSuivante }]] : []
+    })
+  )
+  return { revenusFonciers: { parPersonne } }
+}
+
 /** Ce qu'une année reçoit des années précédentes de la session. */
 interface Heritage {
   /** Rapport de l'année N-2 s'il a pu être calculé : son revenu fiscal de référence sert au versement libératoire de N. */
@@ -74,7 +91,8 @@ function preparerLAnnee(session: SessionState, annee: number, heritage: Heritage
     ...(Object.keys(assiettes).length > 0 ? { assiettesAnneePrecedente: { annee: annee - 1, parActivite: assiettes } } : {}),
     ...(regimeMicro ? { regimeMicro } : {}),
     ...(Object.keys(etatsDesSocietes).length > 0 ? { etatsDesSocietes } : {}),
-    ...epargneRetraiteHeritee(session, annee, reportN1)
+    ...epargneRetraiteHeritee(session, annee, reportN1),
+    ...revenusFonciersHerites(reportN1)
   }
   return { donnees: auRegimeReel(donneesDeLAnnee(session, annee), regimeMicro), regles: regles.regles, contexte }
 }

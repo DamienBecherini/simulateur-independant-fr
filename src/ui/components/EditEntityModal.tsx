@@ -122,7 +122,7 @@ function EditEntityModal({ entity, isOpen, onClose, onSave, allEntities, relatio
             <DialogTitle className="leading-snug">Modifier : {localEntity.name}</DialogTitle>
           </DialogHeader>
           <div className="grid min-h-0 flex-1 gap-6 py-4 max-h-[calc(70vh/var(--zoom,1))] overflow-y-auto pr-4">
-            <ChampsDeLActeur entity={localEntity} anneesSimulees={anneesSimulees} annee={annee} onChange={entity => setFormData(prev => ({ ...prev, entity }))} onChangerDeStatut={cible => onChangerDeStatut?.(localEntity, localRelationships, cible)} />
+            <ChampsDeLActeur entity={localEntity} anneesSimulees={anneesSimulees} annee={annee} onChange={entity => setFormData(prev => ({ ...prev, entity }))} onChangerDeStatut={cible => onChangerDeStatut?.(localEntity, localRelationships, cible)} estProprietaire={localRelationships.some(r => r.type === "Propriétaire" && (r.fromId === localEntity.id || r.toId === localEntity.id))} />
             <div className="space-y-4 pt-6 border-t">
               <h3 className="font-semibold text-base">Relations</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

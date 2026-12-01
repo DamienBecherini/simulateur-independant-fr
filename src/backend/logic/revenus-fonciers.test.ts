@@ -64,6 +64,32 @@ describe("revenus fonciers d'un foyer (cas de la recherche, règles 2026)", () =
     expect(r).toMatchObject({ plafondDuDeficit: 10700, deficitImpute: 10700, deficitReportable: 8300 })
   })
 
+  it("cas 5 : l'année suivante, 9 000 € de revenu au réel moins 6 300 € de déficit reporté : 2 700 € imposables", () => {
+    const r = revenusFonciersDuFoyer([bien({ loyers: 10000, charges: 1000, optionReel: true })], 2027, REGLES_2026, { deficits: [{ annee: 2026, montant: 6300 }], csgDeductible: 0 })!
+    expect(r).toMatchObject({ revenuImposable: 2700, deficitsAnterieursImputes: 6300, deficitsRestants: [] })
+    expect(r.prelevementsSociaux).toBeCloseTo(2700 * 0.172, 6)
+    expect(r.csgDeductibleAnneeSuivante).toBeCloseTo(2700 * 0.068, 6)
+  })
+
+  it("cas 7 : au micro-foncier, les déficits antérieurs restent imputables : 6 720 € - 2 000 € = 4 720 €", () => {
+    const r = revenusFonciersDuFoyer([bien({ loyers: 9600 })], 2026, REGLES_2026, { deficits: [{ annee: 2025, montant: 2000 }], csgDeductible: 0 })!
+    expect(r).toMatchObject({ regime: "micro", revenuImposable: 4720, deficitsAnterieursImputes: 2000, deficitsRestants: [] })
+  })
+
+  it("les plus anciens d'abord ; au-delà de dix ans, un déficit est perdu ; le déficit de l'année s'ajoute à ceux qui restent", () => {
+    const deficits = [{ annee: 2020, montant: 3000 }, { annee: 2015, montant: 5000 }, { annee: 2018, montant: 1000 }]
+    // 2015 + 10 = 2025 : perdu en 2026. Revenu de 3 500 € : 1 000 € de 2018, puis 2 500 € de 2020.
+    const r = revenusFonciersDuFoyer([bien({ loyers: 5000 })], 2026, REGLES_2026, { deficits, csgDeductible: 0 })!
+    expect(r).toMatchObject({ revenuImposable: 0, deficitsAnterieursImputes: 3500, deficitsRestants: [{ annee: 2020, montant: 500 }] })
+    const deficitie = revenusFonciersDuFoyer([bien({ loyers: 1000, interets: 3000, optionReel: true })], 2026, REGLES_2026, { deficits: [{ annee: 2024, montant: 800 }], csgDeductible: 0 })!
+    expect(deficitie.deficitsRestants).toEqual([{ annee: 2024, montant: 800 }, { annee: 2026, montant: 2000 }])
+  })
+
+  it("sans bien cette année, un foyer garde ses déficits à reporter et déduit la CSG de l'année d'avant", () => {
+    const r = revenusFonciersDuFoyer([], 2027, REGLES_2026, { deficits: [{ annee: 2026, montant: 4000 }], csgDeductible: 300 })!
+    expect(r).toMatchObject({ loyers: 0, revenuImposable: 0, deficitsRestants: [{ annee: 2026, montant: 4000 }], csgDeductible: 300, csgDeductibleAnneeSuivante: 0, prelevementsSociaux: 0 })
+  })
+
   it("le seuil et l'option sont ceux du foyer : deux biens s'additionnent, l'option de l'un vaut pour l'autre", () => {
     expect(revenusFonciersDuFoyer([bien({ loyers: 9000 }), bien({ id: "b2", loyers: 7000 })], 2026, REGLES_2026)).toMatchObject({ regime: "reel", raisonDuReel: "seuil" })
     expect(revenusFonciersDuFoyer([bien({ loyers: 6000 }), bien({ id: "b2", loyers: 3000, optionReel: true })], 2026, REGLES_2026)).toMatchObject({ regime: "reel", raisonDuReel: "option", revenuImposable: 9000 })
@@ -88,9 +114,18 @@ describe("textes des revenus fonciers", () => {
     const { lignes, informations } = lignesFoncieresDuFoyer({ revenusFonciers }, 2026)
     expect(lignes.map(l => [l.libelle, enTexteBrut(l.valeur)])).toEqual([
       ["Déficit foncier imputé", "− 10 700 €"],
-      ["Déficit foncier à reporter", "6 300 €"]
+      ["Déficits fonciers à reporter", "6 300 €"]
     ])
     expect(informations).toEqual(["Pour garder la déduction du déficit, le bien doit rester loué jusqu'au 31 décembre 2029."])
+  })
+
+  it("l'année suivante : le déficit reporté, et la CSG déductible de l'année d'avant", () => {
+    const revenusFonciers = revenusFonciersDuFoyer([bien({ loyers: 10000, charges: 1000, optionReel: true })], 2027, REGLES_2026, { deficits: [{ annee: 2026, montant: 6300 }], csgDeductible: 457 })!
+    const { lignes } = lignesFoncieresDuFoyer({ revenusFonciers }, 2027)
+    expect(lignes.map(l => [l.libelle, enTexteBrut(l.valeur), enTexteBrut(l.precision ?? "")])).toEqual([
+      ["Revenus fonciers imposables", "2 700 €", "régime réel, sur option ; après 6 300 € de déficit des années précédentes"],
+      ["CSG déductible de l'année précédente", "− 457 €", "payée cette année sur les revenus fonciers de l'année d'avant, déduite du revenu global"]
+    ])
   })
 
   it("l'origine des prélèvements sociaux : dividendes, revenus fonciers, ou les deux", () => {
