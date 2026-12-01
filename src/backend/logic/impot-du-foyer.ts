@@ -54,7 +54,7 @@ export function resultatPersonne(ctx: Contexte, personne: Person): PersonResult 
  * Les propriétaires d'un bien loué : les personnes reliées à lui par « Propriétaire », quel que soit le sens dans lequel
  * la relation a été créée (ADR 024).
  */
-export function proprietairesDuBien(ctx: Pick<Contexte, "session">, bienId: string): string[] {
+function proprietairesDuBien(ctx: Pick<Contexte, "session">, bienId: string): string[] {
   const personnes = new Set(ctx.session.entities.filter(e => e.type === "person").map(e => e.id))
   const ids = ctx.session.relationships.filter(r => r.type === "Propriétaire" && (r.toId === bienId || r.fromId === bienId)).map(r => (r.toId === bienId ? r.fromId : r.toId))
   return [...new Set(ids)].filter(id => personnes.has(id))
@@ -116,7 +116,7 @@ function champsFonciers(fonciers: RevenusFonciersDuFoyer | null): Pick<FoyerFisc
 }
 
 /** Les revenus fonciers d'un foyer cette année, ou `null` sans bien loué (ADR 024). */
-export function revenusFonciersDe(ctx: Contexte, foyer: Foyer): RevenusFonciersDuFoyer | null {
+function revenusFonciersDe(ctx: Contexte, foyer: Foyer): RevenusFonciersDuFoyer | null {
   return revenusFonciersDuFoyer(partsDesBiens(ctx, foyer), anneeSimulee(ctx), ctx.regles.revenusFonciers)
 }
 

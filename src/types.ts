@@ -300,7 +300,7 @@ const PortageSchema = z.object({
  * n'est pas une activité : ses loyers et ses charges font un revenu foncier, imposé dans le foyer de chaque propriétaire,
  * au micro-foncier ou au réel. Ses flux : `loyers`, `charges_foncieres`, `interets_emprunt`, `travaux_energetiques`.
  */
-export const BienLoueSchema = z.object({
+const BienLoueSchema = z.object({
   id: z.string(),
   type: z.literal("bien-loue"),
   name: z.string().min(1, "Le nom ne peut être vide").default("Nouveau bien loué"),
