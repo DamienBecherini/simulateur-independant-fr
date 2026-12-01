@@ -6,7 +6,7 @@ import { estSocieteIS, type ComparaisonOptions, type ComparaisonResult, type Com
 import { conditionsDuPortageEnPhrase, defaultFraisFonctionnement, libellesEpargneRetraite, libellesRepartition, posteFraisLabels, quatreTrimestresExiges, statutsFrais } from "./comparateur-options"
 import { dateDeCreationLisible, dispositifsDesAnnees, exonerationsDeZone, fluxParActeur, fraisProfessionnelsDesPersonnes, hypothesesDesExonerationsDeZone, issueDuVersementLiberatoire, libelleDeduction, libellePuissance, libelleRetenue, libelleVoiture, MOIS, lignesDesCotisations, natureActeur, nomDeLActeur, nomDuFoyer, origineDuRfr, pensionsDesPersonnes, reservesDeLAnnee, reservesDesAnnees, rfrDesAnnees, type LigneDeFlux } from "./export-commun"
 import { HYPOTHESE_DES_PENSIONS, LIBELLE_ABATTEMENT_PENSIONS, precisionDeLAbattementDesPensions } from "@/backend/logic/pensions"
-import { HYPOTHESE_DU_CAPITAL, regimeEnClair } from "@/backend/logic/revenus-fonciers-en-clair"
+import { HYPOTHESE_DU_CAPITAL, LIBELLES_DU_REGIME, regimeEnClair } from "@/backend/logic/revenus-fonciers-en-clair"
 import { totalDesDeficits } from "@/backend/logic/revenus-fonciers"
 import { epargneRetraiteDesFoyers, INTRODUCTION_DE_L_EPARGNE_RETRAITE } from "./epargne-retraite"
 import { TITRE_DE_LA_MISE_EN_COMMUN } from "@/backend/logic/epargne-retraite"
@@ -317,15 +317,12 @@ function sousSectionBiensLoues(session: SimulationAnnuelle, report: SimulationRe
   const biens = report.biens ?? []
   if (biens.length === 0) return ""
   const nom = (id: string) => report.persons.find(p => p.entityId === id)?.name ?? id
-  const lignesDesBiens = biens.map(b => [echapper(b.name), echapper(b.proprietaireIds.map(nom).join(", ") || "aucun"), REGIME_DU_BIEN[b.regime], eurosEnTexteBrut(b.loyers), eurosEnTexteBrut(b.charges), eurosEnTexteBrut(b.interets), eurosEnTexteBrut(b.travauxEnergetiques), eurosEnTexteBrut(b.resultatAuReel)])
+  const lignesDesBiens = biens.map(b => [echapper(b.name), echapper(b.proprietaireIds.map(nom).join(", ") || "aucun"), LIBELLES_DU_REGIME[b.regime], eurosEnTexteBrut(b.loyers), eurosEnTexteBrut(b.charges), eurosEnTexteBrut(b.interets), eurosEnTexteBrut(b.travauxEnergetiques), eurosEnTexteBrut(b.resultatAuReel)])
   const foyers = report.foyers.flatMap(f => (f.revenusFonciers ? [{ f, r: f.revenusFonciers }] : []))
   const lignesDesFoyers = foyers.map(({ f, r }) => [echapper(nomDuFoyer(session, f)), echapper(enTexteBrut(regimeEnClair(r))), eurosEnTexteBrut(r.revenuImposable), eurosEnTexteBrut(r.deficitsAnterieursImputes), eurosEnTexteBrut(r.deficitImpute), eurosEnTexteBrut(totalDesDeficits(r.deficitsRestants)), eurosEnTexteBrut(r.csgDeductible), eurosEnTexteBrut(r.prelevementsSociaux)])
   const parFoyer = foyers.length > 0 ? `\n\n${tableau(["Foyer (membres)", "Régime", "Revenu foncier imposable", "Déficits antérieurs imputés", "Déficit imputé sur le revenu global", "Déficits à reporter", "CSG déductible de l'année précédente", "Prélèvements sociaux"], lignesDesFoyers, [2, 3, 4, 5, 6, 7])}` : ""
   return `### Biens loués\n\nLocation nue : loyers charges non comprises, et le résultat au réel (loyers moins charges, intérêts et travaux). Le régime, le déficit et les prélèvements sociaux sont ceux du foyer du propriétaire. ${echapper(HYPOTHESE_DU_CAPITAL)}\n\n${tableau(["Bien", "Propriétaires", "Régime", "Loyers", "Charges", "Intérêts d'emprunt", "Travaux de rénovation énergétique", "Résultat au réel"], lignesDesBiens, [3, 4, 5, 6, 7])}${parFoyer}`
 }
-
-/** Libellé du régime d'un bien dans les exports. */
-const REGIME_DU_BIEN: Record<NonNullable<SimulationReport["biens"]>[number]["regime"], string> = { micro: "micro-foncier", reel: "réel", mixte: "selon le foyer" }
 
 /** Pensions des personnes qui en ont, et leur part de l'abattement de 10 % du foyer (ADR 023) ; rien sans pension. */
 function sousSectionPensions(report: SimulationReport): string {

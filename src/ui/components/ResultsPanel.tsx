@@ -15,7 +15,7 @@ import { blocEpargneRetraite, ligneDEpargneRetraiteDeLActivite, mentionDeLEpargn
 import { TITRE_DE_LA_MISE_EN_COMMUN } from "@/backend/logic/epargne-retraite"
 import { blocDesHautsRevenus, precisionsDesHautsRevenus, type BlocDesHautsRevenus as BlocDesHautsRevenusEnClair } from "@/backend/logic/hauts-revenus-en-clair"
 import { HYPOTHESE_DES_PENSIONS, LIBELLE_ABATTEMENT_PENSIONS, precisionDeLAbattementDesPensions } from "@/backend/logic/pensions"
-import { HYPOTHESE_DU_CAPITAL, lignesDuBien, lignesFoncieresDuFoyer, origineDesPrelevementsSociaux } from "@/backend/logic/revenus-fonciers-en-clair"
+import { HYPOTHESE_DU_CAPITAL, LIBELLES_DU_REGIME, lignesDuBien, lignesFoncieresDuFoyer, origineDesPrelevementsSociaux } from "@/backend/logic/revenus-fonciers-en-clair"
 import { AlerteCourte } from "./AlerteCourte"
 import { PastilleDuCalcul, ResultatDuCalcul } from "./CalculEnCours"
 import { useAffichageResume } from "../hooks/useAffichage"
@@ -728,19 +728,15 @@ function cartesDesActivites(report: SimulationReport) {
   return report.activities.map(activity => <ActivityCard key={activity.entityId} activity={activity} annee={report.annee} nombre={report.foyers.length + report.activities.length} />)
 }
 
-/** Libellé du régime d'un bien, sous son nom. */
-const REGIME_DU_BIEN: Record<BienLoueResult["regime"], string> = { micro: "micro-foncier", reel: "régime réel", mixte: "régime de chaque foyer" }
-
 /**
  * La carte d'un bien loué nu (ADR 024) : ses loyers et ce qu'ils donnent au régime du foyer de son propriétaire. Le
  * déficit s'impute et les prélèvements sociaux se paient dans le foyer : leurs lignes sont sur sa carte.
  */
 function BienCard({ bien, report }: { bien: BienLoueResult; report: SimulationReport }) {
-  const foyers = report.foyers.filter(f => f.personIds.some(id => bien.proprietaireIds.includes(id)))
-  const lignes = lignesDuBien(bien, foyers.length === 1 ? foyers[0].revenusFonciers : undefined)
+  const lignes = lignesDuBien(bien, report.foyers)
   const proprietaires = bien.proprietaireIds.map(id => report.persons.find(p => p.entityId === id)?.name ?? id).join(", ")
   return (
-    <Card cle={cleDeLActivite(bien.entityId)} title={bien.name} subtitle={`Bien loué (location nue) · ${REGIME_DU_BIEN[bien.regime]}${proprietaires ? ` · ${proprietaires}` : ""}`} warnings={bien.warnings}>
+    <Card cle={cleDeLActivite(bien.entityId)} title={bien.name} subtitle={`Bien loué (location nue) · ${LIBELLES_DU_REGIME[bien.regime]}${proprietaires ? ` · ${proprietaires}` : ""}`} warnings={bien.warnings}>
       <dl className="space-y-1 text-sm">
         {lignes.map(ligne => (
           <Row key={ligne.libelle} label={ligne.libelle} value={ligne.valeur} hint={ligne.precision} strong={ligne.forte} />

@@ -335,7 +335,7 @@ function informationsDuFoyer(foyer: FoyerFiscalResult, annee: number): string[] 
 /** Un bien loué nu (ADR 024) : ses lignes, celles de la carte, avec les hypothèses. */
 function expliquerBien(rapport: SimulationReport, bien: BienLoueResult) {
   const foyers = rapport.foyers.filter(f => f.personIds.some(id => bien.proprietaireIds.includes(id)))
-  const lignes = lignesDuBien(bien, foyers.length === 1 ? foyers[0].revenusFonciers : undefined)
+  const lignes = lignesDuBien(bien, foyers)
   return {
     lignes: [],
     informations: [...lignes.map(l => enTexteBrut(`${l.libelle} : ${l.valeur}${l.precision ? ` (${l.precision})` : ""}.`)), ...foyers.flatMap(f => informationsDuFoyer(f, rapport.annee)), HYPOTHESE_DU_CAPITAL],

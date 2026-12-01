@@ -20,6 +20,9 @@ const moins = (montant: number) => `− ${euros(montant)}`
 /** Hypothèse dite sur chaque carte de bien : le remboursement du capital emprunté n'est pas compté (décision 5). */
 export const HYPOTHESE_DU_CAPITAL = "Le remboursement du capital d'un emprunt n'est pas compté : seuls les intérêts le sont."
 
+/** Le régime d'un bien ou d'un foyer en deux ou trois mots : sous le nom du bien, et dans les exports. */
+export const LIBELLES_DU_REGIME: Record<BienLoueResult["regime"], string> = { micro: "micro-foncier", reel: "régime réel", mixte: "régime de chaque foyer" }
+
 /** Le régime d'un foyer, en quelques mots, pour la précision de ses revenus fonciers. */
 export function regimeEnClair(r: Pick<RevenusFonciersDuFoyer, "regime" | "raisonDuReel" | "seuilDuMicroFoncier">): string {
   if (r.regime === "micro") return `micro-foncier, loyers du foyer sous ${euros(r.seuilDuMicroFoncier)}`
@@ -28,10 +31,11 @@ export function regimeEnClair(r: Pick<RevenusFonciersDuFoyer, "regime" | "raison
 
 /**
  * Les lignes de la carte d'un bien. Au micro-foncier, l'abattement et le revenu imposable du bien, et ce que donnerait
- * le réel ; au réel, les charges, les intérêts et le résultat. `foyer` : les revenus fonciers du foyer du propriétaire,
- * pour le taux de l'abattement (absent si le bien a des propriétaires de régimes différents).
+ * le réel ; au réel, les charges, les intérêts et le résultat. `foyers` : ceux du rapport ; le taux de l'abattement est
+ * celui des revenus fonciers d'un foyer propriétaire (au micro-foncier, tous ont le même, même à plusieurs foyers).
  */
-export function lignesDuBien(bien: BienLoueResult, foyer?: RevenusFonciersDuFoyer): LigneFonciere[] {
+export function lignesDuBien(bien: BienLoueResult, foyers: readonly Pick<FoyerFiscalResult, "personIds" | "revenusFonciers">[]): LigneFonciere[] {
+  const foyer = foyers.find(f => f.revenusFonciers && f.personIds.some(id => bien.proprietaireIds.includes(id)))?.revenusFonciers
   const loyers: LigneFonciere = { libelle: "Loyers", valeur: euros(bien.loyers), precision: "charges non comprises" }
   const encaisse: LigneFonciere = { libelle: "Encaissé (loyers moins charges)", valeur: bien.resultatAuReel < 0 ? moins(-bien.resultatAuReel) : euros(bien.resultatAuReel) }
   if (bien.regime === "micro" && foyer) {

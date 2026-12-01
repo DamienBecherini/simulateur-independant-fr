@@ -7,6 +7,7 @@ import { documentCsv, montant, type CelluleCsv } from "./csv"
 import { dispositifsDesAnnees, exonerationsDeZone, fluxParActeur, fraisProfessionnelsDesPersonnes, issueDuVersementLiberatoire, libelleDeduction, libelleRetenue, libelleVoiture, MOIS, lignesDesCotisations, natureActeur, nomDeLActeur, nomDuFoyer, origineDuRfr, pensionsDesPersonnes, reservesDeLAnnee, reservesDesAnnees, rfrDesAnnees } from "./export-commun"
 import { LIBELLE_ABATTEMENT_PENSIONS, precisionDeLAbattementDesPensions } from "@/backend/logic/pensions"
 import { totalDesDeficits } from "@/backend/logic/revenus-fonciers"
+import { LIBELLES_DU_REGIME } from "@/backend/logic/revenus-fonciers-en-clair"
 import { conditionsDuPortageEnPhrase, libellesEpargneRetraite, libellesRepartition, posteFraisLabels, quatreTrimestresExiges, statutsFrais } from "./comparateur-options"
 import { numeroterNotes } from "./notes"
 import { netDeLaSituationSaisie, raisonDeNonRetenue } from "./resume"
@@ -168,10 +169,10 @@ function lignesDeLEpargneRetraite(session: SimulationAnnuelle, report: Simulatio
 /** Les biens loués nus, puis les revenus fonciers de chaque foyer (ADR 024) ; rien sans bien loué. */
 function lignesDesBiensLoues(session: SimulationAnnuelle, report: SimulationReport): Ligne[] {
   const nom = (id: string) => report.persons.find(p => p.entityId === id)?.name ?? id
-  const biens = (report.biens ?? []).map((b): Ligne => [b.name, b.proprietaireIds.map(nom).join(", "), b.regime, montant(b.loyers), montant(b.charges), montant(b.interets), montant(b.travauxEnergetiques), montant(b.resultatAuReel)])
+  const biens = (report.biens ?? []).map((b): Ligne => [b.name, b.proprietaireIds.map(nom).join(", "), LIBELLES_DU_REGIME[b.regime],montant(b.loyers), montant(b.charges), montant(b.interets), montant(b.travauxEnergetiques), montant(b.resultatAuReel)])
   const foyers = report.foyers.flatMap((f): Ligne[] => {
     const r = f.revenusFonciers
-    return r ? [[nomDuFoyer(session, f), r.regime, montant(r.revenuImposable), montant(r.deficitsAnterieursImputes), montant(r.deficitImpute), montant(totalDesDeficits(r.deficitsRestants)), montant(r.csgDeductible), montant(r.prelevementsSociaux)]] : []
+    return r ? [[nomDuFoyer(session, f), LIBELLES_DU_REGIME[r.regime],montant(r.revenuImposable), montant(r.deficitsAnterieursImputes), montant(r.deficitImpute), montant(totalDesDeficits(r.deficitsRestants)), montant(r.csgDeductible), montant(r.prelevementsSociaux)]] : []
   })
   return [
     ...tableauFacultatif(["Bien loué", "Propriétaires", "Régime", "Loyers", "Charges", "Intérêts d'emprunt", "Travaux de rénovation énergétique", "Résultat au réel"], biens),

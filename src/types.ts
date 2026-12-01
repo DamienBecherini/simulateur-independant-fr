@@ -1244,7 +1244,7 @@ export interface FoyerFiscalResult {
   contributionDifferentielle?: number
   /** Le détail des deux contributions, présent avec `contributionExceptionnelle`. */
   hautsRevenus?: HautsRevenusDuFoyer
-  /** Prélèvements sociaux sur les dividendes. */
+  /** Prélèvements sociaux sur les dividendes et sur les revenus fonciers (ADR 024). */
   prelevementsSociaux: number
   /** Imposition des dividendes la plus favorable au foyer ; `null` s'il n'en reçoit pas. */
   optionDividendes: "pfu" | "bareme" | null

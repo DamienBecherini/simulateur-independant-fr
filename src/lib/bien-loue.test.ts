@@ -62,8 +62,8 @@ describe("bien loué dans les exports", () => {
 
   it("le CSV a les mêmes deux tableaux, et le bilan une ligne de revenus fonciers", () => {
     const csv = csvResultats(donnees, report)
-    expect(csv).toContain("Bien loué;Propriétaires;Régime;Loyers;Charges;Intérêts d'emprunt;Travaux de rénovation énergétique;Résultat au réel\r\nStudio;Paul;micro;9600,00;2400,00;0,00;0,00;7200,00")
-    expect(csv).toContain("Revenus fonciers du foyer;Régime;Revenu foncier imposable;Déficits antérieurs imputés;Déficit imputé sur le revenu global;Déficits à reporter;CSG déductible de l'année précédente;Prélèvements sociaux\r\nPaul;micro;6720,00;0,00;0,00;0,00;0,00;1156,00")
+    expect(csv).toContain("Bien loué;Propriétaires;Régime;Loyers;Charges;Intérêts d'emprunt;Travaux de rénovation énergétique;Résultat au réel\r\nStudio;Paul;micro-foncier;9600,00;2400,00;0,00;0,00;7200,00")
+    expect(csv).toContain("Revenus fonciers du foyer;Régime;Revenu foncier imposable;Déficits antérieurs imputés;Déficit imputé sur le revenu global;Déficits à reporter;CSG déductible de l'année précédente;Prélèvements sociaux\r\nPaul;micro-foncier;6720,00;0,00;0,00;0,00;0,00;1156,00")
     expect(csv).toContain("Revenus fonciers (loyers moins charges);7200,00")
     expect(csv).toContain("Prélèvements sociaux;1156,00")
   })

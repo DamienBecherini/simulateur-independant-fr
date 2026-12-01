@@ -233,13 +233,13 @@ export function somme<T>(elements: T[], valeur: (element: T) => number): number 
   return elements.reduce((cumul, element) => cumul + valeur(element), 0)
 }
 
-/** Ce que la simulation d'une année reçoit de la session au-delà de sa grille. */
 /** Ce qu'un foyer laisse à l'année suivante en revenus fonciers (ADR 024). */
 export interface HeritageFoncier {
   deficits: DeficitFoncier[]
   csgDeductible: number
 }
 
+/** Ce que la simulation d'une année reçoit de la session au-delà de sa grille. */
 export interface ContexteDeLAnnee {
   /** Année simulée, quand elle diffère de celle des règles (année sans règles connues). */
   annee?: number

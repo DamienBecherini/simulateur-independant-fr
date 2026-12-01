@@ -55,12 +55,15 @@ function reglageDeLaZone({ implantationEnZone: zone }: Company | MicroEntreprise
   return { partEnZone: zone.partDuChiffreDAffaires ?? 1, ...(zone.installation ? { installationEnZone: zone.installation } : {}) }
 }
 
-/** Réglages communs aux activités, puis ceux d'une société ou d'une micro-entreprise ; ceux d'une activité en portage. */
 /** Un bien loué n'a qu'un réglage : l'option pour le régime réel, qui vaut pour tous les biens du foyer (ADR 024). */
 function reglagesDUnBien(bien: BienLoue): Reglages {
   return { optionReel: bien.optionReel ?? false }
 }
 
+/**
+ * Réglages communs aux activités, puis ceux d'une société ou d'une micro-entreprise ; ceux d'une activité en portage,
+ * ou d'un bien loué.
+ */
 function reglagesDUneActivite(acteur: Exclude<Entity, Person>): Reglages {
   if (acteur.type === "portage") return reglagesDuPortage(acteur)
   if (acteur.type === "bien-loue") return reglagesDUnBien(acteur)

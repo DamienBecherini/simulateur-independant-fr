@@ -99,7 +99,7 @@ describe("revenus fonciers d'un foyer (cas de la recherche, règles 2026)", () =
 describe("textes des revenus fonciers", () => {
   it("la carte d'un bien au micro-foncier dit quand le réel serait plus favorable", () => {
     const foyer = revenusFonciersDuFoyer([bien({ loyers: 9600, charges: 5000 })], 2026, REGLES_2026)!
-    const lignes = lignesDuBien({ entityId: "b", name: "Studio", proprietaireIds: ["p"], loyers: 9600, charges: 5000, interets: 0, travauxEnergetiques: 0, resultatAuReel: 4600, regime: "micro", warnings: [] }, foyer)
+    const lignes = lignesDuBien({ entityId: "b", name: "Studio", proprietaireIds: ["p"], loyers: 9600, charges: 5000, interets: 0, travauxEnergetiques: 0, resultatAuReel: 4600, regime: "micro", warnings: [] }, [{ personIds: ["p"], revenusFonciers: foyer }])
     expect(lignes.map(l => [enTexteBrut(l.libelle), enTexteBrut(l.valeur), l.precision && enTexteBrut(l.precision)])).toEqual([
       ["Loyers", "9 600 €", "charges non comprises"],
       ["Abattement du micro-foncier (30 %)", "− 2 880 €", "représente toutes les charges"],
@@ -164,6 +164,13 @@ describe("revenus fonciers dans le moteur", () => {
     expect(foyerDe(report, "alice").revenusFonciers).toMatchObject({ regime: "micro", loyers: 5000, revenuImposable: 3500 })
     expect(foyerDe(report, "bob").revenusFonciers).toMatchObject({ regime: "reel", raisonDuReel: "option", loyers: 7000, revenuImposable: 7000 })
     expect(report.biens?.find(b => b.entityId === "studio")).toMatchObject({ proprietaireIds: ["alice", "bob"], regime: "mixte" })
+  })
+
+  it("un bien de deux foyers au micro-foncier : sa carte est celle du micro-foncier", () => {
+    const report = simuler([personne("alice"), personne("bob"), studio("studio")], [relation("alice", "studio", "Propriétaire"), relation("bob", "studio", "Propriétaire")], [["studio", "loyers", 10000]])
+    const bien = report.biens![0]
+    expect(bien.regime).toBe("micro")
+    expect(lignesDuBien(bien, report.foyers).map(l => enTexteBrut(l.libelle))).toEqual(["Loyers", "Abattement du micro-foncier (30 %)", "Revenu foncier imposable", "Au réel, il serait de", "Encaissé (loyers moins charges)"])
   })
 
   it("un bien sans propriétaire n'est imposé nulle part, et le dit", () => {

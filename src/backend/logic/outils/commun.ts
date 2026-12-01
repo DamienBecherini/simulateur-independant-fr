@@ -164,7 +164,7 @@ export function verifierNouvelleRelation(session: Pick<SessionState, "entities" 
     verifierLienFamilial(de, vers, type, existantes)
     return
   }
-  if (de.type !== "person") throw new ErreurOutil("Une relation part d'une personne : « deId » est la personne (le parent pour « Enfant »), « versId » la personne ou l'activité.")
+  if (de.type !== "person") throw new ErreurOutil("Une relation part d'une personne : « deId » est la personne (le parent pour « Enfant »), « versId » la personne, l'activité ou le bien loué.")
   // « vers » est une activité : entre deux personnes, la vérification s'est arrêtée au lien familial.
   if (vers.type === "person") return
   if (vers.type === "bien-loue" || type === "Propriétaire") {
