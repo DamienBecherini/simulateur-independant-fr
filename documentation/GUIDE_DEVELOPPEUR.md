@@ -36,7 +36,7 @@ npm run installer:chromium            # une fois : le Chromium des tests de la d
 | Commande | Ce qu'elle fait | Quand |
 |---|---|---|
 | `npm run dev` | Vite (port 3524) et Electron, rechargement à chaud. Les scénarios de test (bouton « Tests » de la barre d'outils, ou « Scénarios de test » dans les Paramètres) n'existent qu'en mode développement, ici et avec `npm run dev:web`. | Développer l'application de bureau. |
-| `npm run dev:web` | La démo web (moteur dans la page) sur http://localhost:3524/simulateur-independant-fr/. | Développer la démo. |
+| `npm run dev:web` | La démo web (moteur dans un worker du navigateur) sur http://localhost:3524/simulateur-independant-fr/. | Développer la démo. |
 | `npm test` | Tests Vitest (logique sous Node, composants sous jsdom, scripts sous Node), sans couverture. | En continu. |
 | `npx vitest run <fichiers>` | Seulement ces fichiers. Ajoutez `--reporter=verbose` pour voir les `console.log` d'un test qui réussit. | Après chaque petite modification. |
 | `npm run simuler -- <fichier.json>` | Passe une session dans le moteur et affiche, année par année, les montants clés de chaque activité et de chaque foyer, les avertissements et l'année des règles. Options `--annee`, `--acteur`, `--json` (§ 3.7). | Déboguer un calcul. |
