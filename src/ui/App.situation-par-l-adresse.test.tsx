@@ -4,7 +4,7 @@
 // simulation non enregistrée ; elle s'annule en une étape ; le fragment est retiré une fois lu ; un identifiant inconnu
 // donne un message discret. L'application de bureau ne lit pas cette adresse.
 
-import { render, screen, within } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { SessionState } from "@/types"
@@ -36,6 +36,17 @@ async function ouvrir(adresse: string, session: SessionState, plateforme: Platef
   return user
 }
 
+/**
+ * La fenêtre de confirmation, une fois prête à recevoir les clics. Elle s'ouvre ici hors d'une action de l'utilisateur
+ * (au chargement de la session) : Radix rend d'abord le reste de la page inerte (`pointer-events: none` sur le corps),
+ * puis, au rendu suivant, rétablit les clics dans la fenêtre. Un clic entre les deux échouait par moments en CI.
+ */
+async function fenetreDeConfirmation() {
+  const fenetre = await screen.findByRole("dialog", { name: "Remplacer la simulation en cours ?" })
+  await waitFor(() => expect(fenetre).toHaveStyle({ pointerEvents: "auto" }))
+  return fenetre
+}
+
 const titre = () => screen.getByRole("heading", { level: 1 })
 const annuler = () => screen.getByRole("button", { name: "Annuler" })
 const confirmation = () => screen.queryByRole("dialog", { name: "Remplacer la simulation en cours ?" })
@@ -65,7 +76,7 @@ describe("App : adresse d'une situation type (#situation=…)", () => {
   it("sur une simulation non enregistrée, demande la même confirmation que la fenêtre ; « Annuler » ne change rien", async () => {
     const user = await ouvrir("/#situation=couple-union-libre", BROUILLON)
 
-    const fenetre = await screen.findByRole("dialog", { name: "Remplacer la simulation en cours ?" })
+    const fenetre = await fenetreDeConfirmation()
     expect(fenetre).toHaveTextContent(`« Mon brouillon » n'est pas enregistrée dans une sauvegarde. La situation « ${UNION_LIBRE} » la remplacera ; le bouton « Annuler » de la barre d'outils la rétablira.`)
     // Le fragment est retiré dès la lecture : un rechargement ne redemandera pas.
     expect(adresse()).toBe("/")
@@ -79,7 +90,7 @@ describe("App : adresse d'une situation type (#situation=…)", () => {
   it("sur une simulation non enregistrée, « Remplacer » charge la situation, annulable en une étape", async () => {
     const user = await ouvrir("/#situation=couple-union-libre", BROUILLON)
 
-    await user.click(within(await screen.findByRole("dialog", { name: "Remplacer la simulation en cours ?" })).getByRole("button", { name: "Remplacer" }))
+    await user.click(within(await fenetreDeConfirmation()).getByRole("button", { name: "Remplacer" }))
     expect(await screen.findByRole("heading", { level: 1, name: UNION_LIBRE })).toBeInTheDocument()
 
     await user.click(annuler())
