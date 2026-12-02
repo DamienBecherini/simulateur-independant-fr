@@ -56,7 +56,7 @@ export function lignesDuBien(bien: BienLoueResult, foyers: readonly Pick<FoyerFi
   const charges = bien.charges + bien.travauxEnergetiques
   const resultat: LigneFonciere =
     bien.resultatAuReel < 0
-      ? { libelle: "Déficit foncier", valeur: moins(-bien.resultatAuReel), forte: true, precision: "imputé et reporté dans le foyer du propriétaire" }
+      ? { libelle: "Déficit foncier", valeur: moins(-bien.resultatAuReel), forte: true, precision: "imputé ou reporté dans le foyer du propriétaire" }
       : { libelle: "Résultat foncier", valeur: euros(bien.resultatAuReel), forte: true }
   return [
     loyers,
