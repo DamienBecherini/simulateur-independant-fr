@@ -20,7 +20,7 @@ describe("déficits fonciers à reporter dans la fiche d'une personne", () => {
     const onChange = vi.fn()
     render(<ChampsDeLActeur entity={makePerson()} onChange={onChange} anneesSimulees={ANNEES} annee={2026} estProprietaire />)
     const champ = screen.getByLabelText("Déficits fonciers à reporter 2025")
-    expect(champ).toHaveAccessibleDescription(/case 4BD de l'avis d'impôt reçu en 2025/)
+    expect(champ).toHaveAccessibleDescription(/Les déficits fonciers des années avant 2025 pas encore imputés : la case 4BD de la déclaration des revenus de 2025\./)
     fireEvent.change(champ, { target: { value: "2000" } })
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ deficitsFonciers: { montant: 2000, annee: 2025 } }))
   })

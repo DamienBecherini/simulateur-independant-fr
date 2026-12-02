@@ -183,7 +183,7 @@ export const PersonSchema = z.object({
    */
   anneeDuPlafondEpargneRetraite: z.number().int().optional().catch(undefined),
   /**
-   * Déficits fonciers à reporter de son avis d'impôt (case 4BD), pour l'année simulée indiquée : la première de la
+   * Déficits fonciers des années précédentes pas encore imputés (case 4BD de la déclaration), pour l'année simulée indiquée : la première de la
    * session à la saisie (ADR 024). Les années suivantes, le simulateur les reporte lui-même. Supposés nés l'année d'avant.
    */
   deficitsFonciers: z.object({ montant: z.number().min(0), annee: z.number().int() }).optional().catch(undefined),

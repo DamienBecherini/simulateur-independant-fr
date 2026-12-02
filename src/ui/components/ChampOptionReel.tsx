@@ -23,7 +23,7 @@ export function ChampOptionReel({ bien, onChange, seuil }: ChampOptionReelProps)
           Opter pour le régime réel
         </label>
         <p id="option-reel-aide" className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          Vaut pour tous les biens loués nus du foyer, et engage trois ans. Au-delà de {euros(seuil)} de loyers par an pour le foyer, le réel s'applique d'office.
+          Vaut pour tous les biens loués nus du foyer, et engage trois ans. Bien partagé : vaut pour le foyer de chaque propriétaire. Au-delà de {euros(seuil)} de loyers par an pour le foyer, le réel s'applique d'office.
         </p>
       </div>
     </div>

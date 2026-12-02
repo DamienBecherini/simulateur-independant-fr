@@ -47,7 +47,7 @@ export const flowTypeLabels: Record<FlowType, string> = {
 export const AIDE_DU_TYPE: Partial<Record<FlowType, string>> = {
   pension_retraite: "Le montant net imposable, celui de la déclaration ou du relevé annuel de la caisse",
   autre_pension: "Même abattement de 10 % que les retraites, même plafond",
-  other_taxable_income: "Pour une pension, choisissez « Pension de retraite » : elle a son abattement de 10 %. Pour des loyers, ajoutez un bien loué",
+  other_taxable_income: "Pour une pension, choisissez « Pension de retraite » ou « Autre pension » : elles ont leur abattement de 10 %. Pour des loyers, ajoutez un bien loué",
   charges_foncieres: "Gestion, assurance, taxe foncière, travaux d'entretien et d'amélioration : comptées au régime réel",
   travaux_energetiques: "Ceux qui font passer le bien d'une classe E, F ou G à A, B, C ou D : ils relèvent le plafond du déficit"
 }

@@ -1,6 +1,6 @@
 // src/ui/components/ChampDeficitsFonciers.tsx
-// Fiche d'une personne propriétaire d'un bien loué (ADR 024) : ses déficits fonciers à reporter, la case 4BD de son avis
-// d'impôt, pour la première année simulée de la session à la saisie. Les années suivantes, le simulateur les reporte.
+// Fiche d'une personne propriétaire d'un bien loué (ADR 024) : ses déficits fonciers à reporter, la case 4BD de la
+// déclaration, pour la première année simulée de la session à la saisie. Les années suivantes, le simulateur les reporte.
 
 import { Label } from "@/components/ui/label"
 import { premiereAnneeSimulable } from "@/backend/logic/regles"
@@ -45,7 +45,7 @@ export function ChampDeficitsFonciers({ personne, onChange, anneesSimulees }: Ch
           }}
         />
         <p id="deficitsFonciers-aide" className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          Le total de la case 4BD de l'avis d'impôt{annee === undefined ? "" : ` reçu en ${annee}`} : les déficits fonciers des années précédentes, imputés sur les revenus fonciers de l'année. Les années suivantes de la simulation, le simulateur les reporte lui-même. Marié ou pacsé : un seul des deux le saisit.
+          {annee === undefined ? "Les déficits fonciers des années précédentes pas encore imputés : la case 4BD de la déclaration." : `Les déficits fonciers des années avant ${annee} pas encore imputés : la case 4BD de la déclaration des revenus de ${annee}.`} Les années suivantes de la simulation, le simulateur les reporte lui-même. Marié ou pacsé : un seul des deux le saisit.
         </p>
       </div>
     </div>
