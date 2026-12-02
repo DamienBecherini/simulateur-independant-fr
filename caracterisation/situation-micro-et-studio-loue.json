@@ -1,0 +1,768 @@
+{
+ "annees": [
+  {
+   "annee": 2026,
+   "erreur": null,
+   "report": {
+    "activities": [
+     {
+      "beneficiaireIds": [
+       "p-ines"
+      ],
+      "charges": 610,
+      "chiffreAffaires": 37200,
+      "cotisationsSociales": 9598,
+      "entityId": "m-ines",
+      "formationProfessionnelle": 74,
+      "impotSocietes": 0,
+      "name": "Graphisme d'Inès",
+      "resultatConserve": 0,
+      "revenuVerse": 26992,
+      "statut": "Micro-entreprise",
+      "type": "micro-entreprise",
+      "versementLiberatoire": {
+       "anneeRfr": 2024,
+       "applique": false,
+       "eligible": false,
+       "origineRfr": "saisi",
+       "partsFiscales": 1,
+       "plafondRfr": 29315,
+       "rfrN2": 32000
+      },
+      "warnings": []
+     }
+    ],
+    "annee": 2026,
+    "anneeDesRegles": 2026,
+    "avertissements": [],
+    "biens": [
+     {
+      "charges": 9790,
+      "entityId": "b-ines",
+      "interets": 2400,
+      "loyers": 7800,
+      "name": "Studio d'Inès",
+      "proprietaireIds": [
+       "p-ines"
+      ],
+      "regime": "reel",
+      "resultatAuReel": -4390,
+      "travauxEnergetiques": 0,
+      "warnings": []
+     }
+    ],
+    "bilan": {
+     "charges": 610,
+     "chiffreAffaires": 37200,
+     "contributionDifferentielle": 0,
+     "contributionExceptionnelle": 0,
+     "cotisationsSalariales": 0,
+     "cotisationsSociales": 9598,
+     "impotSocietes": 0,
+     "impotSurLeRevenu": 471,
+     "nonRattache": 0,
+     "prelevementsSociaux": 0,
+     "resultatConserve": 0,
+     "revenusAvantPrelevements": 32200,
+     "revenusDirects": 0,
+     "revenusFonciers": -4390,
+     "totalPrelevements": 10069
+    },
+    "foyers": [
+     {
+      "depenses": 0,
+      "epargneRetraite": {
+       "partDesRevenus": 0.1,
+       "personnes": [
+        {
+         "baseDuPlafondCalcule": "minimum",
+         "imputeSurLeConjoint": 0,
+         "imputeSurSesPlafonds": 0,
+         "nonDeduit": 0,
+         "originePlafond": "minimumFauteDeSaisie",
+         "personId": "p-ines",
+         "plafond": 4710,
+         "plafondCalcule": 4806,
+         "plafondsReportes": [],
+         "plafondsRestants": [
+          {
+           "annee": 2026,
+           "montant": 4710,
+           "utilisableJusquEn": 2031
+          }
+         ],
+         "preteAuConjoint": 0,
+         "revenusProfessionnels": 24552,
+         "verse": 0
+        }
+       ],
+       "trancheMarginale": 0.11
+      },
+      "impotSurLeRevenu": 471,
+      "netApresImpots": 22131,
+      "optionDividendes": null,
+      "personIds": [
+       "p-ines"
+      ],
+      "prelevementsSociaux": 0,
+      "resultatConserve": 0,
+      "revenuFiscalDeReference": 20162,
+      "revenuImposableGlobal": 20162,
+      "revenusAvantPrelevements": 32200,
+      "revenusEncaisses": 22602,
+      "revenusFonciers": {
+       "abattement": 0,
+       "charges": 9790,
+       "csgDeductible": 0,
+       "csgDeductibleAnneeSuivante": 0,
+       "deficitImpute": 4390,
+       "deficitReportable": 0,
+       "deficitsAnterieursImputes": 0,
+       "deficitsRestants": [],
+       "interets": 2400,
+       "loyers": 7800,
+       "plafondDuDeficit": 10700,
+       "prelevementsSociaux": 0,
+       "raisonDuReel": "option",
+       "regime": "reel",
+       "resultatAuReel": -4390,
+       "revenuImposable": 0,
+       "seuilDuMicroFoncier": 15000,
+       "tauxDAbattement": 0,
+       "tauxDesPrelevementsSociaux": 0.17,
+       "travauxEnergetiques": 0
+      },
+      "totalParts": 1,
+      "totalPrelevements": 10069,
+      "warnings": []
+     }
+    ],
+    "persons": [
+     {
+      "cotisationsSalariales": 0,
+      "depenses": 0,
+      "detail": {
+       "allocationsChomage": 0,
+       "autresRevenus": 0,
+       "benefices": 26992,
+       "dividendes": 0,
+       "remunerationsDirigeant": 0,
+       "salaires": 0
+      },
+      "entityId": "p-ines",
+      "name": "Inès",
+      "revenusActivites": 26992,
+      "revenusDirects": 0
+     }
+    ],
+    "totalNetApresImpots": 22131
+   }
+  }
+ ],
+ "comparaisons": [
+  {
+   "activite": "m-ines",
+   "annee": 2026,
+   "resultat": {
+    "couples": [],
+    "meilleur": "micro",
+    "optimisations": {
+     "EURL": {
+      "meilleur": {
+       "contributionsHautsRevenus": 0,
+       "cotisationsSociales": 10481,
+       "dividendes": 50,
+       "impotSocietes": 9,
+       "impotSurLeRevenu": 110,
+       "netApresImpots": 19541,
+       "prelevementsSociaux": 9,
+       "remunerationNette": 24000,
+       "trimestres": 4
+      },
+      "meilleurAvecRetraite": {
+       "contributionsHautsRevenus": 0,
+       "cotisationsSociales": 10481,
+       "dividendes": 50,
+       "impotSocietes": 9,
+       "impotSurLeRevenu": 110,
+       "netApresImpots": 19541,
+       "prelevementsSociaux": 9,
+       "remunerationNette": 24000,
+       "trimestres": 4
+      },
+      "nombreDePoints": 64,
+      "remunerationMaximale": 24000,
+      "statut": "EURL",
+      "unPointSurDix": [
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 8762,
+        "dividendes": 28217,
+        "impotSocietes": 4980,
+        "impotSurLeRevenu": 0,
+        "netApresImpots": 16390,
+        "prelevementsSociaux": 19,
+        "remunerationNette": 0,
+        "trimestres": 4
+       },
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 9000,
+        "dividendes": 24215,
+        "impotSocietes": 4273,
+        "impotSurLeRevenu": 0,
+        "netApresImpots": 16859,
+        "prelevementsSociaux": 19,
+        "remunerationNette": 4000,
+        "trimestres": 4
+       },
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 9267,
+        "dividendes": 19745,
+        "impotSocietes": 3484,
+        "impotSurLeRevenu": 0,
+        "netApresImpots": 17380,
+        "prelevementsSociaux": 19,
+        "remunerationNette": 8000,
+        "trimestres": 4
+       },
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 9552,
+        "dividendes": 14999,
+        "impotSocietes": 2647,
+        "impotSurLeRevenu": 0,
+        "netApresImpots": 17933,
+        "prelevementsSociaux": 19,
+        "remunerationNette": 12000,
+        "trimestres": 4
+       },
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 9844,
+        "dividendes": 10168,
+        "impotSocietes": 1794,
+        "impotSurLeRevenu": 0,
+        "netApresImpots": 18493,
+        "prelevementsSociaux": 19,
+        "remunerationNette": 16000,
+        "trimestres": 4
+       },
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 10147,
+        "dividendes": 5209,
+        "impotSocietes": 919,
+        "impotSurLeRevenu": 10,
+        "netApresImpots": 19055,
+        "prelevementsSociaux": 19,
+        "remunerationNette": 20000,
+        "trimestres": 4
+       },
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 10440,
+        "dividendes": 441,
+        "impotSocietes": 78,
+        "impotSurLeRevenu": 102,
+        "netApresImpots": 19512,
+        "prelevementsSociaux": 19,
+        "remunerationNette": 23700,
+        "trimestres": 4
+       },
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 10481,
+        "dividendes": 50,
+        "impotSocietes": 9,
+        "impotSurLeRevenu": 110,
+        "netApresImpots": 19541,
+        "prelevementsSociaux": 9,
+        "remunerationNette": 24000,
+        "trimestres": 4
+       }
+      ],
+      "warnings": []
+     },
+     "SASU": {
+      "meilleur": {
+       "contributionsHautsRevenus": 0,
+       "cotisationsSociales": 0,
+       "dividendes": 29359,
+       "impotSocietes": 5181,
+       "impotSurLeRevenu": 0,
+       "netApresImpots": 19508,
+       "prelevementsSociaux": 5461,
+       "remunerationNette": 0,
+       "trimestres": 0
+      },
+      "meilleurAvecRetraite": {
+       "contributionsHautsRevenus": 0,
+       "cotisationsSociales": 4252,
+       "dividendes": 20815,
+       "impotSocietes": 3673,
+       "impotSurLeRevenu": 0,
+       "netApresImpots": 18353,
+       "prelevementsSociaux": 3872,
+       "remunerationNette": 5800,
+       "trimestres": 4
+      },
+      "nombreDePoints": 61,
+      "remunerationMaximale": 19900,
+      "statut": "SASU",
+      "unPointSurDix": [
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 0,
+        "dividendes": 29359,
+        "impotSocietes": 5181,
+        "impotSurLeRevenu": 0,
+        "netApresImpots": 19508,
+        "prelevementsSociaux": 5461,
+        "remunerationNette": 0,
+        "trimestres": 0
+       },
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 2053,
+        "dividendes": 25234,
+        "impotSocietes": 4453,
+        "impotSurLeRevenu": 0,
+        "netApresImpots": 18951,
+        "prelevementsSociaux": 4694,
+        "remunerationNette": 2800,
+        "trimestres": 1
+       },
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 4179,
+        "dividendes": 20962,
+        "impotSocietes": 3699,
+        "impotSurLeRevenu": 0,
+        "netApresImpots": 18373,
+        "prelevementsSociaux": 3899,
+        "remunerationNette": 5700,
+        "trimestres": 3
+       },
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 5865,
+        "dividendes": 17574,
+        "impotSocietes": 3101,
+        "impotSurLeRevenu": 0,
+        "netApresImpots": 17915,
+        "prelevementsSociaux": 3269,
+        "remunerationNette": 8000,
+        "trimestres": 4
+       },
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 8797,
+        "dividendes": 11682,
+        "impotSocietes": 2061,
+        "impotSurLeRevenu": 0,
+        "netApresImpots": 17119,
+        "prelevementsSociaux": 2173,
+        "remunerationNette": 12000,
+        "trimestres": 4
+       },
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 11729,
+        "dividendes": 5789,
+        "impotSocietes": 1022,
+        "impotSurLeRevenu": 0,
+        "netApresImpots": 16322,
+        "prelevementsSociaux": 1077,
+        "remunerationNette": 16000,
+        "trimestres": 4
+       },
+       {
+        "contributionsHautsRevenus": 0,
+        "cotisationsSociales": 14588,
+        "dividendes": 44,
+        "impotSocietes": 8,
+        "impotSurLeRevenu": 0,
+        "netApresImpots": 15546,
+        "prelevementsSociaux": 8,
+        "remunerationNette": 19900,
+        "trimestres": 4
+       }
+      ],
+      "warnings": []
+     }
+    },
+    "scenarios": [
+     {
+      "actuel": false,
+      "contributionsHautsRevenus": 0,
+      "cotisationsSociales": 4252,
+      "ecartDeFrais": {
+       "postes": {
+        "assurance": -100,
+        "banque": 100,
+        "expertComptable": 2000,
+        "logiciel": 50
+       },
+       "total": 2050
+      },
+      "horsPlafond": false,
+      "impotSocietes": 3673,
+      "impotSurLeRevenu": 0,
+      "libelle": "SASU",
+      "netApresImpots": 18353,
+      "nonRetenue": null,
+      "partage": {
+       "beneficeAvantRemuneration": 34540,
+       "cotisationsRemuneration": 4251.85,
+       "cotisationsSurDividendes": 0,
+       "dividendesNets": 20814.93,
+       "impotSocietes": 3673.22,
+       "remunerationNette": 5800,
+       "resultatConserve": 0
+      },
+      "prelevementsSociaux": 3872,
+      "protectionSociale": {
+       "etoiles": 4,
+       "garanties": {
+        "accidentDuTravail": {
+         "niveau": "oui"
+        },
+        "arretMaladie": {
+         "niveau": "oui"
+        },
+        "chomage": {
+         "niveau": "non"
+        },
+        "invaliditeDeces": {
+         "niveau": "oui"
+        },
+        "retraite": {
+         "niveau": "oui"
+        }
+       },
+       "resume": "Régime général : maladie, accidents du travail, retraite de base et complémentaire, prévoyance ; pas d'assurance chômage. 4 trimestres de retraite validés sur 4.",
+       "trimestres": 4
+      },
+      "remunerationOptimale": {
+       "avecRetraite": true,
+       "coutDesQuatreTrimestres": 1155,
+       "remunerationNette": 5800,
+       "retraiteHorsDAtteinte": false
+      },
+      "reserves": {
+       "aLaFin": {
+        "deficitReportable": 0,
+        "reserveLegale": 100,
+        "reserves": 0
+       },
+       "auDebut": {
+        "deficitReportable": 0,
+        "reserveLegale": 100,
+        "reserves": 0
+       },
+       "beneficeDistribuableDeLAnnee": 20814.93,
+       "deficitImpute": 0,
+       "distribuable": 20814.93,
+       "dividendesPrisSurLesReserves": 0,
+       "dotationReserveLegale": 0
+      },
+      "resultatConserve": 0,
+      "resultatConserveActivite": 0,
+      "revenusAvantPrelevements": 30150,
+      "statut": "SASU",
+      "telleQueSaisie": false,
+      "totalPrelevements": 11797,
+      "warnings": []
+     },
+     {
+      "actuel": false,
+      "contributionsHautsRevenus": 0,
+      "cotisationsSociales": 10481,
+      "ecartDeFrais": {
+       "postes": {
+        "assurance": -100,
+        "banque": 100,
+        "expertComptable": 2000,
+        "logiciel": 50
+       },
+       "total": 2050
+      },
+      "horsPlafond": false,
+      "impotSocietes": 9,
+      "impotSurLeRevenu": 110,
+      "libelle": "EURL",
+      "netApresImpots": 19541,
+      "nonRetenue": null,
+      "partage": {
+       "beneficeAvantRemuneration": 34540,
+       "cotisationsRemuneration": 10481.42,
+       "cotisationsSurDividendes": 0,
+       "dividendesNets": 49.79,
+       "impotSocietes": 8.79,
+       "remunerationNette": 24000,
+       "resultatConserve": 0
+      },
+      "prelevementsSociaux": 9,
+      "protectionSociale": {
+       "etoiles": 3,
+       "garanties": {
+        "accidentDuTravail": {
+         "niveau": "non"
+        },
+        "arretMaladie": {
+         "niveau": "limite",
+         "precision": "après 1 an"
+        },
+        "chomage": {
+         "niveau": "non"
+        },
+        "invaliditeDeces": {
+         "niveau": "oui"
+        },
+        "retraite": {
+         "niveau": "oui"
+        }
+       },
+       "resume": "Régime des indépendants : retraite de base et complémentaire, indemnités journalières après un an d'affiliation, invalidité-décès ; pas de couverture accidents du travail ni de chômage. 4 trimestres de retraite validés sur 4 (3 au minimum grâce aux cotisations minimales).",
+       "trimestres": 4
+      },
+      "remunerationOptimale": {
+       "avecRetraite": true,
+       "remunerationNette": 24000,
+       "retraiteHorsDAtteinte": false
+      },
+      "reserves": {
+       "aLaFin": {
+        "deficitReportable": 0,
+        "reserveLegale": 100,
+        "reserves": 0
+       },
+       "auDebut": {
+        "deficitReportable": 0,
+        "reserveLegale": 100,
+        "reserves": 0
+       },
+       "beneficeDistribuableDeLAnnee": 49.79,
+       "deficitImpute": 0,
+       "distribuable": 49.79,
+       "dividendesPrisSurLesReserves": 0,
+       "dotationReserveLegale": 0
+      },
+      "resultatConserve": 0,
+      "resultatConserveActivite": 0,
+      "revenusAvantPrelevements": 30150,
+      "statut": "EURL",
+      "telleQueSaisie": false,
+      "totalPrelevements": 10609,
+      "warnings": []
+     },
+     {
+      "actuel": false,
+      "contributionsHautsRevenus": 0,
+      "cotisationsSociales": 10800,
+      "ecartDeFrais": {
+       "postes": {
+        "assurance": -100,
+        "banque": 50,
+        "expertComptable": 1200,
+        "logiciel": 50
+       },
+       "total": 1200
+      },
+      "horsPlafond": false,
+      "impotSocietes": 0,
+      "impotSurLeRevenu": 598,
+      "libelle": "EI au réel",
+      "netApresImpots": 19602,
+      "nonRetenue": null,
+      "prelevementsSociaux": 0,
+      "protectionSociale": {
+       "etoiles": 3,
+       "garanties": {
+        "accidentDuTravail": {
+         "niveau": "non"
+        },
+        "arretMaladie": {
+         "niveau": "limite",
+         "precision": "après 1 an"
+        },
+        "chomage": {
+         "niveau": "non"
+        },
+        "invaliditeDeces": {
+         "niveau": "oui"
+        },
+        "retraite": {
+         "niveau": "oui"
+        }
+       },
+       "resume": "Régime des indépendants : retraite de base et complémentaire, indemnités journalières après un an d'affiliation, invalidité-décès ; pas de couverture accidents du travail ni de chômage. 4 trimestres de retraite validés sur 4 (3 au minimum grâce aux cotisations minimales).",
+       "trimestres": 4
+      },
+      "resultatConserve": 0,
+      "resultatConserveActivite": 0,
+      "revenusAvantPrelevements": 31000,
+      "statut": "EI",
+      "telleQueSaisie": false,
+      "totalPrelevements": 11398,
+      "warnings": []
+     },
+     {
+      "actuel": true,
+      "contributionsHautsRevenus": 0,
+      "cotisationsSociales": 9598,
+      "ecartDeFrais": {
+       "postes": {},
+       "total": 0
+      },
+      "horsPlafond": false,
+      "impotSocietes": 0,
+      "impotSurLeRevenu": 471,
+      "libelle": "Micro-entreprise",
+      "netApresImpots": 22131,
+      "nonRetenue": null,
+      "prelevementsSociaux": 0,
+      "protectionSociale": {
+       "etoiles": 2,
+       "garanties": {
+        "accidentDuTravail": {
+         "niveau": "non"
+        },
+        "arretMaladie": {
+         "niveau": "faible"
+        },
+        "chomage": {
+         "niveau": "non"
+        },
+        "invaliditeDeces": {
+         "niveau": "faible"
+        },
+        "retraite": {
+         "niveau": "faible"
+        }
+       },
+       "resume": "Régime des indépendants, avec des droits proportionnels au chiffre d'affaires et aucun minimum : retraite et indemnités journalières faibles, voire nulles, à faible chiffre d'affaires ; pas de couverture accidents du travail ni de chômage. 4 trimestres de retraite validés sur 4.",
+       "trimestres": 4
+      },
+      "resultatConserve": 0,
+      "resultatConserveActivite": 0,
+      "revenusAvantPrelevements": 32200,
+      "statut": "micro",
+      "telleQueSaisie": true,
+      "totalPrelevements": 10069,
+      "warnings": []
+     },
+     {
+      "actuel": false,
+      "contributionsHautsRevenus": 0,
+      "cotisationsSociales": 9598,
+      "ecartDeFrais": {
+       "postes": {},
+       "total": 0
+      },
+      "horsPlafond": false,
+      "impotSocietes": 0,
+      "impotSurLeRevenu": 471,
+      "libelle": "Micro + versement libératoire",
+      "netApresImpots": 22131,
+      "nonRetenue": null,
+      "prelevementsSociaux": 0,
+      "protectionSociale": {
+       "etoiles": 2,
+       "garanties": {
+        "accidentDuTravail": {
+         "niveau": "non"
+        },
+        "arretMaladie": {
+         "niveau": "faible"
+        },
+        "chomage": {
+         "niveau": "non"
+        },
+        "invaliditeDeces": {
+         "niveau": "faible"
+        },
+        "retraite": {
+         "niveau": "faible"
+        }
+       },
+       "resume": "Régime des indépendants, avec des droits proportionnels au chiffre d'affaires et aucun minimum : retraite et indemnités journalières faibles, voire nulles, à faible chiffre d'affaires ; pas de couverture accidents du travail ni de chômage. 4 trimestres de retraite validés sur 4.",
+       "trimestres": 4
+      },
+      "resultatConserve": 0,
+      "resultatConserveActivite": 0,
+      "revenusAvantPrelevements": 32200,
+      "statut": "micro-vfl",
+      "telleQueSaisie": false,
+      "totalPrelevements": 10069,
+      "warnings": [
+       "Versement libératoire impossible : le revenu fiscal de référence 2024 (32 000 €, saisi dans la fiche) dépasse le seuil de 29 315 € pour 1 part(s). L'impôt est calculé au barème."
+      ]
+     },
+     {
+      "actuel": false,
+      "beneficeGarde": 1650,
+      "contributionsHautsRevenus": 0,
+      "cotisationsSociales": 15860,
+      "ecartDeFrais": {
+       "postes": {
+        "assurance": -350,
+        "banque": -100,
+        "cfe": -300,
+        "logiciel": -100
+       },
+       "total": -850
+      },
+      "horsPlafond": false,
+      "impotSocietes": 0,
+      "impotSurLeRevenu": 0,
+      "libelle": "Portage salarial",
+      "netApresImpots": 12936,
+      "nonRetenue": null,
+      "prelevementsSociaux": 0,
+      "protectionSociale": {
+       "etoiles": 5,
+       "garanties": {
+        "accidentDuTravail": {
+         "niveau": "oui"
+        },
+        "arretMaladie": {
+         "niveau": "oui"
+        },
+        "chomage": {
+         "niveau": "oui"
+        },
+        "invaliditeDeces": {
+         "niveau": "oui"
+        },
+        "retraite": {
+         "niveau": "oui"
+        }
+       },
+       "resume": "Salarié cadre du régime général : maladie, accidents du travail, retraite de base et complémentaire, prévoyance des cadres, assurance chômage. 4 trimestres de retraite validés sur 4.",
+       "trimestres": 4
+      },
+      "resultatConserve": 1650,
+      "resultatConserveActivite": 1650,
+      "revenusAvantPrelevements": 30446,
+      "statut": "portage",
+      "telleQueSaisie": false,
+      "totalPrelevements": 15860,
+      "warnings": [
+       "Conditions typiques d'une société de portage (frais de gestion de 7 %, CDI) : à remplacer par celles de la vôtre.",
+       "Salaire de base de 1 741 € par mois en moyenne, sous le minimum conventionnel d'un temps plein (2 256 € ; 2 779 € pour le niveau expert). La convention le compte au jour ou à l'heure travaillés, que le simulateur ne connaît pas : vérifiez-le avec votre société de portage."
+      ]
+     }
+    ],
+    "situationSaisie": {
+     "libelle": "Micro-entreprise",
+     "netApresImpots": 22131,
+     "statut": "micro"
+    },
+    "warnings": []
+   }
+  }
+ ]
+}

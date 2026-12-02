@@ -2,7 +2,7 @@
 // Petites fabriques pour décrire un montage type en quelques lignes : acteurs, relations et grille d'une année.
 
 import { relationsDeQuiExerce } from "@/backend/logic/conversion-de-statut"
-import type { Comparateur, Company, FinancialFlow, MicroEntreprise, Person, Relationship, SessionState } from "@/types"
+import type { BienLoue, Comparateur, Company, FinancialFlow, MicroEntreprise, Person, Relationship, SessionState } from "@/types"
 
 /**
  * Année des montages types : celle dont les règles ont servi à figer leurs chiffres de référence et leurs textes
@@ -26,6 +26,11 @@ export function microEntreprise(id: string, name: string, options: Pick<MicroEnt
 
 export function societe(id: string, name: string, legalStatus: Company["legalStatus"], capitalSocial: number): Company {
   return { id, type: "company", name, legalStatus, capitalSocial, avatar: { type: "icon", value: ICONES[legalStatus], color: COULEURS[legalStatus] }, locked: false }
+}
+
+/** Un bien loué nu (ADR 024), avec ou sans l'option pour le régime réel ; même pastille qu'un bien ajouté dans la grille. */
+export function bienLoue(id: string, name: string, optionReel: boolean): BienLoue {
+  return { id, type: "bien-loue", name, ...(optionReel ? { optionReel } : {}), avatar: { type: "icon", value: "House", color: "#4338ca" }, locked: false }
 }
 
 export function relation(fromId: string, toId: string, type: Relationship["type"]): Relationship {

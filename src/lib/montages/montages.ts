@@ -11,7 +11,7 @@ import { reglesPubliees } from "@/backend/logic/regles"
 import type { SessionState } from "@/types"
 import { ANCRES, type Ancre } from "../ancres"
 import { SOINS_EXONERES_DE_TVA } from "../professions"
-import { ANNEE_DES_MONTAGES, comparateurAuMeilleurNet, exercant, microEntreprise, personne, relation, sessionDuMontage, societe, type ContenuDuMontage, type FluxDuMontage } from "./construction"
+import { ANNEE_DES_MONTAGES, bienLoue, comparateurAuMeilleurNet, exercant, microEntreprise, personne, relation, sessionDuMontage, societe, type ContenuDuMontage, type FluxDuMontage } from "./construction"
 
 /** Les règles de l'année des montages, d'où viennent les taux et seuils cités. */
 const REGLES = reglesPubliees(ANNEE_DES_MONTAGES)
@@ -91,7 +91,8 @@ const SOURCES = {
   cotisationsAuxiliaire: { libelle: "Cotisations de l'auxiliaire médical conventionné et leur prise en charge par l'Assurance maladie (urssaf.fr)", url: "https://www.urssaf.fr/accueil/independant/praticien-auxiliaire-medical/cotisations-auxiliaire-medical.html" },
   cotisationsCarpimko: { libelle: "Cotisations de la CARPIMKO selon les revenus, dont l'ASV (carpimko.com)", url: "https://www.carpimko.com/je-suis-en-activite/cotisations/selon-mes-revenus" },
   invaliditeCarpimko: { libelle: "Cotisation invalidité-décès de la CARPIMKO (carpimko.com)", url: "https://www.carpimko.com/je-suis-en-activite/ma-prevoyance/cotisation-invalidite-deces" },
-  societesExerciceLiberal: { libelle: "Réforme des sociétés d'exercice libéral, ordonnance n° 2023-77 (service-public.fr)", url: "https://entreprendre.service-public.gouv.fr/actualites/A16510" }
+  societesExerciceLiberal: { libelle: "Réforme des sociétés d'exercice libéral, ordonnance n° 2023-77 (service-public.fr)", url: "https://entreprendre.service-public.gouv.fr/actualites/A16510" },
+  revenusLocatifs: { libelle: "Revenus locatifs d'une location non meublée : micro-foncier, régime réel et déficit foncier (service-public.fr)", url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F1991" }
 } satisfies Record<string, SourceOfficielle>
 
 // Phrases reprises d'un montage à l'autre.
@@ -136,8 +137,28 @@ const CHARGES = {
   lucas: { cfe: 150, assurance: 240, banqueMensuelle: 5 },
   claire: { cfe: 250, assurance: 300, banqueMensuelle: 10 },
   emma: { cfe: 200, assurance: 240, banqueMensuelle: 5 },
-  lea: { cfe: 350, assurance: 250, banqueMensuelle: 10 }
+  lea: { cfe: 350, assurance: 250, banqueMensuelle: 10 },
+  ines: { cfe: 250, assurance: 240, banqueMensuelle: 10 }
 } satisfies Record<string, ChargesDeLaMicro>
+
+/** Chiffre d'affaires mensuel de la micro-entreprise d'Inès : sous le seuil de la franchise en base de TVA des services. */
+const CA_MENSUEL_D_INES = 3100
+/**
+ * Le studio loué nu d'Inès, en euros (ADR 024) : loyer et charges de copropriété non récupérables chaque mois, intérêts
+ * de l'emprunt chaque mois, assurance du propriétaire non occupant en janvier, travaux en mars, taxe foncière en octobre.
+ */
+const STUDIO_D_INES = { loyerMensuel: 650, coproprieteMensuelle: 70, interetsMensuels: 200, assurance: 150, travaux: 8000, taxeFonciere: 800 }
+const FONCIERS = REGLES.revenusFonciers
+/** Revenu fiscal de référence d'Inès deux ans avant, saisi sur sa micro-entreprise : au-dessus du plafond du versement libératoire. */
+const RFR_D_INES = 32000
+/** Ses montants de l'année : loyers, charges déductibles au réel (travaux compris), intérêts, et le résultat au réel. */
+const ANNEE_DU_STUDIO = (() => {
+  const { loyerMensuel, coproprieteMensuelle, interetsMensuels, assurance, travaux, taxeFonciere } = STUDIO_D_INES
+  const loyers = loyerMensuel * 12
+  const charges = coproprieteMensuelle * 12 + assurance + travaux + taxeFonciere
+  const interets = interetsMensuels * 12
+  return { loyers, charges, interets, resultat: loyers - charges - interets }
+})()
 
 /** Loyer mensuel du cabinet partagé de l'ostéopathe, en euros : une charge non déductible en micro-entreprise. */
 const LOYER_DU_CABINET_DE_LEA = 400
@@ -562,6 +583,50 @@ const salariePlusMicro: MontageType = {
   })
 }
 
+const microEtStudioLoue: MontageType = {
+  id: "micro-et-studio-loue",
+  titre: "Micro-entreprise et studio loué nu",
+  resume: `Inès, graphiste célibataire, facture ${euros(CA_MENSUEL_D_INES)} par mois en micro-entreprise et loue nu un studio ${euros(STUDIO_D_INES.loyerMensuel)} par mois, au régime réel, l'année où elle y fait ${euros(STUDIO_D_INES.travaux)} de travaux.`,
+  etiquettes: ["Micro", "BNC", "Bien loué", "Déficit foncier"],
+  questions: [
+    { texte: "Les travaux de mon appartement loué font-ils baisser l'impôt de mon activité ?", reponse: ANCRES.titreDesResultats },
+    { texte: "Micro-foncier ou régime réel pour mes loyers ?", reponse: ANCRES.titreDesResultats },
+    { texte: "Combien me reste-t-il, loyers compris ?", reponse: ANCRES.bilan }
+  ],
+  illustre: [
+    "Le studio est un bien loué, relié à Inès par la relation « Propriétaire » : ses loyers, ses charges et les intérêts de son emprunt ont leur carte, et ce qu'il donne entre dans le foyer d'Inès.",
+    `Au régime réel, les intérêts s'imputent d'abord sur les loyers, puis les charges et les travaux : il reste un déficit foncier de ${euros(-ANNEE_DU_STUDIO.resultat)}, retiré du revenu imposable du foyer (dans la limite de ${euros(FONCIERS.deficit.plafond)} par an), donc du bénéfice de la micro-entreprise. L'impôt baisse, et aucun prélèvement social n'est dû sur les loyers.`,
+    `Sans l'option (décochez « Opter pour le régime réel » dans la fiche du studio), le micro-foncier imposerait ${pourcent(1 - FONCIERS.microFoncier.abattement)} des loyers, soit ${euros(ANNEE_DU_STUDIO.loyers * (1 - FONCIERS.microFoncier.abattement))}, sans compter les travaux ; la carte du studio dit alors ce que donnerait le réel.`
+  ],
+  conditions: [
+    `Location nue (non meublée) d'un logement. Option pour le régime réel, irrévocable trois ans ; au-delà de ${euros(FONCIERS.microFoncier.seuil)} de loyers par an pour le foyer, le réel s'applique d'office.`,
+    "Travaux d'entretien, de réparation ou d'amélioration, payés dans l'année : ceux de construction ou d'agrandissement ne se déduisent pas.",
+    PLAFOND_MICRO
+  ],
+  pointsDAttention: [
+    `Pour garder la déduction du déficit, le studio doit rester loué jusqu'au 31 décembre ${ANNEE_DES_MONTAGES + 3}.`,
+    `Le versement libératoire est fermé à Inès : son revenu fiscal de référence ${ANNEE_DES_MONTAGES - 2} (${euros(RFR_D_INES)} saisis) dépasse ${euros(MICRO.versementLiberatoire.plafondRfrParPart)} pour une part. Avec lui, le bénéfice de la micro-entreprise ne serait plus au barème : le déficit foncier n'aurait plus de revenu à réduire cette année (il se reporterait sur le revenu global des six années suivantes, ce que le simulateur ne modélise pas).`,
+    "Les intérêts de l'emprunt ne font pas de déficit sur le revenu global : ce qu'ils dépasseraient des loyers se reporterait sur les revenus fonciers des dix années suivantes. Le remboursement du capital n'est pas compté : la mensualité réelle est plus haute que les intérêts.",
+    `Montants supposés du studio : charges de copropriété non récupérables de ${euros(STUDIO_D_INES.coproprieteMensuelle)} par mois, intérêts de ${euros(STUDIO_D_INES.interetsMensuels)} par mois, assurance du propriétaire non occupant de ${euros(STUDIO_D_INES.assurance)} en janvier, travaux de ${euros(STUDIO_D_INES.travaux)} en mars, taxe foncière de ${euros(STUDIO_D_INES.taxeFonciere)} en octobre.`,
+    hypothesesDeCharges("l'activité", CHARGES.ines)
+  ],
+  sources: [SOURCES.revenusLocatifs, SOURCES.cotisationsMicro, SOURCES.abattementMicro, SOURCES.plafondsMicro],
+  contenu: () => ({
+    entities: [personne("p-ines", "Inès"), microEntreprise("m-ines", "Graphisme d'Inès", { opteVFL: false, rfrN2: RFR_D_INES }), bienLoue("b-ines", "Studio d'Inès", true)],
+    relationships: [relation("p-ines", "m-ines", "Titulaire"), relation("p-ines", "b-ines", "Propriétaire")],
+    flux: [
+      { entityId: "m-ines", type: "ca_micro_services_bnc", amount: CA_MENSUEL_D_INES, label: "Prestations" },
+      ...fluxDesCharges("m-ines", CHARGES.ines),
+      { entityId: "b-ines", type: "loyers", amount: STUDIO_D_INES.loyerMensuel, label: "Loyer" },
+      { entityId: "b-ines", type: "interets_emprunt", amount: STUDIO_D_INES.interetsMensuels, label: "Intérêts de l'emprunt" },
+      { entityId: "b-ines", type: "charges_foncieres", amount: STUDIO_D_INES.coproprieteMensuelle, label: "Charges de copropriété", cle: "copropriete" },
+      { entityId: "b-ines", type: "charges_foncieres", amount: STUDIO_D_INES.assurance, label: "Assurance du propriétaire", cle: "assurance", mois: 0 },
+      { entityId: "b-ines", type: "charges_foncieres", amount: STUDIO_D_INES.travaux, label: "Travaux", cle: "travaux", mois: 2 },
+      { entityId: "b-ines", type: "charges_foncieres", amount: STUDIO_D_INES.taxeFonciere, label: "Taxe foncière", cle: "taxe-fonciere", mois: 9 }
+    ]
+  })
+}
+
 const osteopatheMicro: MontageType = {
   id: "osteopathe-micro",
   titre: "Ostéopathe en micro-entreprise",
@@ -648,4 +713,4 @@ const kinesitherapeuteEI: MontageType = {
  * Les montages types, dans l'ordre de la bibliothèque : du plus simple au plus composé, puis les dispositifs qui ne
  * concernent que peu de monde (zone franche urbaine, ADR 017).
  */
-export const MONTAGES_TYPES: MontageType[] = [microSeule, osteopatheMicro, kinesitherapeuteEI, sasuSansSalaire, sasuAvecSalaire, eurlIS, salariePlusMicro, sasuEtConjointSalarieAilleurs, microEtSasuDuConjoint, conjointSalarie, unionLibre, sasuEnZoneFrancheUrbaine]
+export const MONTAGES_TYPES: MontageType[] = [microSeule, osteopatheMicro, kinesitherapeuteEI, sasuSansSalaire, sasuAvecSalaire, eurlIS, salariePlusMicro, microEtStudioLoue, sasuEtConjointSalarieAilleurs, microEtSasuDuConjoint, conjointSalarie, unionLibre, sasuEnZoneFrancheUrbaine]

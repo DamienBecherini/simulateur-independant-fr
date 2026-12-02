@@ -21,6 +21,7 @@ function activiteDemandee(session: SessionState, activiteId: string | undefined)
     const acteur = trouverActeur(session, activiteId)
     if (acteur.type === "person") throw new ErreurOutil(`« ${acteur.name} » est une personne : le comparateur porte sur une activité (société, EI ou micro-entreprise).`)
     if (acteur.type === "portage") throw new ErreurOutil(`« ${acteur.name} » est déjà en portage salarial : le comparateur ne convertit pas encore une activité en portage dans les autres statuts. Son résultat : simuler ou expliquer_resultat.`)
+    if (acteur.type === "bien-loue") throw new ErreurOutil(`« ${acteur.name} » est un bien loué : le comparateur porte sur une activité (société, EI ou micro-entreprise), et le bien reste le même dans chaque colonne. Son résultat : expliquer_resultat.`)
     return acteur
   }
   const activites = session.entities.filter(estEntrepriseOuMicro)

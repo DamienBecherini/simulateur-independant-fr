@@ -108,6 +108,20 @@ const ATTENDUS: Record<string, ChiffresAttendus> = {
     activites: { "m-lucas": activite(2477, 0) },
     comparateur: { activite: "m-lucas", meilleur: "micro-vfl" }
   },
+  "micro-et-studio-loue": {
+    // 37 200 € de chiffre d'affaires en BNC, sous le seuil de franchise de TVA (37 500 €) : cotisations 25,6 % =
+    // 9 523,20 €, plus 0,2 % de formation = 74,40 € ; 9 597,60 €. Studio au réel : 7 800 € de loyers, moins 2 400 €
+    // d'intérêts (imputés d'abord), moins 9 790 € de charges (copropriété 840 €, assurance 150 €, travaux 8 000 €, taxe
+    // foncière 800 €) : déficit de 4 390 €, sous le plafond de 10 700 €, tout imputé sur le revenu global ; pas de
+    // prélèvements sociaux. Barème : 37 200 x 66 % = 24 552 €, moins 4 390 € = 20 162 € ; (20 162 - 11 600) x 11 % =
+    // 941,82 €, moins la décote (897 - 45,25 % x 941,82 = 470,83 €) : 470,99 € (1 172 € sans le déficit, comme
+    // l'ostéopathe). Net : 37 200 - 9 597,60 - 470,99 - 4 390 (le studio, capital non compté) - 610 (CFE 250 €,
+    // assurance 240 €, banque 120 €, non déductibles) = 22 131,41 €.
+    totalNetApresImpots: 22131,
+    foyers: [foyer(["p-ines"], 471, 0, 10069, 22131)],
+    activites: { "m-ines": activite(9598, 0) },
+    comparateur: { activite: "m-ines", meilleur: "micro" }
+  },
   "micro-et-sasu-du-conjoint": {
     // Charges non déductibles de la micro (CFE 250 €, assurance 300 €, banque 120 €) : 670 € de moins sur le net.
     // Charges déductibles de la SASU (expert-comptable 2 040 €, CFE 400 €, assurance 360 €, banque 240 €) : 3 040 € de

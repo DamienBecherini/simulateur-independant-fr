@@ -22,7 +22,8 @@ const IDENTIFIANTS_PUBLICS = [
   "conjoint-salarie-sasu",
   "couple-union-libre",
   "sasu-et-conjoint-salarie-ailleurs",
-  "sasu-en-zone-franche-urbaine"
+  "sasu-en-zone-franche-urbaine",
+  "micro-et-studio-loue"
 ]
 
 describe("Adresse d'une situation type", () => {

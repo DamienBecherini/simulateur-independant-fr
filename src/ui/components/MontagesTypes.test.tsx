@@ -149,7 +149,7 @@ describe("Fenêtre des situations types", () => {
     await user.click(within(fenetre()).getByRole("tab", { name: /^Questions/ }))
 
     await user.click(within(within(fenetre()).getByRole("group", { name: "Foyer" })).getByRole("button", { name: "En couple" }))
-    expect(within(fenetre()).getByText(/^\d+ questions sur 36$/)).toBeInTheDocument()
+    expect(within(fenetre()).getByText(/^\d+ questions sur 39$/)).toBeInTheDocument()
     await user.type(screen.getByRole("searchbox", { name: "Rechercher une question" }), "pacs")
     const questions = within(within(fenetre()).getByRole("list", { name: "Questions" })).getAllByRole("listitem")
     // « pacs » se trouve dans une question, et dans le titre de sa situation : ses trois questions restent.

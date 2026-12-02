@@ -81,7 +81,7 @@ describe("expliquer_resultat, cas particuliers", () => {
       for (const acteur of session.entities) {
         const explication = appeler<Explication>("expliquer_resultat", session, { acteurId: acteur.id })
         expect(explication.lignes.length).toBeGreaterThan(0)
-        if (acteur.type !== "person") expect(appeler<{ scenarios: unknown[] }>("comparer_statuts", session, { activiteId: acteur.id }).scenarios.length).toBeGreaterThan(0)
+        if (acteur.type !== "person" && acteur.type !== "bien-loue") expect(appeler<{ scenarios: unknown[] }>("comparer_statuts", session, { activiteId: acteur.id }).scenarios.length).toBeGreaterThan(0)
       }
     }
   })

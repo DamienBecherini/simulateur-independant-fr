@@ -332,12 +332,18 @@ function informationsDuFoyer(foyer: FoyerFiscalResult, annee: number): string[] 
   ]
 }
 
-/** Un bien loué nu (ADR 024) : ses lignes, celles de la carte, avec les hypothèses. */
+/** Un bien loué nu (ADR 024) : ses montants de l'année, puis les lignes de sa carte et celles du foyer, avec les hypothèses. */
 function expliquerBien(rapport: SimulationReport, bien: BienLoueResult) {
   const foyers = rapport.foyers.filter(f => f.personIds.some(id => bien.proprietaireIds.includes(id)))
   const lignes = lignesDuBien(bien, foyers)
   return {
-    lignes: [],
+    lignes: [
+      ligne("Loyers, charges non comprises", bien.loyers),
+      ligne("Charges déductibles", bien.charges),
+      ligne("Intérêts d'emprunt", bien.interets),
+      ligne("Travaux de rénovation énergétique", bien.travauxEnergetiques),
+      ligne("Résultat au réel (loyers moins charges, intérêts et travaux)", bien.resultatAuReel)
+    ],
     informations: [...lignes.map(l => enTexteBrut(`${l.libelle} : ${l.valeur}${l.precision ? ` (${l.precision})` : ""}.`)), ...foyers.flatMap(f => informationsDuFoyer(f, rapport.annee)), HYPOTHESE_DU_CAPITAL],
     avertissements: bien.warnings
   }

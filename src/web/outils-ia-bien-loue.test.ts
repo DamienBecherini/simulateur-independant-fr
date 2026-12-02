@@ -8,6 +8,7 @@ import { appeler, erreurDe, geler } from "./outils-ia.testing"
 import { sessionExemple } from "./session-exemple"
 
 interface Explication {
+  lignes: { libelle: string; montant: number }[]
   informations: string[]
   avertissements: string[]
 }
@@ -26,13 +27,24 @@ function exempleAvecUnStudio(proprietaire = true): SessionState {
 
 describe("outils des IA et bien loué", () => {
   it("expliquer_resultat détaille un bien au micro-foncier", () => {
-    const { informations, avertissements } = appeler<Explication>("expliquer_resultat", exempleAvecUnStudio(), { acteurId: STUDIO.id })
+    const { lignes, informations, avertissements } = appeler<Explication>("expliquer_resultat", exempleAvecUnStudio(), { acteurId: STUDIO.id })
+    expect(lignes.map(l => [l.libelle, l.montant])).toEqual([
+      ["Loyers, charges non comprises", 9600],
+      ["Charges déductibles", 0],
+      ["Intérêts d'emprunt", 0],
+      ["Travaux de rénovation énergétique", 0],
+      ["Résultat au réel (loyers moins charges, intérêts et travaux)", 9600]
+    ])
     const texte = informations.join("\n")
     expect(texte).toContain("Loyers : 9 600 € (charges non comprises).")
     expect(texte).toContain("Abattement du micro-foncier (30 %) : − 2 880 € (représente toutes les charges).")
     expect(texte).toContain("Revenus fonciers, Revenus fonciers imposables : 6 720 €")
     expect(texte).toContain("Le remboursement du capital d'un emprunt n'est pas compté")
     expect(avertissements).toEqual([])
+  })
+
+  it("comparer_statuts refuse un bien loué, en disant pourquoi", () => {
+    expect(erreurDe("comparer_statuts", exempleAvecUnStudio(), { activiteId: STUDIO.id })).toMatch(/est un bien loué : le comparateur porte sur une activité/)
   })
 
   it("un bien sans propriétaire le dit", () => {
