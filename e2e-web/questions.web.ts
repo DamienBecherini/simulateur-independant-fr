@@ -71,11 +71,11 @@ test("le nom de la situation d'une question mène à sa carte, mise en avant ; �
 test("les filtres et la recherche réduisent les questions", async ({ page }) => {
   await ouvrir(page)
   await bloc(page).getByRole("group", { name: "Foyer" }).getByRole("button", { name: "En couple" }).click()
-  await expect(bloc(page).getByText(/^\d+ questions sur 36$/)).toBeVisible()
+  await expect(bloc(page).getByText(/^\d+ questions sur 39$/)).toBeVisible()
   await bloc(page).getByRole("searchbox", { name: "Rechercher une question" }).fill("kine")
   await expect(bloc(page).getByText("Aucune question ne correspond.")).toBeVisible()
   await bloc(page).getByRole("button", { name: "Tout afficher" }).click()
-  await expect(bloc(page).getByRole("list", { name: "Questions" }).getByRole("listitem")).toHaveCount(36)
+  await expect(bloc(page).getByRole("list", { name: "Questions" }).getByRole("listitem")).toHaveCount(39)
 })
 
 test("le bloc fermé ne revient pas au rechargement ; la fenêtre reste à portée", async ({ page }) => {
@@ -89,7 +89,7 @@ test("le bloc fermé ne revient pas au rechargement ; la fenêtre reste à port�
   await expect(bloc(page)).toHaveCount(0)
   await page.getByRole("button", { name: "Situations types" }).click()
   await page.getByRole("dialog", { name: "Par où commencer ?" }).getByRole("tab", { name: /^Questions/ }).click()
-  await expect(page.getByRole("dialog", { name: "Par où commencer ?" }).getByRole("list", { name: "Questions" }).getByRole("listitem")).toHaveCount(36)
+  await expect(page.getByRole("dialog", { name: "Par où commencer ?" }).getByRole("list", { name: "Questions" }).getByRole("listitem")).toHaveCount(39)
 })
 
 test("un filtre ou une recherche anime la liste : les éléments qui restent glissent, les autres s'effacent", async ({ page }) => {
